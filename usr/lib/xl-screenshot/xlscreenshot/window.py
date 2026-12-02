@@ -11,7 +11,8 @@ from xlannotate.window import AnnotateWindow
 from xlshared.i18n import _
 from .config import (MAX_DELAY_SEC, APP_ID, APP_NAME, APP_VERSION, APP_FALLBACK_ICON, APP_WEBSITE,
                      APP_AUTHORS, APP_COPYRIGHT, APP_CREDIT, load_config, save_config)
-from .capture import capture_region, window_capture_rect
+from .capture import capture_region, window_capture_rect, add_pointer
+from .x11_composite import window_picture
 from .escape_grab import EscapeKeyGrab
 from .selection import SelectionOverlay, WindowPickerOverlay
 from .x11_windows import list_windows
@@ -676,10 +677,20 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
         top corners are rounded like the theme's, and with Include Window
         Shadow on, a shadow is drawn (the screen can't give either on X11)."""
         pixbuf = None
+        transparent = False
         try:
             x, y, w, h = window_capture_rect(window_id)
             if w > 10 and h > 10:
-                pixbuf = capture_region(x, y, w, h, self.include_pointer)
+                # The window's own picture from the compositor: its real
+                # corners, and all of it even if something covers it. Failing
+                # that (no compositor...), a photo of the screen
+                own = window_picture(int(window_id, 16), (x, y, w, h))
+                if own is not None:
+                    pixbuf, transparent = own
+                    if self.include_pointer:
+                        pixbuf = add_pointer(pixbuf, x, y)
+                else:
+                    pixbuf = capture_region(x, y, w, h, self.include_pointer)
         except FileNotFoundError:
             self._show_error(_("Window capture needs xwininfo"),
                              _("Install it with: sudo apt install x11-utils"))
@@ -690,7 +701,8 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
             radius = corner_radius_for(window)
             maximized = window.get("maximized")
             pixbuf = finish_window(pixbuf, scale=screen_scale(), radius=radius, rounded=radius > 0,
-                                   shadow=self.include_shadow and not maximized)
+                                   shadow=self.include_shadow and not maximized,
+                                   transparent=transparent)
         if pixbuf:
             self.update_screenshot_buffer(pixbuf)
         else:

@@ -131,6 +131,16 @@ def draw_cursor_on_pixbuf(pixbuf, origin_x, origin_y, pointer_pos, scale=1):
     return result if result else pixbuf
 
 
+def add_pointer(pixbuf, origin_x, origin_y):
+    """The pointer, as it is now, painted onto a picture whose top-left
+    corner is at origin_x, origin_y on the desktop (the real one if X11 can
+    tell us, otherwise the stand-in arrow)."""
+    pointer = get_pointer_image()
+    if pointer is not None:
+        return draw_pointer_image(pixbuf, origin_x, origin_y, pointer)
+    return draw_cursor_on_pixbuf(pixbuf, origin_x, origin_y, get_pointer_position(), screen_scale())
+
+
 def capture_region(x, y, w, h, include_pointer):
     """Grab the desktop and crop to (x, y, w, h), in device pixels.
 

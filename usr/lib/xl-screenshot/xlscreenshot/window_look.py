@@ -77,10 +77,15 @@ def _top_rounded(cr, x, y, w, h, r, bottom=0):
     cr.close_path()
 
 
-def finish_window(pixbuf, scale=1, shadow=False, rounded=True, radius=None):
+CUT_DEEPER = 1.5        # units: how much rounder than the theme the corners are cut
+
+
+def finish_window(pixbuf, scale=1, shadow=False, rounded=True, radius=None, transparent=False):
     """The captured window with its top corners rounded (transparent outside)
     and, if shadow, a soft drop shadow around it. scale: device pixels per
-    unit (2 on a HiDPI desktop). Returns a new pixbuf with transparency."""
+    unit (2 on a HiDPI desktop). transparent: the picture already has the
+    window's own see-through corners (from the compositor), so nothing is
+    cut. Returns a new pixbuf with transparency."""
     w, h = pixbuf.get_width(), pixbuf.get_height()
     if radius is None:
         radius = theme_corner_radius() or DEFAULT_RADIUS
@@ -110,14 +115,22 @@ def finish_window(pixbuf, scale=1, shadow=False, rounded=True, radius=None):
         _top_rounded(cr, m - scale, m - scale, w + 2 * scale, h + 2 * scale, r + scale if r else 0)
         cr.set_source_rgba(0, 0, 0, 0.23)
         cr.fill()
-    # The window itself, clipped to its rounded shape (this also clears the
-    # shadow under it, so a see-through window doesn't look darker)
-    cr.save()
-    _top_rounded(cr, m, m, w, h, r)
-    cr.clip()
-    cr.set_operator(cairo.Operator.SOURCE)
-    Gdk.cairo_set_source_pixbuf(cr, pixbuf, m, m)
-    cr.paint()
-    cr.restore()
+    if transparent:
+        # The window's own picture, its real corners and all, over the shadow
+        Gdk.cairo_set_source_pixbuf(cr, pixbuf, m, m)
+        cr.paint()
+    else:
+        # A photo of the screen: cut the corners a little rounder than the
+        # theme says, so none of what was behind the window's smoothed
+        # corner edge is left in. This also clears the shadow under it, so
+        # a see-through window doesn't look darker.
+        cut = min(r + CUT_DEEPER * scale, w / 2, h / 2) if r else 0
+        cr.save()
+        _top_rounded(cr, m, m, w, h, cut)
+        cr.clip()
+        cr.set_operator(cairo.Operator.SOURCE)
+        Gdk.cairo_set_source_pixbuf(cr, pixbuf, m, m)
+        cr.paint()
+        cr.restore()
     out.flush()
     return Gdk.pixbuf_get_from_surface(out, 0, 0, out.get_width(), out.get_height())
