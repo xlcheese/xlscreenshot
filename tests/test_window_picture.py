@@ -77,6 +77,20 @@ check(f"…and the menu over it is on top, where it is: {px(pb, 60, 145)}", near
 no_menu, _t = x11_composite.window_picture(xid, RECT, with_menus=False)
 check("…(without menus: the window under it)", px(no_menu, 60, 145)[:3] == (204, 51, 51))
 
+# A see-through window with the window manager's title bar (a terminal with
+# a see-through background, on Cinnamon): the frame's corners aren't really
+# see-through in its picture, so it's marked for corner cutting
+FRECT = (900, 500, 200, 120)
+framed = rounded_window(*FRECT, (0.5, 0.5, 0.5)); settle(0.6)
+fxid = framed.get_window().get_xid()
+import subprocess
+subprocess.run(["xprop", "-id", hex(fxid), "-f", "_NET_FRAME_EXTENTS", "32c",
+                "-set", "_NET_FRAME_EXTENTS", "1,1,30,1"], check=True)
+fgot = x11_composite.window_picture(fxid, FRECT)
+check("a see-through window with a title bar: its picture, marked for corner cutting",
+      fgot is not None and fgot[1] is False)
+framed.destroy(); settle(0.3)
+
 # The whole Window capture: corners kept see-through, the pointer added
 tool = ScreenshotWindow(); tool.include_shadow = False
 results = []

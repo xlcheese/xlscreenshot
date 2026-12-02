@@ -35,6 +35,20 @@ def _toplevel(dpy, root, wid):
         win = tree.parent
 
 
+def _has_title_bar(dpy, wid):
+    """True when the window manager draws this window's title bar and
+    borders. Its frame may have see-through support (a terminal with a
+    see-through background gets one), but the frame's rounded corners are
+    cut by the compositor as it draws, not in the picture, where they're
+    black: those corners still need cutting."""
+    try:
+        atom = dpy.intern_atom("_NET_FRAME_EXTENTS")
+        prop = dpy.create_resource_object("window", wid).get_full_property(atom, 0)
+        return prop is not None and any(prop.value)
+    except Exception:
+        return False
+
+
 def _picture(win, width, height, depth):
     """The window's offscreen picture as a cairo surface, or None."""
     pixmap = win.composite_name_window_pixmap()
@@ -63,8 +77,8 @@ def window_picture(window_id, rect, with_menus=True):
     pixels: its title bar and borders, as Window capture frames it).
 
     Returns (pixbuf, transparent): transparent is True when the window's
-    corners really are see-through (its picture has an alpha channel), so
-    no corner cutting is needed. None if the picture can't be had."""
+    corners really are see-through in its picture, so no corner cutting is
+    needed. None if the picture can't be had."""
     try:
         from Xlib import X, display as xdisplay, error as xerror
     except ImportError:
@@ -120,7 +134,9 @@ def window_picture(window_id, rect, with_menus=True):
                     continue                # closed while we looked
         out.flush()
         pixbuf = Gdk.pixbuf_get_from_surface(out, 0, 0, rw, rh)
-        return (pixbuf, geo.depth == 32) if pixbuf is not None else None
+        if pixbuf is None:
+            return None
+        return pixbuf, geo.depth == 32 and not _has_title_bar(dpy, window_id)
     except Exception:
         # BadMatch: the window isn't drawn offscreen (no compositor, or a
         # full-screen window shown directly); or it closed. Fall back.
