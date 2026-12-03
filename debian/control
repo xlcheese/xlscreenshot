@@ -4,9 +4,9 @@ Priority: optional
 Maintainer: Wesley Hayslip <xl_cheese@hotmail.com>
 Build-Depends: debhelper-compat (= 13), dh-python, gettext, python3
 Standards-Version: 4.6.2
-Homepage: https://github.com/xlcheese/xl-screenshot
-Vcs-Git: https://github.com/xlcheese/xl-screenshot.git
-Vcs-Browser: https://github.com/xlcheese/xl-screenshot
+Homepage: https://github.com/xlcheese/xlscreenshot
+Vcs-Git: https://github.com/xlcheese/xlscreenshot.git
+Vcs-Browser: https://github.com/xlcheese/xlscreenshot
 Rules-Requires-Root: no
 
 Package: xl-screenshot

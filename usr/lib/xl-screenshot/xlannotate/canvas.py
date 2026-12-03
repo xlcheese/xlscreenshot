@@ -394,7 +394,7 @@ class AnnotateCanvas(Gtk.DrawingArea):
         self.emit("crop-moved")
         return cx, cy
 
-    # ---- Rotate, flip and resize (xlcheese/xl-screenshot#8) ----
+    # ---- Rotate, flip and resize (xlcheese/xlscreenshot#8) ----
     # Like Crop: the marks follow the image and stay editable, and one Undo
     # puts everything back
 

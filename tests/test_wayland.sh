@@ -1,6 +1,6 @@
 #!/bin/bash
 # xl-Screenshot and xl-Annotate as real Wayland apps, under a headless Weston,
-# with the stand-in Cinnamon screenshot service (xlcheese/xl-screenshot#10).
+# with the stand-in Cinnamon screenshot service (xlcheese/xlscreenshot#10).
 # Skipped (passing) when Weston isn't installed.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PY="${PYTHON:-python3}"

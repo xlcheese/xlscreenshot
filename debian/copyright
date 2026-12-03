@@ -1,7 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: xl-Screenshot
 Upstream-Contact: Wesley Hayslip <xl_cheese@hotmail.com>
-Source: https://github.com/xlcheese/xl-screenshot
+Source: https://github.com/xlcheese/xlscreenshot
 
 Files: *
 Copyright: 2026 Wesley Hayslip

@@ -1,5 +1,5 @@
 import helpers  # paths, a temporary home folder, English
-"""Resize, and Rotate & Flip (xlcheese/xl-screenshot#8)."""
+"""Resize, and Rotate & Flip (xlcheese/xlscreenshot#8)."""
 import subprocess, time
 subprocess.Popen(["openbox"], stderr=subprocess.DEVNULL); time.sleep(1)
 from gi.repository import Gtk, Gdk, GdkPixbuf

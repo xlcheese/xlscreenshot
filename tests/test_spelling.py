@@ -1,5 +1,5 @@
 import helpers  # paths, a temporary home folder, English
-"""The app's own English text uses US spelling (xlcheese/xl-screenshot#4)."""
+"""The app's own English text uses US spelling (xlcheese/xlscreenshot#4)."""
 import os, re
 pot = open(os.path.join(helpers.ROOT, "po", "xl-screenshot.pot"), encoding="utf-8").read()
 # every English phrase: msgid lines, and the continuation lines of long ones

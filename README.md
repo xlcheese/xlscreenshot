@@ -1,6 +1,6 @@
 # xl-Screenshot and xl-Annotate
 
-[![Tests](https://github.com/xlcheese/xl-screenshot/actions/workflows/tests.yml/badge.svg)](https://github.com/xlcheese/xl-screenshot/actions/workflows/tests.yml)
+[![Tests](https://github.com/xlcheese/xlscreenshot/actions/workflows/tests.yml/badge.svg)](https://github.com/xlcheese/xlscreenshot/actions/workflows/tests.yml)
 
 <p align="center">
   <img src="docs/screenshots/xl-annotate-dark.png" width="840"
@@ -28,7 +28,7 @@ Two small apps for Linux Mint and the Cinnamon desktop, installed together:
   it's cropped, resized, rotated or flipped. It runs on its own, or from
   xl-Screenshot's Annotate button.
 
-**[Download the latest .deb](https://github.com/xlcheese/xl-screenshot/releases/latest)**
+**[Download the latest .deb](https://github.com/xlcheese/xlscreenshot/releases/latest)**
 
 ## Screenshots
 
@@ -106,10 +106,10 @@ On other Wayland desktops, the default for GNOME (Ubuntu, Fedora Workstation),
 KDE Plasma 6 and COSMIC, xl-Screenshot can't capture yet: it says so rather
 than trying. xl-Annotate works there on its own. Support through the
 desktops' screenshot portal is on the
-[roadmap](https://github.com/xlcheese/xl-screenshot/issues/10).
+[roadmap](https://github.com/xlcheese/xlscreenshot/issues/10).
 
 Tried it somewhere else? Please say how it went in an
-[issue](https://github.com/xlcheese/xl-screenshot/issues), working or not, so
+[issue](https://github.com/xlcheese/xlscreenshot/issues), working or not, so
 this list can grow.
 
 ## Installing
@@ -280,7 +280,7 @@ written with the help of an AI and still need checking by native speakers:
 corrections are very welcome.
 
 **Your language missing, or a translation that reads oddly?** Please
-[open an issue](https://github.com/xlcheese/xl-screenshot/issues) or send a
+[open an issue](https://github.com/xlcheese/xlscreenshot/issues) or send a
 pull request. You don't need to know any programming: a translation is one
 text file of short phrases (see *Adding a language* below), and a native
 speaker's corrections are what turn a draft into a good translation.

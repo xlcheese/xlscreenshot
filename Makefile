@@ -45,7 +45,7 @@ $(NEMO): data/xl-annotate.nemo_action.in $(wildcard po/*.po) po/LINGUAS
 	msgfmt --desktop $(DESKTOP_KEYWORDS) --template=$< -d po --output-file=$@
 
 POT_HEADER = --package-name=xl-Screenshot --package-version=$(VERSION) --copyright-holder="Wesley Hayslip" \
-	--msgid-bugs-address=https://github.com/xlcheese/xl-screenshot/issues
+	--msgid-bugs-address=https://github.com/xlcheese/xlscreenshot/issues
 
 pot:
 	xgettext --language=Python --from-code=UTF-8 --keyword=_ --keyword=N_ --add-comments=Translators \

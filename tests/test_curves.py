@@ -1,5 +1,5 @@
 import helpers  # paths, a temporary home folder, English
-"""Curved arrows and lines with a middle handle (xlcheese/xl-screenshot#3)."""
+"""Curved arrows and lines with a middle handle (xlcheese/xlscreenshot#3)."""
 import math, subprocess, time
 subprocess.Popen(["openbox"], stderr=subprocess.DEVNULL); time.sleep(1)
 from gi.repository import Gtk, Gdk, GdkPixbuf

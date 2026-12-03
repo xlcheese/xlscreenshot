@@ -49,7 +49,7 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
         self.include_pointer = self.config["include_pointer"]
         self.include_shadow = self.config["include_shadow"]
         self.fast_selection = self.config["fast_selection"]
-        # How to capture (xlcheese/xl-screenshot#10): Cinnamon's own screenshot
+        # How to capture (xlcheese/xlscreenshot#10): Cinnamon's own screenshot
         # service when it's there (X11 and Wayland alike), otherwise X11 tools.
         # On Wayland without the service there's no way yet: say so, never hang.
         self.wayland = session_is_wayland()
@@ -385,7 +385,7 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
 
     def offer_tray_once(self):
         """The first time xl-Screenshot is used, offer to keep it in the tray
-        (xlcheese/xl-screenshot#5). Asked once; never again either way."""
+        (xlcheese/xlscreenshot#5). Asked once; never again either way."""
         if self.config["tray_offered"]:
             return False
         self.config["tray_offered"] = True

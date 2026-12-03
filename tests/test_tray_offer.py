@@ -1,5 +1,5 @@
 import helpers  # paths, a temporary home folder, English
-"""The one-time "keep it in the tray?" question (xlcheese/xl-screenshot#5)."""
+"""The one-time "keep it in the tray?" question (xlcheese/xlscreenshot#5)."""
 import json, os, subprocess, sys, time
 subprocess.Popen(["openbox"], stderr=subprocess.DEVNULL); time.sleep(1)
 from gi.repository import Gtk

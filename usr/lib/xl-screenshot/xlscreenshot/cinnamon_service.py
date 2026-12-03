@@ -1,4 +1,4 @@
-"""Capturing through Cinnamon's own screenshot service (xlcheese/xl-screenshot#10).
+"""Capturing through Cinnamon's own screenshot service (xlcheese/xlscreenshot#10).
 
 Cinnamon is the window manager, so it can capture the screen, a window or an
 area on X11 and on Wayland alike, and it has its own window picker (the

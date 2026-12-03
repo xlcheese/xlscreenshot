@@ -330,7 +330,7 @@ class AnnotateWindow(Gtk.ApplicationWindow):
 
         # Open, Save, Save As and Copy live in the header bar, which has room
         # for them, so the tool bar (and the window) can be narrower
-        # (xlcheese/xl-screenshot#6). Plain header bar buttons, like the menu
+        # (xlcheese/xlscreenshot#6). Plain header bar buttons, like the menu
         # button. Opened from xl-Screenshot there's only Done: copying and
         # saving happen back in xl-Screenshot (Ctrl+C still copies here).
         self.file_group = Gtk.Box(spacing=6)
@@ -458,7 +458,7 @@ class AnnotateWindow(Gtk.ApplicationWindow):
 
         # ---- Crop: its controls in a popover beside the Crop button, over the
         # ---- line between the header bar and the tool bar, where they never
-        # ---- cover the picture or the crop handles (xlcheese/xl-screenshot#2)
+        # ---- cover the picture or the crop handles (xlcheese/xlscreenshot#2)
         crop_tool_btn = self.tool_buttons["crop"]
         self.crop_popover = Gtk.Popover(relative_to=crop_tool_btn)
         self.crop_popover.set_modal(False)            # drawing on the picture goes on as usual
@@ -806,7 +806,7 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         self.config["tidy_shapes"] = item.get_active()
         save_config(self.config)
 
-    # ---- Resize, and Rotate & Flip (xlcheese/xl-screenshot#8) ----
+    # ---- Resize, and Rotate & Flip (xlcheese/xlscreenshot#8) ----
 
     def _build_resize_button(self):
         """Resize: a popover with Width x Height, a proportions lock and a scale."""

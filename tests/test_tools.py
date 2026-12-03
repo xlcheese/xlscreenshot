@@ -177,7 +177,7 @@ check("clicking a handle without moving adds no undo step", len(cv._undo) == n_b
 click(cv, 460, 260); settle(0.3)
 gw = win.get_window(); Gdk.pixbuf_get_from_window(gw, 0, 0, gw.get_width(), gw.get_height()).savev(os.path.join(SP, "tools_all.png"), "png", [], [])
 
-# ---- Crop: its controls in a popover by the Crop button (xlcheese/xl-screenshot#2) ----
+# ---- Crop: its controls in a popover by the Crop button (xlcheese/xlscreenshot#2) ----
 from xlshared.ui import rubberband_colors
 def popover_in_place(name):
     """Showing, pointing at the Crop button's left edge, centred on the line

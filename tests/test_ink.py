@@ -1,5 +1,5 @@
 import helpers  # paths, a temporary home folder, English
-"""The speed-sensitive ink pen (xlcheese/xl-screenshot#7)."""
+"""The speed-sensitive ink pen (xlcheese/xlscreenshot#7)."""
 import subprocess, time
 subprocess.Popen(["openbox"], stderr=subprocess.DEVNULL); time.sleep(1)
 from gi.repository import Gtk, Gdk, GdkPixbuf

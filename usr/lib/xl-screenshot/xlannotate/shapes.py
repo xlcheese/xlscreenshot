@@ -159,7 +159,7 @@ class Shape:
         began. constrain: Shift is held."""
 
     # Following the image when it's rotated, flipped or resized
-    # (xlcheese/xl-screenshot#8): fn maps an image point to its new place;
+    # (xlcheese/xlscreenshot#8): fn maps an image point to its new place;
     # mirrored: the image was flipped; size_scale: it was resized by this much
     def transform(self, fn, mirrored=False, size_scale=1.0):
         raise NotImplementedError
@@ -177,7 +177,7 @@ _CURVE_STEPS = 48     # points used to measure a curve (selecting it, its bounds
 
 class LineShape(Shape):
     """A line from (x1, y1) to (x2, y2): straight, or bent into a smooth
-    curve through its middle handle (xlcheese/xl-screenshot#3).
+    curve through its middle handle (xlcheese/xlscreenshot#3).
 
     bend is None (straight) or (along, across): where the curve's middle
     point sits relative to the straight line between the ends, as fractions
@@ -568,7 +568,7 @@ def ink_width_factor(speed=None, pressure=None):
 
 
 class InkShape(FreehandShape):
-    """An ink pen line (xlcheese/xl-screenshot#7): thicker where it was
+    """An ink pen line (xlcheese/xlscreenshot#7): thicker where it was
     drawn slowly, thinner where it was drawn quickly (or following a tablet
     pen's pressure). widths[i] is the width at points[i], as a part of the
     full width the size slider sets. Never tidied into shapes."""

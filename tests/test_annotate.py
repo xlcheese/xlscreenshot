@@ -227,7 +227,7 @@ sw.open_annotate(); settle(0.3); aw = sw.annotate_window
 drag(aw.canvas, 50, 50, 150, 50); aw.done(); settle(0.3)
 cap2 = white(300, 200); sw.update_screenshot_buffer(cap2); settle(0.3)
 check("a new capture starts with no marks", sw.shapes == [] and sw.base_pixbuf is cap2)
-# Layout (xlcheese/xl-screenshot#6): Open Save SaveAs Copy in the header bar;
+# Layout (xlcheese/xlscreenshot#6): Open Save SaveAs Copy in the header bar;
 # tool bar: Undo Redo | drawing tools | line styles | size | Crop...
 w4 = AnnotateWindow(); w4.show_all(); w4.load_pixbuf(white(300, 200), name="t.png"); settle(0.4)
 kids = [k for k in w4.toolbar.get_children() if not isinstance(k, Gtk.Separator)]

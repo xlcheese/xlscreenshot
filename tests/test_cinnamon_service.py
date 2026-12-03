@@ -1,6 +1,6 @@
 import helpers  # paths, a temporary home folder, English
 """Capturing through Cinnamon's screenshot service, on X11 and Wayland
-(xlcheese/xl-screenshot#10), against a stand-in for the service."""
+(xlcheese/xlscreenshot#10), against a stand-in for the service."""
 import json, os, subprocess, sys, time
 subprocess.Popen(["openbox"], stderr=subprocess.DEVNULL); time.sleep(1)
 from gi.repository import Gtk, Gdk, GLib

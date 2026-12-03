@@ -25,8 +25,8 @@
   <developer id="io.github.xlcheese">
     <name>Wesley Hayslip</name>
   </developer>
-  <url type="homepage">https://github.com/xlcheese/xl-screenshot</url>
-  <url type="bugtracker">https://github.com/xlcheese/xl-screenshot/issues</url>
+  <url type="homepage">https://github.com/xlcheese/xlscreenshot</url>
+  <url type="bugtracker">https://github.com/xlcheese/xlscreenshot/issues</url>
   <provides>
     <binary>xl-screenshot</binary>
   </provides>
