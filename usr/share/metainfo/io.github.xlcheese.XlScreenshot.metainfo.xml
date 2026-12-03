@@ -32,6 +32,16 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.1" date="2026-12-03">
+      <description>
+        <p>Window capture on X11 takes the window's own picture from the compositor:</p>
+        <ul>
+          <li>Rounded corners come out clean, with nothing from behind the window</li>
+          <li>A window partly covered by another comes out whole</li>
+          <li>Menus and tooltips over the window are still included</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.4.0" date="2026-11-28">
       <description>
         <p>Command-line captures, for scripts and keyboard shortcuts:</p>

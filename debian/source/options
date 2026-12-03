@@ -1,0 +1,4 @@
+# Left out of the source upload to Launchpad: not needed to build the package
+tar-ignore
+tar-ignore = "docs/screenshots"
+tar-ignore = ".github"

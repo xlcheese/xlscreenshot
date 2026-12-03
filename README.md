@@ -115,7 +115,7 @@ this list can grow.
 ## Installing
 
 ```bash
-sudo apt install ./xl-screenshot_0.4.0_all.deb
+sudo apt install ./xl-screenshot_0.4.1_all.deb
 ```
 
 This installs both apps (menu: Accessories and Graphics), their icons, the man
