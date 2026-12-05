@@ -69,6 +69,9 @@ install: all
 				$(DESTDIR)$(SHARE)/icons/hicolor/$$size/apps/$$id.svg; \
 		done; \
 	done
+	# Software Manager looks for an apt package's icon by the package's name, not the app ID
+	install -Dm644 usr/share/icons/hicolor/scalable/apps/io.github.xlcheese.XlScreenshot.svg \
+		$(DESTDIR)$(SHARE)/pixmaps/$(DOMAIN).svg
 	install -d $(DESTDIR)$(SHARE)/icons/hicolor/scalable/actions
 	install -m644 usr/share/icons/hicolor/scalable/actions/*.svg $(DESTDIR)$(SHARE)/icons/hicolor/scalable/actions/
 	install -Dm644 $(NEMO) $(DESTDIR)$(SHARE)/nemo/actions/xl-annotate.nemo_action
