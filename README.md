@@ -29,7 +29,7 @@ Two small apps for Linux Mint and the Cinnamon desktop, installed together:
   xl-Screenshot's Annotate button.
 
 **Install from the PPA** (updates come through Update Manager), or
-**[download the latest .deb](https://github.com/xlcheese/xlscreenshot/releases/latest)**:
+download the latest .deb:
 see [Installing](#installing).
 
 ## Screenshots
