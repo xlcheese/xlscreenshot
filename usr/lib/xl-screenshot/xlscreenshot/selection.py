@@ -305,6 +305,18 @@ class SelectionOverlay(Gtk.Window):
                 other.control_box.hide()
                 other.queue_draw()
 
+    def _mirror_to_others(self):
+        """Wayland: a selection dragged across a seam is shown on every
+        monitor it reaches. The overlay where the drag started keeps the
+        pointer, so it alone knows where the selection is; the others get a
+        copy, in their own coordinates, and each draws its part."""
+        for other in self.group:
+            if other is not self:
+                other.rect_x = self.rect_x + self.origin_x - other.origin_x
+                other.rect_y = self.rect_y + self.origin_y - other.origin_y
+                other.rect_w, other.rect_h = self.rect_w, self.rect_h
+                other.queue_draw()
+
     def on_button_press(self, widget, event):
         self._clear_others()
         if event.button == 1:
@@ -350,6 +362,7 @@ class SelectionOverlay(Gtk.Window):
                 self.rect_h = abs(cy - self.start_y)
 
             self.queue_draw()
+            self._mirror_to_others()
             if self.fast and not self.control_box.get_visible() and self.rect_w > 5 and self.rect_h > 5:
                 self.control_box.show_all()
             if self.control_box.get_visible():

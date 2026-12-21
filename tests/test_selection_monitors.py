@@ -1,0 +1,123 @@
+"""Wayland's Selection with two monitors: one overlay per monitor, and a
+selection dragged across the seam shows on both (each draws its part), while
+the capture is still the whole area. The monitors are faked: the test screen
+is one."""
+import helpers  # noqa: F401  (paths, a temporary home folder, English)
+import time
+import xs_shim as xs
+from gi.repository import Gtk, Gdk, GdkPixbuf
+
+fails = []
+def check(name, cond):
+    print(("PASS " if cond else "FAIL ") + name)
+    if not cond: fails.append(name)
+
+def settle(sec=0.2):
+    t0 = time.time()
+    while time.time() - t0 < sec:
+        while Gtk.events_pending(): Gtk.main_iteration_do(False)
+        time.sleep(0.01)
+
+class E: pass
+def ev(x, y, b=1): e = E(); e.x, e.y, e.button = x, y, b; return e
+
+# Two 640 x 800 monitors side by side
+class FakeMonitor:
+    def __init__(self, x): self.x = x
+    def get_geometry(self):
+        r = Gdk.Rectangle(); r.x, r.y, r.width, r.height = self.x, 0, 640, 800; return r
+    def get_scale_factor(self): return 1
+    def connect(self, *a): return 0
+    def __hash__(self): return hash(self.x)
+    def __eq__(self, o): return isinstance(o, FakeMonitor) and o.x == self.x
+MONS = [FakeMonitor(0), FakeMonitor(640)]
+Gdk.Display.get_n_monitors = lambda self: len(MONS)
+Gdk.Display.get_monitor = lambda self, i: MONS[i]
+Gdk.Display.get_monitor_at_point = lambda self, x, y: MONS[1] if x >= 640 else MONS[0]
+Gdk.Display.get_primary_monitor = lambda self: MONS[0]
+Gdk.Display.get_monitor_at_window = lambda self, win: MONS[0]
+
+# Cinnamon's picture of the whole desktop: the left half red, the right half blue
+still = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 1280, 800)
+still.fill(0xCC2222FF)
+still.new_subpixbuf(640, 0, 640, 800).fill(0x2222CCFF)
+
+app = xs.XLScreenshotTool(); app.show_all(); settle(0.3)
+app.delay_sec = 0; app.include_pointer = False; app.fast_selection = False
+app.hide()
+got = []
+app.update_screenshot_buffer = lambda pb: got.append(pb)
+
+def overlays():
+    group = []
+    for i in range(2):
+        xs.SelectionOverlay(app, still=still, monitor=i, group=group)
+    settle(0.4)
+    return group
+
+left, right = group = overlays()
+check("an overlay per monitor, each knowing where its monitor is",
+      (left.origin_x, right.origin_x) == (0, 640))
+
+# Drag on the left monitor, from (500, 100) to (800, 300) on the desktop: the
+# left overlay keeps the pointer, so the end is past its right edge (800 > 640)
+left.on_button_press(left, ev(500, 100))
+left.on_motion_notify(left, ev(800, 300))
+check(f"the left monitor: the selection, to its edge and beyond {left.rect_x, left.rect_y, left.rect_w, left.rect_h}",
+      (left.rect_x, left.rect_y, left.rect_w, left.rect_h) == (500, 100, 300, 200))
+check(f"the right monitor shows its part too, in its own coordinates {right.rect_x, right.rect_y, right.rect_w, right.rect_h}",
+      (right.rect_x, right.rect_y, right.rect_w, right.rect_h) == (-140, 100, 300, 200))
+
+# What the right overlay draws: its part of the selection undimmed, the rest dimmed
+def pixel(overlay, x, y):
+    w, h = overlay.monitor_geo[2], overlay.monitor_geo[3]
+    import cairo
+    surface = cairo.ImageSurface(cairo.FORMAT_RGB24, w, h)
+    cr = cairo.Context(surface)
+    overlay.on_draw(overlay, cr)
+    surface.flush()
+    data = surface.get_data()
+    o = y * surface.get_stride() + x * 4
+    return data[o + 2], data[o + 1], data[o]
+inside, outside = pixel(right, 100, 200), pixel(right, 300, 200)
+check(f"…drawn there: undimmed inside the selection {inside}, dimmed outside {outside}",
+      inside == (0x22, 0x22, 0xCC) and outside != inside)
+
+left.on_button_release(left, ev(800, 300))
+settle(0.2)
+check("letting go: the buttons on the monitor where the drag started",
+      left.control_box.get_visible() and not right.control_box.get_visible())
+
+# Moving the right-hand edge with its handle on the right monitor
+hx, hy, hw, hh = right.get_handles()["e"]
+right.on_button_press(right, ev(hx + hw // 2, hy + hh // 2))
+right.on_motion_notify(right, ev(260, hy + hh // 2))      # desktop x 900
+check(f"…a handle on the other monitor moves it, and both show it {left.rect_w, right.rect_w}",
+      left.rect_w == right.rect_w == 400 and left.rect_x == 500 and right.rect_x == -140)
+right.on_button_release(right, ev(260, hy + hh // 2))
+settle(0.2)
+check("…then the buttons are there", right.control_box.get_visible() and not left.control_box.get_visible())
+
+# Capture: the whole area, across the seam
+right.on_capture_confirmed(None)
+settle(0.3)
+pb = got[-1] if got else None
+check(f"the capture is the whole area {pb and (pb.get_width(), pb.get_height())}",
+      pb is not None and (pb.get_width(), pb.get_height()) == (400, 200))
+if pb:
+    px = lambda x: tuple(pb.get_pixels()[100 * pb.get_rowstride() + x * pb.get_n_channels():][:3])
+    check(f"…red from the left monitor, blue from the right {px(10), px(390)}",
+          px(10) == (0xCC, 0x22, 0x22) and px(390) == (0x22, 0x22, 0xCC))
+
+# A new drag on one monitor clears the old selection on both
+left, right = overlays()
+left.on_button_press(left, ev(500, 100)); left.on_motion_notify(left, ev(800, 300))
+left.on_button_release(left, ev(800, 300))
+right.on_button_press(right, ev(300, 500))
+check("starting a new selection on the other monitor clears the old one", left.rect_w == 0)
+right.on_motion_notify(right, ev(400, 600))
+check("…and the new one shows only where it is", left.rect_x == 940 and right.rect_x == 300)
+right.destroy(); settle(0.3)
+
+print("FAILURES:", fails if fails else "none")
+raise SystemExit(1 if fails else 0)

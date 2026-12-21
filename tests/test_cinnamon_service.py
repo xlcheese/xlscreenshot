@@ -188,7 +188,10 @@ try:
     left, right = ovs
     left.on_button_press(None, Ev(50, 50)); left.on_motion_notify(None, Ev(150, 150)); left.on_button_release(None, Ev(150, 150)); settle(0.2)
     right.on_button_press(None, Ev(100, 100)); right.on_motion_notify(None, Ev(300, 200)); right.on_button_release(None, Ev(300, 200)); settle(0.2)
-    check("…drawing on the second clears the first", left.rect_w == 0 and right.rect_w == 200)
+    # (the left one keeps a copy of the new selection, off its own screen, in
+    # case a selection is dragged across the seam)
+    check("…drawing on the second clears the first",
+          right.rect_w == 200 and (left.rect_x, left.rect_w) == (640 + 100, 200))
     right.on_capture_confirmed(None)
     got = wait_for(lambda: w.active_pixbuf is not None)
     px = tuple(w.active_pixbuf.get_pixels()[:3]) if got else None

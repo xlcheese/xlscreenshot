@@ -135,7 +135,7 @@ check("--pointer works", rc == 0 and size(path_of(out)) == (30, 20))
 
 rc, out, err = run("-a", "0,0,40,30", "--annotate", "-F", os.path.join(OUT, "ann.png"))
 ann = []
-for _ in range(40):
+for _ in range(80):        # up to 20 s: a busy machine is slow to start it
     ann = subprocess.run(["pgrep", "-af", "xl-annotate"], capture_output=True).stdout.decode().split("\n")
     ann = [l for l in ann if os.path.join(OUT, "ann.png") in l]
     if ann: break
