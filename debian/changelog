@@ -1,3 +1,21 @@
+xl-screenshot (1.0.0) noble; urgency=medium
+
+  * xl-Screenshot 1.0: tested on Linux Mint's X11 and Wayland sessions, with
+    one monitor and with two.
+  * Selection on Wayland with several monitors:
+    - A selection dragged from one monitor onto another is drawn on both
+      (it stopped at the first monitor's edge, though the capture was
+      right). Either monitor's handles resize it.
+    - The Cancel and Capture buttons stay at the selection's lower-right
+      corner while it's drawn or resized, and move to the other monitor
+      when the corner does. Fast Selection's size does the same.
+  * Selection on X11 and Wayland: the buttons move with the corner while a
+    handle is dragged.
+  * Software Manager shows the app's icon once it's installed from the PPA
+    (it looks for one named after the package, in /usr/share/pixmaps).
+
+ -- Wesley Hayslip <xl_cheese@hotmail.com>  Mon, 21 Dec 2026 23:30:36 -0000
+
 xl-screenshot (0.4.1) noble; urgency=medium
 
   * Window capture on X11 (without Cinnamon's screenshot service): the

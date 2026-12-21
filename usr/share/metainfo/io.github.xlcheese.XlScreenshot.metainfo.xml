@@ -32,6 +32,16 @@
   </provides>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.0" date="2026-12-21">
+      <description>
+        <p>xl-Screenshot 1.0, tested on Linux Mint's X11 and Wayland sessions, with one monitor and with two.</p>
+        <ul>
+          <li>On Wayland, a selection can be dragged across monitors, and is drawn on each</li>
+          <li>The Cancel and Capture buttons stay at the selection's corner while it's drawn or resized, onto another monitor too</li>
+          <li>Software Manager shows the app's icon once it's installed</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.4.1" date="2026-12-03">
       <description>
         <p>Window capture on X11 takes the window's own picture from the compositor:</p>

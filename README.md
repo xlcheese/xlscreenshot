@@ -28,7 +28,9 @@ Two small apps for Linux Mint and the Cinnamon desktop, installed together:
   it's cropped, resized, rotated or flipped. It runs on its own, or from
   xl-Screenshot's Annotate button.
 
-**[Download the latest .deb](https://github.com/xlcheese/xlscreenshot/releases/latest)**
+**Install from the PPA** (updates come through Update Manager), or
+**[download the latest .deb](https://github.com/xlcheese/xlscreenshot/releases/latest)**:
+see [Installing](#installing).
 
 ## Screenshots
 
@@ -114,11 +116,26 @@ this list can grow.
 
 ## Installing
 
+From the xl-apps PPA, so new versions come through Update Manager like any
+other app:
+
 ```bash
-sudo apt install ./xl-screenshot_0.4.1_all.deb
+sudo add-apt-repository ppa:xl-cheese/xl-apps
 ```
 
-This installs both apps (menu: Accessories and Graphics), their icons, the man
+```bash
+sudo apt update && sudo apt install xl-screenshot
+```
+
+Or download the `.deb` from the
+[latest release](https://github.com/xlcheese/xlscreenshot/releases/latest) and
+install it (updates are then by hand):
+
+```bash
+sudo apt install ./xl-screenshot_1.0.0_all.deb
+```
+
+Either way, this installs both apps (menu: Accessories and Graphics), their icons, the man
 pages, and Nemo's "Annotate Image…", along with what they need (GTK,
 x11-utils, python3-xlib and Mint's tray support). Remove it with
 `sudo apt remove xl-screenshot`.
