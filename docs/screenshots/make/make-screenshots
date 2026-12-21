@@ -8,7 +8,7 @@ PY="${PYTHON:-python3}"
 SCREEN="-screen 0 2880x1800x24"     # drawn at 2x, so the pictures are sharp on HiDPI screens
 for theme in Mint-Y Mint-Y-Dark; do
     # scene_annotate first: scene_screens shows its picture in xl-Screenshot's thumbnail
-    for scene in scene_annotate scene_screens scene_empty; do
+    for scene in scene_annotate scene_screens scene_empty scene_layouts; do
         echo "$theme: $scene"
         xvfb-run -a -s "$SCREEN" "$PY" "$scene.py" "$theme" >/dev/null 2>&1
     done
@@ -26,4 +26,9 @@ for theme in ("light", "dark"):
             p = p.scale_simple(width, int(p.get_height() * width / p.get_width()), GdkPixbuf.InterpType.HYPER)
         p.savev(f"../{out}-{theme}.png", "png", ["compression"], ["9"])
         print("wrote", f"docs/screenshots/{out}-{theme}.png")
+    # The Screens button with different monitor layouts
+    for layout in ("side-by-side", "three", "portrait", "sizes", "laptop-below", "four"):
+        p = GdkPixbuf.Pixbuf.new_from_file(f"out/layout-{layout}-{theme}.png")
+        p.savev(f"../screens-{layout}-{theme}.png", "png", ["compression"], ["9"])
+        print("wrote", f"docs/screenshots/screens-{layout}-{theme}.png")
 PY

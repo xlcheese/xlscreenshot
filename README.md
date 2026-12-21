@@ -61,6 +61,43 @@ whichever theme you use.
   </tr>
 </table>
 
+## The Screens button
+
+With more than one monitor, xl-Screenshot adds a Screens button, which
+captures them all. Its icon is drawn from your own monitor layout in the
+display settings: where each monitor sits, its size, and which way it's
+turned. It's redrawn when you change the layout or plug a monitor in.
+
+<table>
+  <tr>
+    <th>Side by side</th>
+    <th>Three in a row</th>
+    <th>A portrait monitor</th>
+    <th>Different sizes</th>
+    <th>A laptop below</th>
+    <th>Four</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/screens-side-by-side-light.png" width="104" alt="The Screens button: Two monitors side by side, Mint-Y theme"></td>
+    <td align="center"><img src="docs/screenshots/screens-three-light.png" width="104" alt="The Screens button: Three monitors in a row, Mint-Y theme"></td>
+    <td align="center"><img src="docs/screenshots/screens-portrait-light.png" width="104" alt="The Screens button: A portrait monitor beside a landscape one, Mint-Y theme"></td>
+    <td align="center"><img src="docs/screenshots/screens-sizes-light.png" width="104" alt="The Screens button: A large monitor and a smaller one, lined up at the bottom, Mint-Y theme"></td>
+    <td align="center"><img src="docs/screenshots/screens-laptop-below-light.png" width="104" alt="The Screens button: A laptop below a large monitor, Mint-Y theme"></td>
+    <td align="center"><img src="docs/screenshots/screens-four-light.png" width="104" alt="The Screens button: Four monitors in two rows, Mint-Y theme"></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/screens-side-by-side-dark.png" width="104" alt="The Screens button: Two monitors side by side, Mint-Y-Dark theme"></td>
+    <td align="center"><img src="docs/screenshots/screens-three-dark.png" width="104" alt="The Screens button: Three monitors in a row, Mint-Y-Dark theme"></td>
+    <td align="center"><img src="docs/screenshots/screens-portrait-dark.png" width="104" alt="The Screens button: A portrait monitor beside a landscape one, Mint-Y-Dark theme"></td>
+    <td align="center"><img src="docs/screenshots/screens-sizes-dark.png" width="104" alt="The Screens button: A large monitor and a smaller one, lined up at the bottom, Mint-Y-Dark theme"></td>
+    <td align="center"><img src="docs/screenshots/screens-laptop-below-dark.png" width="104" alt="The Screens button: A laptop below a large monitor, Mint-Y-Dark theme"></td>
+    <td align="center"><img src="docs/screenshots/screens-four-dark.png" width="104" alt="The Screens button: Four monitors in two rows, Mint-Y-Dark theme"></td>
+  </tr>
+</table>
+
+With more than four monitors, the icon shows four in two rows, and Screens
+still captures them all.
+
 ## Trying the menu entries and Nemo's "Annotate Image…"
 
 ```bash

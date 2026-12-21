@@ -1,6 +1,6 @@
 # Making the README screenshots
 
-`make-screenshots` draws the eight pictures on the project's front page, in
+`make-screenshots` draws the pictures on the project's front page, in
 Linux Mint's Mint-Y and Mint-Y-Dark themes, and writes them to
 `docs/screenshots/`. Re-run it after changing how either app looks.
 
@@ -17,6 +17,7 @@ corners and soft shadow that Cinnamon draws.
 - `scene_annotate.py`: xl-Annotate marking up the picture
 - `scene_screens.py`: xl-Screenshot with a capture, and the Selection overlay
 - `scene_empty.py`: xl-Screenshot before a capture
+- `scene_layouts.py`: the Screens button with six monitor layouts
 - `common.py`: the theme, fonts, window shadows and other shared set-up
 
 Mint-Y comes with Linux Mint. Elsewhere, set `MINT_THEMES_DIR` to a folder
