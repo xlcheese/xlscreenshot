@@ -353,7 +353,12 @@ class SelectionOverlay(Gtk.Window):
                 other.queue_draw()
 
     def on_button_press(self, widget, event):
-        self._clear_others()
+        # A handle resizes the selection the other monitors show too: they
+        # keep it (and the buttons, which follow it). Anything else starts
+        # a new selection, which clears the old one everywhere.
+        if not (event.button == 1 and self.rect_w > 0 and self.rect_h > 0
+                and self._handle_at(event.x, event.y)):
+            self._clear_others()
         if event.button == 1:
             if self.rect_w > 0 and self.rect_h > 0:
                 handle = self._handle_at(event.x, event.y)
@@ -398,8 +403,11 @@ class SelectionOverlay(Gtk.Window):
 
             self.queue_draw()
             self._mirror_to_others()
-            if self.fast and self.rect_w > 5 and self.rect_h > 5:
-                self._show_panel()      # the size, following the selection
+            # The buttons (moving a handle) or Fast's size follow the
+            # selection's corner as it moves, onto the other monitor too
+            if (self.fast and self.rect_w > 5 and self.rect_h > 5) or \
+                    any(o.control_box.get_visible() for o in self.group):
+                self._show_panel()
             return True
 
         if self._pointer_over_control_box(cx, cy):

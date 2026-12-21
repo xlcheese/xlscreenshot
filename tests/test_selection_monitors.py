@@ -130,10 +130,27 @@ left.on_button_release(left, ev(300, 300)); settle(0.2)
 check("a selection on the left monitor: the buttons there", buttons_on(left, right))
 drag_handle(left, "e", 1000)        # across the seam: the corner on the right
 check("…its right edge dragged onto the right monitor: the buttons follow", buttons_on(right, left))
+# Live, before letting go: the right edge (desktop 1000) back onto the left monitor
+hx, hy, hw, hh = left.get_handles()["e"]
+left.on_button_press(left, ev(hx + hw // 2, hy + hh // 2))
+left.on_motion_notify(left, ev(500, hy + hh // 2)); settle(0.2)
+check("…and back onto the left one as the corner crosses, while still dragging", buttons_on(left, right))
+left.on_motion_notify(left, ev(hx + hw // 2, hy + hh // 2)); settle(0.2)
+check("…and over again, still dragging", buttons_on(right, left))
+left.on_button_release(left, ev(hx + hw // 2, hy + hh // 2)); settle(0.2)
 drag_handle(left, "w", 800)         # all of it on the right now, dragged from the left
 check(f"…its left edge dragged there too, from the left monitor: the buttons on the right {right.rect_x, right.rect_w}",
       (right.rect_x, right.rect_w) == (160, 200) and buttons_on(right, left))
 check("…placed under the selection there", right.control_box.get_allocation().y > right.rect_y + right.rect_h)
+# While a handle is being dragged, the buttons move with the corner (not only on letting go)
+hx, hy, hw, hh = right.get_handles()["se"]
+right.on_button_press(right, ev(hx + hw // 2, hy + hh // 2))
+before = right.control_box.get_allocation().x
+right.on_motion_notify(right, ev(hx + hw // 2 + 150, hy + hh // 2 + 50)); settle(0.2)
+check(f"…while dragging a handle, the buttons move with the corner {before, right.control_box.get_allocation().x}",
+      right.control_box.get_visible() and right.control_box.get_allocation().x == before + 150)
+right.on_motion_notify(right, ev(hx + hw // 2, hy + hh // 2))
+right.on_button_release(right, ev(hx + hw // 2, hy + hh // 2)); settle(0.2)
 # And back (the screenshot in the report): from the right monitor, onto the left
 drag_handle(right, "w", -600)       # desktop x 40
 drag_handle(right, "e", -340)       # desktop x 300: all on the left
@@ -168,6 +185,18 @@ check("starting a new selection on the other monitor clears the old one", left.r
 right.on_motion_notify(right, ev(400, 600))
 check("…and the new one shows only where it is", left.rect_x == 940 and right.rect_x == 300)
 right.destroy(); settle(0.3)
+
+# X11 (one overlay over every monitor): the buttons move with the corner while a handle is dragged
+x11 = xs.SelectionOverlay(app); settle(0.4)
+x11.on_button_press(x11, ev(100, 100)); x11.on_motion_notify(x11, ev(400, 300))   # on the left monitor
+x11.on_button_release(x11, ev(400, 300)); settle(0.2)
+hx, hy, hw, hh = x11.get_handles()["se"]
+before = x11.control_box.get_allocation().x
+x11.on_button_press(x11, ev(hx + hw // 2, hy + hh // 2))
+x11.on_motion_notify(x11, ev(hx + hw // 2 + 150, hy + hh // 2 + 50)); settle(0.2)
+check(f"X11: the buttons move with the corner while a handle is dragged {before, x11.control_box.get_allocation().x}",
+      x11.control_box.get_visible() and abs(x11.control_box.get_allocation().x - before - 150) <= 2)
+x11.destroy(); settle(0.3)
 
 print("FAILURES:", fails if fails else "none")
 raise SystemExit(1 if fails else 0)
