@@ -305,6 +305,41 @@ class SelectionOverlay(Gtk.Window):
                 other.control_box.hide()
                 other.queue_draw()
 
+    def _panel_overlay(self):
+        """The overlay whose monitor shows the buttons: on Wayland, the one
+        holding the selection's lower-right corner, where the buttons go
+        (with one overlay per monitor, each can only show them on its own).
+        On X11 there's just one overlay."""
+        if not self.still_mode or len(self.group) < 2:
+            return self
+        cx = self.origin_x + self.rect_x + max(0, self.rect_w - 1)
+        cy = self.origin_y + self.rect_y + max(0, self.rect_h - 1)
+        for overlay in self.group:
+            x, y, w, h = overlay.monitor_geo
+            if x <= cx < x + w and y <= cy < y + h:
+                return overlay
+        # The corner is in a gap between monitors: the one with most of the selection
+        def overlap(o):
+            x, y, w, h = o.monitor_geo
+            ox = min(x + w, cx + 1) - max(x, cx + 1 - self.rect_w)
+            oy = min(y + h, cy + 1) - max(y, cy + 1 - self.rect_h)
+            return max(0, ox) * max(0, oy)
+        return max(self.group, key=overlap)
+
+    def _show_panel(self):
+        """Show the buttons (or, for Fast Selection, the size) by the
+        selection, on the monitor that holds its lower-right corner."""
+        owner = self._panel_overlay()
+        for overlay in self.group:
+            if overlay is not owner and overlay.control_box.get_visible():
+                overlay.control_box.hide()
+                overlay.queue_draw()        # the card behind them
+        # Show before positioning: a hidden box measures as 0x0, which would
+        # put the buttons off to the right of the selection
+        owner.control_box.show_all()
+        owner.position_control_box()
+        owner.queue_draw()
+
     def _mirror_to_others(self):
         """Wayland: a selection dragged across a seam is shown on every
         monitor it reaches. The overlay where the drag started keeps the
@@ -363,10 +398,8 @@ class SelectionOverlay(Gtk.Window):
 
             self.queue_draw()
             self._mirror_to_others()
-            if self.fast and not self.control_box.get_visible() and self.rect_w > 5 and self.rect_h > 5:
-                self.control_box.show_all()
-            if self.control_box.get_visible():
-                self.position_control_box()
+            if self.fast and self.rect_w > 5 and self.rect_h > 5:
+                self._show_panel()      # the size, following the selection
             return True
 
         if self._pointer_over_control_box(cx, cy):
@@ -389,21 +422,18 @@ class SelectionOverlay(Gtk.Window):
             self.drag_edges = None
             self._set_cursor_if_changed(Gdk.CursorType.CROSSHAIR)
             if self.fast:
-                if self.rect_w > 5 and self.rect_h > 5:
-                    self.control_box.hide()
+                capture = self.rect_w > 5 and self.rect_h > 5
+                for overlay in self.group:      # the size, on whichever monitor shows it
+                    overlay.control_box.hide()
+                    if not capture:
+                        # Just a click, or a slip: nothing to capture, try again
+                        overlay.rect_w = overlay.rect_h = 0
+                        overlay.queue_draw()
+                if capture:
                     self.on_capture_confirmed(None)
-                else:
-                    # Just a click, or a slip: nothing to capture, try again
-                    self.rect_w = self.rect_h = 0
-                    self.control_box.hide()
-                    self.queue_draw()
                 return True
             if self.rect_w > 5 and self.rect_h > 5:
-                # Show before positioning: a hidden box measures as 0x0,
-                # which would put the buttons off to the right of the selection.
-                self.control_box.show_all()
-                self.position_control_box()
-                self.queue_draw()       # the panel behind the buttons
+                self._show_panel()
         return True
 
     def on_key_press(self, widget, event):

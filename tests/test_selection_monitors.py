@@ -85,8 +85,8 @@ check(f"…drawn there: undimmed inside the selection {inside}, dimmed outside {
 
 left.on_button_release(left, ev(800, 300))
 settle(0.2)
-check("letting go: the buttons on the monitor where the drag started",
-      left.control_box.get_visible() and not right.control_box.get_visible())
+check("letting go: the buttons by the lower-right corner, on the right monitor",
+      right.control_box.get_visible() and not left.control_box.get_visible())
 
 # Moving the right-hand edge with its handle on the right monitor
 hx, hy, hw, hh = right.get_handles()["e"]
@@ -108,6 +108,56 @@ if pb:
     px = lambda x: tuple(pb.get_pixels()[100 * pb.get_rowstride() + x * pb.get_n_channels():][:3])
     check(f"…red from the left monitor, blue from the right {px(10), px(390)}",
           px(10) == (0xCC, 0x22, 0x22) and px(390) == (0x22, 0x22, 0xCC))
+
+# Moving a selection wholly onto the other monitor with the handles: the
+# buttons follow it there (they used to stay behind, on the first monitor)
+def buttons_on(overlay, other):
+    if not overlay.control_box.get_visible() or other.control_box.get_visible():
+        return False
+    a = overlay.control_box.get_allocation()
+    return 0 <= a.x and a.x + a.width <= overlay.monitor_geo[2]
+def drag_handle(overlay, name, to_x):
+    hx, hy, hw, hh = overlay.get_handles()[name]
+    y = hy + hh // 2
+    overlay.on_button_press(overlay, ev(hx + hw // 2, y))
+    overlay.on_motion_notify(overlay, ev(to_x, y))
+    overlay.on_button_release(overlay, ev(to_x, y))
+    settle(0.2)
+
+left, right = overlays()
+left.on_button_press(left, ev(100, 100)); left.on_motion_notify(left, ev(300, 300))
+left.on_button_release(left, ev(300, 300)); settle(0.2)
+check("a selection on the left monitor: the buttons there", buttons_on(left, right))
+drag_handle(left, "e", 1000)        # across the seam: the corner on the right
+check("…its right edge dragged onto the right monitor: the buttons follow", buttons_on(right, left))
+drag_handle(left, "w", 800)         # all of it on the right now, dragged from the left
+check(f"…its left edge dragged there too, from the left monitor: the buttons on the right {right.rect_x, right.rect_w}",
+      (right.rect_x, right.rect_w) == (160, 200) and buttons_on(right, left))
+check("…placed under the selection there", right.control_box.get_allocation().y > right.rect_y + right.rect_h)
+# And back (the screenshot in the report): from the right monitor, onto the left
+drag_handle(right, "w", -600)       # desktop x 40
+drag_handle(right, "e", -340)       # desktop x 300: all on the left
+check(f"…dragged back onto the left monitor from the right: the buttons on the left {left.rect_x, left.rect_w}",
+      (left.rect_x, left.rect_w) == (40, 260) and buttons_on(left, right))
+left.destroy(); settle(0.3)
+
+# Fast Selection across the seam: the size follows the corner while dragging
+app.fast_selection = True
+left, right = overlays()
+left.on_button_press(left, ev(400, 100)); left.on_motion_notify(left, ev(600, 300))
+check("Fast: the size by the corner, on the left monitor", left.control_box.get_visible() and not right.control_box.get_visible())
+left.on_motion_notify(left, ev(900, 300))
+check("…and on the right once the corner crosses the seam", right.control_box.get_visible() and not left.control_box.get_visible())
+left.on_motion_notify(left, ev(402, 102))
+left.on_button_release(left, ev(402, 102)); settle(0.2)
+check("…a slip back to nothing: no size left on either, still open",
+      not left.control_box.get_visible() and not right.control_box.get_visible() and left.get_visible())
+left.on_button_press(left, ev(400, 100)); left.on_motion_notify(left, ev(900, 300))
+n = len(got)
+left.on_button_release(left, ev(900, 300)); settle(0.3)
+check("…letting go after crossing: captured at once, the whole area",
+      len(got) == n + 1 and (got[-1].get_width(), got[-1].get_height()) == (500, 200))
+app.fast_selection = False
 
 # A new drag on one monitor clears the old selection on both
 left, right = overlays()
