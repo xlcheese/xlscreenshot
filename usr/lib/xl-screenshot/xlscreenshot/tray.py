@@ -10,7 +10,7 @@ import os
 import shutil
 
 import gi
-from gi.repository import Gtk
+from gi.repository import GLib, Gtk
 
 from xlshared.ui import ICONS_DIR
 from xlshared.i18n import _
@@ -30,11 +30,11 @@ except (ValueError, ImportError):
 TRAY_ICON = "xl-screenshot-tray-symbolic"
 TRAY_FALLBACK_ICON = "applets-screenshooter-symbolic"
 
-AUTOSTART_DIR = os.path.expanduser("~/.config/autostart")
+AUTOSTART_DIR = os.path.join(GLib.get_user_config_dir(), "autostart")
 AUTOSTART_PATH = os.path.join(AUTOSTART_DIR, f"{APP_ID}.desktop")
 
 _SYSTEM_ICON = f"/usr/share/icons/hicolor/scalable/actions/{TRAY_ICON}.svg"
-_USER_HICOLOR = os.path.expanduser("~/.local/share/icons/hicolor")
+_USER_HICOLOR = os.path.join(GLib.get_user_data_dir(), "icons", "hicolor")
 _USER_ICON = os.path.join(_USER_HICOLOR, "scalable", "actions", f"{TRAY_ICON}.svg")
 _OUR_ICON = os.path.join(ICONS_DIR, "hicolor", "scalable", "actions", f"{TRAY_ICON}.svg")
 

@@ -1,0 +1,84 @@
+#!/bin/bash
+# Build the package two ways and check it, as GitHub does on every change:
+#
+#   1. the .deb, as for a GitHub release
+#   2. the source package, as uploaded to the PPA, then the .deb from that, as
+#      Launchpad builds it (from the upload alone, with nothing else at hand)
+#
+# Both must build, hold the same files, include everything the apps need,
+# and pass lintian (Debian's package checker) with no errors or warnings.
+#
+# Needs: sudo apt install dpkg-dev debhelper dh-python gettext lintian
+# Run from anywhere: tests/check-package
+set -e
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+WORK="$(mktemp -d)"
+trap 'rm -rf "${WORK:?}"' EXIT
+VERSION=$(sed -n '1s/.*(\(.*\)).*/\1/p' "$ROOT/debian/changelog")
+fails=0
+check() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; fails=$((fails + 1)); fi; }
+
+# A clean copy of the checkout: only the files git knows about
+copy() {
+    mkdir -p "$1"
+    (cd "$ROOT" && git ls-files -co --exclude-standard -z | tar --null -cf - -T -) | tar -xf - -C "$1"
+}
+
+# 1. The .deb, as for a GitHub release
+copy "$WORK/release/xl-screenshot"
+(cd "$WORK/release/xl-screenshot" && dpkg-buildpackage -us -uc -b) > "$WORK/release.log" 2>&1 \
+    || { tail -30 "$WORK/release.log"; echo "FAIL the .deb builds"; exit 1; }
+DEB="$WORK/release/xl-screenshot_${VERSION}_all.deb"
+check "the .deb builds (xl-screenshot $VERSION)" '[ -f "$DEB" ]'
+
+# 2. The source package, then the .deb from it, as Launchpad does
+copy "$WORK/ppa/xl-screenshot"
+(cd "$WORK/ppa/xl-screenshot" && dpkg-buildpackage -S -us -uc -d) > "$WORK/source.log" 2>&1 \
+    || { tail -30 "$WORK/source.log"; echo "FAIL the source package builds"; exit 1; }
+check "the source package builds, without the README pictures" \
+    '! tar -tf "$WORK/ppa/xl-screenshot_$VERSION.tar.xz" | grep -q "docs/screenshots/.*\.png$"'
+(cd "$WORK/ppa" && dpkg-source -x "xl-screenshot_$VERSION.dsc" unpacked && cd unpacked && dpkg-buildpackage -us -uc -b) \
+    > "$WORK/ppa.log" 2>&1 || { tail -30 "$WORK/ppa.log"; echo "FAIL the .deb builds from the source package"; exit 1; }
+PPA_DEB="$WORK/ppa/xl-screenshot_${VERSION}_all.deb"
+check "the .deb builds from the source package alone" '[ -f "$PPA_DEB" ]'
+
+files() { dpkg -c "$1" | awk '{print $6}' | sort; }
+check "both hold the same files" 'diff <(files "$DEB") <(files "$PPA_DEB") >/dev/null'
+
+# Everything the apps need is in it
+LIST="$(files "$DEB")"
+has() { grep -qx "./$1" <<<"$LIST"; }
+for path in usr/bin/xl-screenshot usr/bin/xl-annotate \
+            usr/lib/xl-screenshot/xlscreenshot/application.py usr/lib/xl-screenshot/xlannotate/application.py \
+            usr/lib/xl-screenshot/xlshared/settings.py \
+            usr/share/applications/io.github.xlcheese.XlScreenshot.desktop \
+            usr/share/applications/io.github.xlcheese.XlAnnotate.desktop \
+            usr/share/metainfo/io.github.xlcheese.XlScreenshot.metainfo.xml \
+            usr/share/metainfo/io.github.xlcheese.XlAnnotate.metainfo.xml \
+            usr/share/icons/hicolor/scalable/apps/io.github.xlcheese.XlScreenshot.svg \
+            usr/share/icons/hicolor/scalable/actions/xl-screenshot-tray-symbolic.svg \
+            usr/share/pixmaps/xl-screenshot.svg \
+            usr/share/nemo/actions/xl-annotate.nemo_action \
+            usr/share/man/man1/xl-screenshot.1.gz usr/share/man/man1/xl-annotate.1.gz; do
+    check "it has /$path" 'has "$path"'
+done
+for lang in $(grep -v "^\s*#" "$ROOT/po/LINGUAS"); do
+    check "it has the $lang translation" 'has "usr/share/locale/$lang/LC_MESSAGES/xl-screenshot.mo"'
+done
+# Every module in the checkout is installed (a new file can't be forgotten)
+missing=0
+for py in $(cd "$ROOT" && git ls-files 'usr/lib/xl-screenshot/*.py'); do
+    has "$py" || { echo "FAIL it has /$py"; missing=$((missing + 1)); }
+done
+check "every Python module is in it" '[ $missing -eq 0 ]'
+fails=$((fails + missing))
+
+# Debian's own checks
+rc=0
+lintian --fail-on error,warning "$DEB" > "$WORK/lintian.log" 2>&1 || rc=$?
+grep -v "running with root privileges" "$WORK/lintian.log" | sed 's/^/    /'
+check "lintian: no errors or warnings" '[ $rc -eq 0 ]'
+
+echo
+if [ $fails -eq 0 ]; then echo "The package is good."; else echo "$fails check(s) failed."; fi
+[ $fails -eq 0 ]

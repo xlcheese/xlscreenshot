@@ -317,13 +317,15 @@ Inside `xlannotate/`: `window.py` (header bar, tool bar, open/save),
 `tidy.py` (recognising rough freehand shapes), `application.py` and `config.py`.
 
 Settings are kept in `~/.config/xl-screenshot/config.json` and
-`~/.config/xl-annotate/config.json`. Settings from
+`~/.config/xl-annotate/config.json` (or under `$XDG_CONFIG_HOME`, if you've
+set it). Settings from
 before the rename (`~/.config/xlscreenshot/`) are copied over on first start.
 
 ## Tests
 
-About 425 automatic checks cover both apps. They run on every change on
-GitHub, and you can run them yourself with `make check`: see
+About 800 automatic checks cover both apps, and the package is built and
+checked as Launchpad builds it. Both run on every change on GitHub, and you
+can run them yourself (`make check` and `tests/check-package`): see
 [tests/README.md](tests/README.md).
 
 ## Translations

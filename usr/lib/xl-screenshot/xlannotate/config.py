@@ -4,6 +4,7 @@ import json
 import os
 
 from xlshared.i18n import _
+from xlshared.settings import config_dir, folder_or_empty, save_json
 
 APP_ID = "io.github.xlcheese.XlAnnotate"     # also the name of the .desktop and icon files
 APP_NAME = "xl-Annotate"
@@ -15,7 +16,7 @@ APP_AUTHORS = ["Wesley Hayslip"]
 APP_COPYRIGHT = "Copyright © 2026 Wesley Hayslip"
 APP_CREDIT = _("Developed with the help of Claude, an AI assistant by Anthropic")
 
-CONFIG_DIR = os.path.expanduser("~/.config/xl-annotate")
+CONFIG_DIR = config_dir("xl-annotate")
 CONFIG_PATH = os.path.join(CONFIG_DIR, "config.json")
 
 DEFAULT_CONFIG = {
@@ -32,9 +33,16 @@ DEFAULT_CONFIG = {
 }
 
 
+# The choices some settings must be one of (canvas.TOOLS and shapes.DASHES
+# hold them too; not imported here, so the settings load without GTK drawing)
+TOOL_CHOICES = ("select", "arrow", "line", "freehand", "ink", "rectangle", "ellipse",
+                "highlight", "text", "step", "pixelate", "loupe")
+DASH_CHOICES = ("solid", "dashed", "dotted")
+
+
 def _valid_color(value):
     return value is None or (isinstance(value, list) and len(value) == 4 and
-                             all(isinstance(v, (int, float)) and 0 <= v <= 1 for v in value))
+                             all(type(v) in (int, float) and 0 <= v <= 1 for v in value))
 
 
 def load_config():
@@ -56,17 +64,24 @@ def load_config():
         elif key == "sizes":
             if isinstance(value, dict):
                 for group, size in value.items():
-                    if group in cfg["sizes"] and isinstance(size, (int, float)) and 1 <= size <= 20:
+                    if group in cfg["sizes"] and type(size) in (int, float) and 1 <= size <= 20:
                         cfg["sizes"][group] = size
-        elif isinstance(value, type(default)):
+        elif type(value) is type(default):     # exactly: true isn't a number here
             cfg[key] = value
+    # ...and values that aren't one of the choices (Crop is never a starting tool)
+    if cfg["tool"] not in TOOL_CHOICES:
+        cfg["tool"] = DEFAULT_CONFIG["tool"]
+    if cfg["dash"] not in DASH_CHOICES:
+        cfg["dash"] = DEFAULT_CONFIG["dash"]
+    if not cfg["font"].strip():
+        cfg["font"] = DEFAULT_CONFIG["font"]
+    for key in ("last_open_dir", "last_save_dir"):
+        cfg[key] = folder_or_empty(cfg[key])
     return cfg
 
 
 def save_config(cfg):
     try:
-        os.makedirs(CONFIG_DIR, exist_ok=True)
-        with open(CONFIG_PATH, "w") as f:
-            json.dump(cfg, f, indent=2)
+        save_json(CONFIG_PATH, cfg)
     except OSError as e:
         print(f"Could not save config: {e}")

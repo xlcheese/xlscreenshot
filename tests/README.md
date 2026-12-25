@@ -1,10 +1,12 @@
 # Tests
 
-About 425 checks in 24 suites, covering both apps: captures and the Selection
-overlay (including on HiDPI screens), the tray icon, Esc to cancel, window
-picking, every xl-Annotate tool and style option, freehand tidying, undo,
-crop, zoom, saving, the translations, and starting the programs from the
-command line.
+About 800 checks in 41 suites, covering both apps: captures and the Selection
+overlay (including on HiDPI screens and across several monitors), the Screens
+button, window picking and X11 window pictures, Wayland through a stand-in
+for Cinnamon's screenshot service (on Weston), command-line captures, the
+clipboard, the tray icon, Esc to cancel, every xl-Annotate tool and style
+option, freehand tidying, undo, crop, zoom, saving, the settings, the
+translations, `install-local.sh`, and starting the programs.
 
 They open real windows on a virtual screen (Xvfb), so they don't disturb your
 desktop, and each uses a new empty home folder, so your settings are never
@@ -13,7 +15,7 @@ touched.
 ## Running them
 
 ```bash
-sudo apt install xvfb openbox dbus xdotool x11-utils python3-xlib gettext
+sudo apt install xvfb openbox dbus xdotool x11-utils python3-xlib gettext weston
 make check
 ```
 
@@ -23,13 +25,13 @@ or, for just some of them (any part of a suite's name):
 tests/run-tests tidy annotate
 ```
 
-A full run takes about three and a half minutes. Each suite prints one line:
+A full run takes a few minutes. Each suite prints one line:
 
 ```
   ok    test_annotate           63 checks
-  ok    test_tools              57 checks
+  ok    test_tools              75 checks
   ...
-24 suites passed, 0 failed, 425 checks in all.
+41 suites passed, 0 failed, 813 checks in all.
 ```
 
 When something fails, the failing checks are listed under the suite's name.
@@ -42,10 +44,25 @@ xvfb-run -a -s "-screen 0 1280x800x24" python3 tests/test_tools.py
 Some suites also save pictures of the windows they checked. Set
 `XL_TEST_PICTURES=/some/folder` to keep them for a look.
 
+## The package
+
+`tests/check-package` builds the package two ways: the `.deb`, as for a
+GitHub release, and the source package, as uploaded to the PPA, with the
+`.deb` built from that alone, as Launchpad does. It checks that both hold the
+same files, that everything the apps need is in them (every Python module,
+the menu entries, icons, man pages and translations), and that lintian,
+Debian's package checker, finds no errors or warnings.
+
+```bash
+sudo apt install dpkg-dev debhelper dh-python gettext lintian
+tests/check-package
+```
+
 ## On GitHub
 
-Every push runs the whole set on Ubuntu 24.04 (the base of Linux Mint 22):
-see the Actions tab. The result shows as the badge at the top of the README.
+Every push runs the whole set, and builds and checks the package, on Ubuntu
+24.04 (the base of Linux Mint 22): see the Actions tab. The result shows as
+the badge at the top of the README.
 
 ## Writing a new test
 

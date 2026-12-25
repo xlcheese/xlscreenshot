@@ -37,6 +37,16 @@ if [ "$1" = "--uninstall" ]; then
     exit 0
 fi
 
+# A % or a line break in the folder's name can't be written into a menu entry
+# safely (% starts a file placeholder there)
+case "$HERE" in
+    *%*|*$'\n'*)
+        echo "This folder's name has a % or a line break, which menu entries can't hold:" >&2
+        echo "  $HERE" >&2
+        echo "Move or rename the folder, then run this again." >&2
+        exit 1 ;;
+esac
+
 # Write the menu entries and translations from data/ and po/ (needs gettext)
 if ! command -v msgfmt >/dev/null; then
     echo "Needs gettext to build the menu entries: sudo apt install gettext make" >&2
@@ -46,10 +56,28 @@ make -C "$HERE" --no-print-directory >/dev/null
 
 mkdir -p "$APPS" "$ACTIONS" "$ICONS"
 
-# Point the commands at this folder (quoted, in case the path has spaces)
+# Point the commands at this folder. The folder's name is quoted the way menu
+# entries need, so spaces, quotes, & | $ \ and the like all work.
 point_here() {
-    sed -e "s|^Exec=xl-screenshot|Exec=\"$HERE/usr/bin/xl-screenshot\"|" \
-        -e "s|^Exec=xl-annotate|Exec=\"$HERE/usr/bin/xl-annotate\"|" "$1" > "$2"
+    python3 - "$HERE" "$1" "$2" <<'PY'
+import sys
+here, source, target = sys.argv[1:]
+
+def quoted(path):
+    # Inside double quotes, " ` $ and \ need a backslash; then every
+    # backslash is doubled, as menu-entry files store them
+    for c in '\\"`$':
+        path = path.replace(c, "\\" + c)
+    return ('"' + path + '"').replace("\\", "\\\\")
+
+lines = []
+for line in open(source, encoding="utf-8"):
+    for command in ("xl-screenshot", "xl-annotate"):
+        if line.startswith("Exec=" + command) and (line + "\n")[5 + len(command)] in " \n":
+            line = "Exec=" + quoted(f"{here}/usr/bin/{command}") + line[5 + len(command):]
+    lines.append(line)
+open(target, "w", encoding="utf-8").writelines(lines)
+PY
 }
 
 for f in $DESKTOP_FILES; do

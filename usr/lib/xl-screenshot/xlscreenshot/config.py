@@ -4,6 +4,7 @@ import json
 import os
 
 from xlshared.i18n import _
+from xlshared.settings import config_dir, folder_or_empty, save_json
 import shutil
 
 # ---- About the program (shown in the menu, window title and About) ----
@@ -20,11 +21,11 @@ APP_CREDIT = _("Developed with the help of Claude, an AI assistant by Anthropic"
 
 # ---- Settings ----
 
-CONFIG_DIR = os.path.expanduser("~/.config/xl-screenshot")
+CONFIG_DIR = config_dir("xl-screenshot")
 CONFIG_PATH = os.path.join(CONFIG_DIR, "config.json")
 
 # Where versions before the rename kept their settings
-OLD_CONFIG_PATH = os.path.expanduser("~/.config/xlscreenshot/config.json")
+OLD_CONFIG_PATH = os.path.join(config_dir("xlscreenshot"), "config.json")
 
 # The longest delay: on Wayland, Esc can't cancel a countdown (apps can't
 # listen for keys there), so a long one would mean a long wait. These go to 11.
@@ -73,19 +74,20 @@ def load_config():
         data["tray_offered"] = True
     for key, default in DEFAULT_CONFIG.items():
         value = data.get(key, default)
-        # Ignore values of the wrong type (e.g. a hand-edited config)
-        if isinstance(value, type(default)):
+        # Ignore values of the wrong type (e.g. a hand-edited config). Exactly
+        # the type: true and false would otherwise count as numbers
+        if type(value) is type(default):
             cfg[key] = value
+    # ...and values that aren't one of the choices
     cfg["delay_sec"] = max(0, min(cfg["delay_sec"], MAX_DELAY_SEC))
     if cfg["save_format"] not in ("png", "jpeg", "webp"):
         cfg["save_format"] = "png"
+    cfg["last_save_dir"] = folder_or_empty(cfg["last_save_dir"])
     return cfg
 
 
 def save_config(cfg):
     try:
-        os.makedirs(CONFIG_DIR, exist_ok=True)
-        with open(CONFIG_PATH, "w") as f:
-            json.dump(cfg, f, indent=2)
+        save_json(CONFIG_PATH, cfg)
     except OSError as e:
         print(f"Could not save config: {e}")

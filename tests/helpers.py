@@ -16,6 +16,9 @@ BIN = os.path.join(ROOT, "usr", "bin")
 
 sys.path.insert(0, LIB)
 os.environ["HOME"] = tempfile.mkdtemp(prefix="xl-test-home-")
+# ...and settings go in it, even where these say otherwise
+for _name in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"):
+    os.environ.pop(_name, None)
 os.environ["LANGUAGE"] = "en"
 os.environ.pop("GDK_SCALE", None)
 

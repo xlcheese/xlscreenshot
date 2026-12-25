@@ -40,6 +40,9 @@ for f in test_*.py; do
 done
 for f in test_*.sh; do jobs+=("$f"); done
 
+# Settings go in each test's own temporary home folder, even where these say otherwise
+unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_CACHE_HOME
+
 passed=0; failed=0; checks=0; failed_names=()
 for job in "${jobs[@]}"; do
     set -- $job

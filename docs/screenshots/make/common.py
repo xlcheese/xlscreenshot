@@ -9,6 +9,8 @@ OUT = os.environ.get("XL_SHOTS_OUT") or os.path.join(HERE, "out")
 os.makedirs(OUT, exist_ok=True)
 home = tempfile.mkdtemp()
 os.environ["HOME"] = home
+for _name in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"):
+    os.environ.pop(_name, None)
 os.environ["GDK_SCALE"] = "2"
 # Mint-Y comes with Linux Mint; elsewhere, MINT_THEMES_DIR can name a folder
 # holding themes/Mint-Y, themes/Mint-Y-Dark and icons/Mint-Y
