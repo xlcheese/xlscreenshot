@@ -54,7 +54,7 @@ the menu entries, icons, man pages and translations), and that lintian,
 Debian's package checker, finds no errors or warnings.
 
 ```bash
-sudo apt install dpkg-dev debhelper dh-python gettext lintian
+sudo apt install build-essential dpkg-dev debhelper dh-python gettext lintian
 tests/check-package
 ```
 

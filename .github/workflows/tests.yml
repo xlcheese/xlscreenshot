@@ -37,7 +37,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            dpkg-dev debhelper dh-python gettext python3 lintian
+            build-essential dpkg-dev debhelper dh-python gettext python3 lintian
 
       - name: Build and check the package
         run: tests/check-package

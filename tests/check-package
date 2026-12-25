@@ -8,7 +8,7 @@
 # Both must build, hold the same files, include everything the apps need,
 # and pass lintian (Debian's package checker) with no errors or warnings.
 #
-# Needs: sudo apt install dpkg-dev debhelper dh-python gettext lintian
+# Needs: sudo apt install build-essential dpkg-dev debhelper dh-python gettext lintian
 # Run from anywhere: tests/check-package
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
