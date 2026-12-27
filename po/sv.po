@@ -281,7 +281,7 @@ msgstr "Ingen färg"
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:395
 msgid "Solid color"
-msgstr "Hel färg"
+msgstr "Ogenomskinlig färg"
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:397
 #, no-python-format, python-brace-format
@@ -292,7 +292,7 @@ msgstr "Halvgenomskinlig ({percent}% opacitet)"
 #. "Solid")
 #: usr/lib/xl-screenshot/xlannotate/window.py:400
 msgid "Solid"
-msgstr "Heldragen"
+msgstr "Ogenomskinlig"
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:400
 msgid "Sheer"
