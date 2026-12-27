@@ -169,7 +169,7 @@ Or download the `.deb` from the
 install it (updates are then by hand):
 
 ```bash
-sudo apt install ./xl-screenshot_1.0.0_all.deb
+sudo apt install ./xl-screenshot_1.0.1_all.deb
 ```
 
 Either way, this installs both apps (menu: Accessories and Graphics), their icons, the man

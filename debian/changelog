@@ -1,3 +1,19 @@
+xl-screenshot (1.0.1) noble; urgency=medium
+
+  * Swedish translation, by Daniel Nylander (pull request 15).
+  * Settings are saved safely: into a new file that then replaces the old
+    one, so a crash or power cut during a save can't leave half a file.
+  * Settings that aren't one of the choices are set aside when loading
+    (an unknown tool or line style, a blank font, a folder that's gone).
+  * Settings, the tray's login entry and its icon copy follow
+    XDG_CONFIG_HOME and XDG_DATA_HOME, for anyone who has moved them.
+  * install-local.sh works from a folder whose name has quotes, &, |, $ or
+    a backslash in it.
+  * Every change on GitHub now also builds the package, as for a release
+    and as Launchpad builds it, and checks it (tests/check-package).
+
+ -- Wesley Hayslip <xl_cheese@hotmail.com>  Sun, 27 Dec 2026 20:42:25 -0000
+
 xl-screenshot (1.0.0) noble; urgency=medium
 
   * xl-Screenshot 1.0: tested on Linux Mint's X11 and Wayland sessions, with
