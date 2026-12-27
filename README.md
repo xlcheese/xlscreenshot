@@ -331,9 +331,11 @@ can run them yourself (`make check` and `tests/check-package`): see
 ## Translations
 
 xl-Screenshot and xl-Annotate follow your desktop's language. They come with
-German, Spanish, French, Brazilian Portuguese and Russian. **These are drafts**
-written with the help of an AI and still need checking by native speakers:
-corrections are very welcome.
+German, Spanish, French, Brazilian Portuguese, Russian and Swedish.
+
+Swedish is by Daniel Nylander. **The others are drafts** written with the help
+of an AI, and still need checking by native speakers: corrections are very
+welcome.
 
 **Your language missing, or a translation that reads oddly?** Please
 [open an issue](https://github.com/xlcheese/xlscreenshot/issues) or send a

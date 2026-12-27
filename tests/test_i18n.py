@@ -27,7 +27,8 @@ expect = {"de": ("Bildschirm", "Auswahl", "Verzögerung in Sekunden:", "Rückgä
           "fr": ("Écran", "Sélection", "Délai en secondes :", "Annuler (Ctrl+Z)"),
           "es": ("Pantalla", "Selección", "Retardo en segundos:", "Deshacer (Ctrl+Z)"),
           "pt_BR": ("Tela", "Seleção", "Atraso em segundos:", "Desfazer (Ctrl+Z)"),
-          "ru": ("Экран", "Область", "Задержка в секундах:", "Отменить (Ctrl+Z)")}[lang]
+          "ru": ("Экран", "Область", "Задержка в секундах:", "Отменить (Ctrl+Z)"),
+          "sv": ("Skärm", "Markering", "Fördröjning i sekunder:", "Ångra (Ctrl+Z)")}[lang]
 check(f"{lang}: catalogue found in {LOCALE_DIR}", _("Screen") == expect[0])
 w = ScreenshotWindow(); w.show_all(); settle()
 got = texts(w, [])
