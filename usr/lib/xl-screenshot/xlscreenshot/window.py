@@ -260,7 +260,7 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
                           False, False, 0)
         self.open_with_btn.add(ow_box)
         ow_box.show_all()
-        self.open_with_btn.set_tooltip_text(_("Play or edit the video (or double-click the thumbnail)"))
+        self.open_with_btn.set_tooltip_text(_("Play or edit the video in another app"))
         self.open_with_menu = Gtk.Menu()
         self.open_with_menu.connect("show", self._build_open_with_menu)
         self.open_with_btn.set_popup(self.open_with_menu)
@@ -307,6 +307,7 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         self.notice_box.set_no_show_all(True)
         self.main_box.pack_end(self.notice_box, False, False, 0)
         self.main_box.pack_end(self.video_info, False, False, 0)
+        self.main_box.pack_end(self._build_player_bar(), False, False, 0)
 
         self.main_box.pack_end(self.preview_area, True, True, 0)
 
@@ -324,6 +325,7 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         # brings up a complete window (even when we start with --selection
         # and the window first appears after the capture).
         self.connect("delete-event", self.on_delete_event)
+        self.connect("key-press-event", self.on_key_press)
 
         # Shot or Video: a mode for every button, so it sits above them all,
         # in the middle of the header bar
@@ -348,6 +350,7 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
             self.present()
 
     def _begin_capture(self):
+        self.stop_player()
         self._capturing = True
         self.record_rect = self._recording_target()
         self.hide()
@@ -415,9 +418,26 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         x = 1 + max(0, (area_w - 2 - draw_w) // 2)
         y = 1 + max(0, (area_h - 2 - draw_h) // 2)
 
-        Gdk.cairo_set_source_pixbuf(cr, self._scaled_pixbuf(draw_w, draw_h), x, y)
-        cr.rectangle(x, y, draw_w, draw_h)
-        cr.fill()
+        self._draw_size = (draw_w, draw_h)
+        frame = self.player_frame()
+        if frame is not None:
+            # The video playing, scaled to fit (it's decoded at about this size)
+            fw, fh = (frame.get_width(), frame.get_height())
+            cr.save()
+            cr.rectangle(x, y, draw_w, draw_h)
+            cr.clip()
+            cr.translate(x, y)
+            cr.scale(draw_w / fw, draw_h / fh)
+            if isinstance(frame, GdkPixbuf.Pixbuf):
+                Gdk.cairo_set_source_pixbuf(cr, frame, 0, 0)
+            else:
+                cr.set_source_surface(frame, 0, 0)
+            cr.paint()
+            cr.restore()
+        else:
+            Gdk.cairo_set_source_pixbuf(cr, self._scaled_pixbuf(draw_w, draw_h), x, y)
+            cr.rectangle(x, y, draw_w, draw_h)
+            cr.fill()
 
         style_context = widget.get_style_context()
         found, color = style_context.lookup_color("borders")
@@ -429,8 +449,8 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         cr.rectangle(x - 0.5, y - 0.5, draw_w + 1, draw_h + 1)
         cr.stroke()
 
-        if self.video_path:
-            # A play button in the middle: it's a video, double-click plays it
+        if self.video_path and not self.is_playing():
+            # A play button in the middle: it's a video, a click plays it
             import math
             cx, cy = x + draw_w / 2, y + draw_h / 2
             r = max(14, min(32, min(draw_w, draw_h) / 6))
@@ -528,6 +548,14 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         dlg.destroy()
         if response == Gtk.ResponseType.ACCEPT:
             self.menu_tray.set_active(True)    # same as ticking it in the menu
+        return False
+
+    def on_key_press(self, widget, event):
+        """Space plays or pauses a recording (unless typing in the Delay box)."""
+        if (event.keyval == Gdk.KEY_space and self.video_path
+                and not isinstance(self.get_focus(), Gtk.Entry)):
+            self.toggle_play()
+            return True
         return False
 
     def on_delete_event(self, widget, event):
@@ -951,11 +979,15 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
     # ---- Annotate ----
 
     def on_preview_button_press(self, widget, event):
-        if event.button == 1 and event.type == Gdk.EventType._2BUTTON_PRESS:
-            if self.video_path:
-                self.open_video()
-            else:
-                self.open_annotate()
+        if event.button != 1:
+            return False
+        if self.video_path:
+            # A click plays or pauses (the second click of a double-click too)
+            if event.type == Gdk.EventType.BUTTON_PRESS:
+                self.toggle_play()
+            return True
+        if event.type == Gdk.EventType._2BUTTON_PRESS:
+            self.open_annotate()
             return True
         return False
 

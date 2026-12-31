@@ -123,6 +123,45 @@ cx, cy = alloc.x + alloc.width // 2, alloc.y + alloc.height // 2
 px = shot.get_pixels()[cy * shot.get_rowstride() + cx * shot.get_n_channels():][:3]
 check(f"a play badge in the middle of the thumbnail (white there: {tuple(px)})", px[0] > 200 and px[1] > 200 and px[2] > 200)
 
+# ---- Playing it in the window ----
+def frame_color():
+    f = w.player_frame()
+    if f is None:
+        return None
+    f.flush()
+    data = bytes(f.get_data())
+    st = f.get_stride()
+    i = (f.get_height() // 2) * st + (f.get_width() // 2) * 4
+    b, g, r = data[i], data[i + 1], data[i + 2]           # cairo: BGRx in memory
+    return r, g, b
+check("a bar for playing it shows under the picture", w.player_bar.get_visible()
+      and w.play_scale.get_visible() and w.play_time.get_text().startswith("0:00 / 0:0"))
+check("…and the length isn't shown twice", "0:0" not in w.video_info.get_text())
+class Click: pass
+ev = Click(); ev.button = 1; ev.type = Gdk.EventType.BUTTON_PRESS
+w.on_preview_button_press(w.preview_area, ev)
+check("a click on the picture plays it", wait(lambda: w.is_playing(), 5))
+wait(lambda: w.player.position() > 0.5, 5)
+check(f"…it moves along ({w.player.position():.2f} s), and the slider follows",
+      w.player.position() > 0.4 and w.play_scale.get_value() > 0.2)
+c = frame_color()
+check(f"…drawing the video's frames ({c})", c is not None and c[0] > 200 and c[2] < 60)
+w.on_preview_button_press(w.preview_area, ev); settle(0.3)
+check("another click pauses it", not w.is_playing())
+held = w.player.position(); settle(0.5)
+check("…and it stays put", abs(w.player.position() - held) < 0.02)
+w.play_scale.emit("change-value", Gtk.ScrollType.JUMP, 2.3); settle(0.8)
+c = frame_color()
+check(f"dragging the slider shows that moment, paused (blue at 2.3 s: {c})", c is not None and c[2] > 200 and c[0] < 60)
+key = Gdk.Event.new(Gdk.EventType.KEY_PRESS); key.keyval = Gdk.KEY_space; key.window = w.get_window()
+w.set_focus(None)
+w.on_key_press(w, key)
+check("Space plays it", wait(lambda: w.is_playing(), 5))
+check("…to the end, where it stops", wait(lambda: w.player.ended, 10) and wait(lambda: not w.is_playing(), 5))
+w.toggle_play()
+check("playing again starts over", wait(lambda: w.is_playing(), 5) and w.player.position() < 1.0)
+w.toggle_play(); settle(0.2)
+
 # Open With: the apps for the type, then Show in Folder
 desk = os.path.join(os.environ["HOME"], ".local/share/applications")
 os.makedirs(desk, exist_ok=True)
@@ -193,7 +232,9 @@ check("…and Open With now offers Show in Folder", w.open_with_menu.get_childre
 
 # A screenshot afterwards is a picture again
 w.shot_toggle.set_active(True); settle()
+w.toggle_play(); wait(lambda: w.is_playing(), 5)
 w.on_screen_capture_clicked(None)
+check("starting a capture stops the video playing", w.player is None)
 check("in Shot mode, Screen takes a picture again", wait(lambda: w.get_visible() and w.video_path is None, 10)
       and w.annotate_btn.get_visible() and not w.open_with_btn.get_visible() and not w.video_info.get_visible())
 check("…replacing a saved video quietly (no notice), keeping the file",

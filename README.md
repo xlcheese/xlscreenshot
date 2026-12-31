@@ -252,8 +252,9 @@ tray is off), with the time so far in its tooltip: click it to stop, or
 right-click for *Stop and Discard*. Running `xl-screenshot --stop`, or starting
 xl-Screenshot again, stops it too, so a keyboard shortcut works.
 
-The window then shows the video's first frame: double-click it, or use *Open
-With*, to play it. Like a screenshot, the video waits to be saved: *Save As*
+The window then shows the video's first frame: click it (or press Space) to
+play it right there, with a slider to move through it; *Open With* opens it in
+another app. Like a screenshot, the video waits to be saved: *Save As*
 saves it (Videos/xl-Screenshot is offered first), and *Copy* copies the file,
 to paste in Nemo or a chat. It waits on disk, in `~/.cache/xl-screenshot`, so
 a crash doesn't lose it: the next start shows it again. A new capture replaces

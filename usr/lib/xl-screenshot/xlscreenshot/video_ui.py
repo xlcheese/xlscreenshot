@@ -113,6 +113,10 @@ class VideoMixin:
         self._let_go = []               # replaced, but on the clipboard: trashed later
         self._pending_trash = None      # replaced just now: trashed after the notice
         self._notice_timer = None
+        self.player = None              # playing the recording in the window (player.py)
+        self._player_tick = None
+        self._draw_size = (2, 2)
+        self._player_size = None
         self._recording_icon = None
         self._recording_tick = None
         self._blink = None
@@ -373,6 +377,7 @@ class VideoMixin:
         self._show_pixbuf(frame)
         self._update_video_info()
         self.video_info.show()
+        self._reset_player_bar()
         if recovered:
             self.show_notice(_("Recovered from last time: this recording wasn't saved."))
         else:
@@ -392,7 +397,8 @@ class VideoMixin:
         except OSError:
             size = ""
         w, h = self.active_pixbuf.get_width(), self.active_pixbuf.get_height()
-        length = format_duration(self.video_seconds) if self.video_seconds is not None else ""
+        # (A video's length is in the bar above; a GIF's isn't known)
+        length = ""
         if self.video_saved:
             parts = [length, f"{w}×{h}", size, os.path.basename(self.video_path)]
         else:
@@ -407,11 +413,13 @@ class VideoMixin:
         window is closed). Unless it was saved, it goes to the Trash: after a
         notice offering to save it, when there's a window to show one in.
         One that's on the clipboard waits, so pasting it still works."""
+        self.stop_player()
         path, saved = self.video_path, self.video_saved
         self.video_path = None
         self.video_saved = False
         self.open_with_btn.hide()
         self.video_info.hide()
+        self.player_bar.hide()
         if path is None or saved or not os.path.exists(path):
             return
         if path == self._copied_video:
@@ -474,7 +482,10 @@ class VideoMixin:
 
     def _video_at_exit(self):
         """Quitting: unsaved recordings go to the Trash (a crash leaves them
-        for the next start instead)."""
+        for the next start instead). No widgets here: at exit they may be gone."""
+        if self.player is not None:
+            self.player.stop()
+            self.player = None
         self._finish_pending()
         if self.video_path and not self.video_saved and os.path.exists(self.video_path):
             trash(self.video_path)
@@ -482,6 +493,134 @@ class VideoMixin:
             if os.path.exists(path):
                 trash(path)
         self._let_go = []
+
+    # ---- Playing it in the window (player.py) ----
+
+    def _build_player_bar(self):
+        """Under the picture: play/pause, where it's at, and its length."""
+        bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        self.play_btn = Gtk.Button()
+        self.play_btn.set_relief(Gtk.ReliefStyle.NONE)
+        self.play_btn.set_focus_on_click(False)
+        self.play_btn.connect("clicked", lambda _b: self.toggle_play())
+        self.play_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 1, 0.01)
+        self.play_scale.set_draw_value(False)
+        self.play_scale.set_hexpand(True)
+        self.play_scale.connect("change-value", self.on_scale_moved)
+        self.play_time = Gtk.Label()
+        self.play_time.get_style_context().add_class("dim-label")
+        bar.pack_start(self.play_btn, False, False, 0)
+        bar.pack_start(self.play_scale, True, True, 0)
+        bar.pack_start(self.play_time, False, False, 0)
+        bar.show_all()
+        bar.set_no_show_all(True)
+        self.player_bar = bar
+        self._set_play_icon(False)
+        return bar
+
+    def _set_play_icon(self, playing):
+        name = "media-playback-pause-symbolic" if playing else "media-playback-start-symbolic"
+        self.play_btn.set_image(Gtk.Image.new_from_icon_name(name, Gtk.IconSize.BUTTON))
+        self.play_btn.set_tooltip_text(_("Pause (Space)") if playing else _("Play (Space)"))
+
+    def _reset_player_bar(self):
+        """A new recording shown: the bar at its start. (A GIF just loops:
+        no slider or time for it.)"""
+        timeline = not self.video_path.lower().endswith(".gif")
+        self.play_scale.set_range(0, max(self.video_seconds or 0, 0.01))
+        self.play_scale.set_value(0)
+        self.play_scale.set_visible(timeline)
+        self.play_time.set_visible(timeline)
+        self._update_play_time(0)
+        self._set_play_icon(False)
+        self.player_bar.show()
+
+    def _update_play_time(self, position):
+        length = self.video_seconds
+        self.play_time.set_text(format_duration(position) +
+                                (" / " + format_duration(length) if length else ""))
+
+    def _ensure_player(self):
+        if self.player is None and self.video_path:
+            from .player import player_for
+            try:
+                self.player = player_for(self.video_path, self._draw_size,
+                                         self.preview_area.queue_draw, self._on_play_end)
+            except Exception as e:      # a file it can't read, say
+                print(f"Could not play the video: {e}")
+                self.player = None
+                return None
+            self._player_size = self._draw_size
+            if self.player.duration:
+                self.play_scale.set_range(0, self.player.duration)
+        return self.player
+
+    def player_frame(self):
+        """What to draw in place of the first frame while playing, or None."""
+        if self.player is None:
+            return None
+        if self._draw_size != self._player_size:
+            self._player_size = self._draw_size
+            self.player.set_size(*self._draw_size)  # the window was resized
+        return self.player.frame()
+
+    def is_playing(self):
+        return self.player is not None and self.player.is_playing()
+
+    def toggle_play(self):
+        if self.is_playing():
+            self.player.pause()
+        else:
+            if self._ensure_player() is None:
+                return self.open_video()        # can't play it here: the default app
+            self.player.play()
+            if self._player_tick is None:
+                self._player_tick = GLib.timeout_add(100, self._on_player_tick)
+        self._set_play_icon(self.is_playing())
+        self.preview_area.queue_draw()
+
+    def _on_player_tick(self):
+        if self.player is None:
+            self._player_tick = None
+            return False
+        if self.player.has_timeline:
+            pos = self.player.position()
+            self.play_scale.set_value(pos)
+            self._update_play_time(pos)
+        playing = self.player.is_playing()
+        self._set_play_icon(playing)
+        if not playing:
+            self._player_tick = None
+            self.preview_area.queue_draw()      # the play button comes back
+            return False
+        return True
+
+    def on_scale_moved(self, scale, scroll, value):
+        """Dragging the slider moves through the video, playing or paused."""
+        if self._ensure_player() is None:
+            return False
+        lo, hi = scale.get_adjustment().get_lower(), scale.get_adjustment().get_upper()
+        value = min(max(value, lo), hi)
+        self.player.seek(value)
+        self._update_play_time(value)
+        return False
+
+    def _on_play_end(self):
+        if self.video_seconds:
+            self.play_scale.set_value(self.play_scale.get_adjustment().get_upper())
+            self._update_play_time(self.video_seconds)
+        self._set_play_icon(False)
+        self.preview_area.queue_draw()
+
+    def stop_player(self):
+        if self.player is not None:
+            self.player.stop()
+            self.player = None
+        if self._player_tick is not None:
+            GLib.source_remove(self._player_tick)
+            self._player_tick = None
+        if hasattr(self, "play_btn"):
+            self._set_play_icon(False)
 
     def video_mime(self):
         return Gio.content_type_guess(self.video_path, None)[0] or "video/mp4"
