@@ -5,7 +5,7 @@ import time
 
 from gi.repository import Gtk, Gdk, GLib, GdkPixbuf
 
-from xlshared.ui import (FORMAT_TO_EXT, themed_icon_name, pixbuf_has_format, save_pixbuf,
+from xlshared.ui import (FORMAT_TO_EXT, themed_icon_name, add_icon_search_path, pixbuf_has_format, save_pixbuf,
                          show_error, confirm_overwrite, resolve_save_path)
 from xlannotate.window import AnnotateWindow
 from xlshared.i18n import _
@@ -40,6 +40,7 @@ ANNOTATE_ICON = ("xl-screenshot-annotate-symbolic", "document-edit-symbolic")
 class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
     def __init__(self, application=None):
         super().__init__(application=application, title=APP_NAME)
+        add_icon_search_path()      # our own icons, however the window is made
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_icon_name(themed_icon_name(APP_ID, APP_FALLBACK_ICON))
 
