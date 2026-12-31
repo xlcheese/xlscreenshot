@@ -259,14 +259,18 @@ xl-screenshot --record --screen 1 --duration 10 demo.mp4   # ten seconds of scre
 | Recording | |
 |---|---|
 | `--record` (`-r`) | record a video of what's chosen |
-| `--format mp4\|webm` | MP4 (the default, where it's installed) or WebM, otherwise from the file name |
+| `--format mp4\|webm\|gif` | MP4 (the default, where it's installed), WebM or GIF, otherwise from the file name |
 | `--duration SEC` | stop after this many seconds |
-| `--fps N` | frames per second, 1 to 60 (60 for MP4, 30 for WebM) |
+| `--fps N` | frames per second, 1 to 60 (60 for MP4, 30 for WebM, 15 for GIF) |
 | `--stop` | stop the recording that's running |
 
-MP4 needs `gstreamer1.0-plugins-ugly`, part of Mint's codecs. Without it,
+MP4 needs `gstreamer1.0-plugins-ugly`, and GIF needs `ffmpeg`; the package
+recommends both, so apt installs them along with it. Without the first,
 videos are WebM, at 30 frames a second: its encoder can't keep up with 60, and
-on big screens even 30 can skip frames. A window is recorded where it is when
+on big screens even 30 can skip frames. An MP4 is recorded into an MKV, and
+moved into the MP4 when recording stops, so a recording that's cut off (a
+crash, a power cut) still leaves a video that plays; a GIF is made from one
+the same way. A window is recorded where it is when
 recording starts. Recording isn't
 possible on Cinnamon Wayland yet: Linux Mint plans to make it possible in Mint
 28.
@@ -301,7 +305,8 @@ starts a new line.
 `python3-gi`, `python3-gi-cairo`, `gir1.2-gtk-3.0`, `librsvg2-common`,
 `gir1.2-xapp-1.0` (the tray icon), and, for capturing on X11, `x11-utils` and
 `python3-xlib`; for recording video, `gir1.2-gstreamer-1.0` and
-`gstreamer1.0-plugins-good`, plus `gstreamer1.0-plugins-ugly` for MP4.
+`gstreamer1.0-plugins-good`, plus `gstreamer1.0-plugins-ugly` for MP4 and
+`ffmpeg` for GIF.
 `webp-pixbuf-loader` is optional, for saving WebP. Newer Cinnamon
 versions also have a screenshot service of their own, which xl-Screenshot uses
 when it's there, on X11 and Wayland alike.

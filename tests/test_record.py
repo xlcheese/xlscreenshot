@@ -79,6 +79,7 @@ for args, says in ((["--duration", "3"], "add --record"),
                    (["--record", "--annotate"], "--annotate can't be used with --record"),
                    (["--record", "--clipboard"], "--clipboard can't be used with --record"),
                    (["--record", "--format", "png"], "not png"),
+                   (["--format", "gif"], "add --record"),
                    (["--record", "--file", "-"], "- can't be used"),
                    (["--record", "--fps", "0"], "from 1 to 60")):
     rc, out, err = run(*args)
@@ -209,17 +210,61 @@ if "mp4" in recorder.available_formats():
     check(f"MP4, a whole screen at 60 fps: about 60 frames a second grabbed ({rec.frames / 3:.0f}/s), "
           f"and the encoder keeps up (at most {backlog:.2f} s waiting)",
           frames.get("done", (None,))[0] == target and rec.frames / 3 >= 54 and backlog < 0.5)
-    rc, out, err = run("--record", "--area", "0,0,640,480", "--duration", "1.5", "--format", "mp4",
+    rc, out, err = run("--record", "--area", "0,0,640,480", "--duration", "2", "--format", "mp4",
                        os.path.join(OUT, "clip"))
     v = info(out)
-    check(f"--format mp4: an .mp4 ({os.path.basename(out)}, {v and v[:2]}, {v and round(v[2], 1)} s)",
-          rc == 0 and out.endswith("clip.mp4") and v and v[:2] == (640, 480) and 1.0 <= v[2] <= 2.2)
+    check(f"--format mp4: an .mp4 ({os.path.basename(out)}, {v and v[:2]})",
+          rc == 0 and out.endswith("clip.mp4") and v and v[:2] == (640, 480))
+    # Recorded into an MKV, then moved into the MP4: the timing must survive
+    # (frames stored out of order once made it twice as long)
+    check(f"…and lasts as long as it was recorded (2 s: {v and round(v[2], 2)} s)", v and 1.8 <= v[2] <= 2.4)
+    check("…with no MKV left behind once it's done", not os.path.exists(os.path.join(OUT, "clip.mkv")))
     rc, out, err = run("--record", "--area", "0,0,320,240", "--duration", "1", os.path.join(OUT, "named.mp4"))
     check("a .mp4 file name means MP4", rc == 0 and out.endswith("named.mp4")
-          and subprocess.run(["file", "-b", out], capture_output=True, text=True).stdout.find("MP4") >= 0
-          or (rc == 0 and open(out, "rb").read(12)[4:8] == b"ftyp"))
+          and open(out, "rb").read(12)[4:8] == b"ftyp")
+    # A recording that's cut off (a crash, a power cut): the MKV it was being
+    # recorded into plays
+    p = start("--record", "--area", "200,150,300,200", os.path.join(OUT, "crash.mp4"))
+    settle(3)
+    p.kill(); p.wait()
+    try: os.unlink(os.path.join(GLib.get_user_runtime_dir(), "xl-screenshot-recording.pid"))
+    except OSError: pass
+    kept = os.path.join(OUT, "crash.mkv")
+    frames_kept = frame_colors(kept, 10, 10) if os.path.exists(kept) else []
+    check(f"an MP4 recording that's killed leaves an MKV that plays ({len(frames_kept)} frames)",
+          not os.path.exists(os.path.join(OUT, "crash.mp4")) and len(frames_kept) >= 30)
 else:
     print("PASS MP4: not installed here (gstreamer1.0-plugins-ugly), so not tried")
+
+# ---- GIF ----
+if "gif" in recorder.available_formats():
+    color["now"] = (1, 0, 0); area.queue_draw(); settle(0.3)
+    target = os.path.join(OUT, "clip.gif")
+    p = start("--record", "--area", "200,150,300,200", "--duration", "2", target)
+    GLib.timeout_add(1000, turn_blue)
+    rc, out, err = finish(p)
+    data = open(out, "rb").read() if rc == 0 else b""
+    # GStreamer can't read GIFs back; ffmpeg (which made it) can
+    probe = subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-show_entries",
+                            "stream=width,height,nb_read_frames:format=duration", "-of", "default=nw=1", out],
+                           capture_output=True, text=True).stdout if rc == 0 else ""
+    g = dict(line.split("=", 1) for line in probe.split())
+    w, h = int(g.get("width", 0)), int(g.get("height", 0))
+    n, secs = int(g.get("nb_read_frames", 0)), float(g.get("duration", 0))
+    check(f"a .gif file name makes a GIF ({w}x{h}, {len(data) // 1024} KB)",
+          rc == 0 and out == target and data[:6] == b"GIF89a" and (w, h) == (300, 200))
+    check(f"…at about 15 frames a second, lasting about 2 s ({n} frames, {secs:.2f} s)",
+          secs and 13.5 <= n / secs <= 16.5 and 1.6 <= secs <= 2.5)
+    check("…that loops", b"NETSCAPE2.0" in data)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", out, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True).stdout if rc == 0 else b""
+    size = w * h * 3
+    frames = [tuple(raw[k + (100 * w + 150) * 3:k + (100 * w + 150) * 3 + 3]) for k in range(0, len(raw), size)] if size else []
+    check(f"…and saw the window red, then blue ({len(frames)} frames)",
+          len(frames) >= 20 and near(frames[1], (255, 0, 0)) and near(frames[-1], (0, 0, 255)))
+    check("…with no MKV left behind", not os.path.exists(os.path.join(OUT, "clip.mkv")))
+else:
+    print("PASS GIF: ffmpeg isn't installed here, so not tried")
 
 # ---- Stopping: --stop, Ctrl+C, and one at a time ----
 target = os.path.join(OUT, "stopped.webm")

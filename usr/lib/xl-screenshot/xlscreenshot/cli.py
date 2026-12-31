@@ -150,8 +150,8 @@ def build_parser():
     out.add_argument("--overwrite", "-o", action="store_true",
                      help=_("replace a file that is already there (otherwise a number is added)"))
     out.add_argument("--format", choices=FORMATS + ("jpg",) + recorder.FORMATS, type=str.lower, metavar="FMT",
-                     help=_("png, jpeg or webp; for videos mp4 or webm (otherwise from the "
-                            "file name, or png and mp4)"))
+                     help=_("png, jpeg or webp; for videos mp4, webm or gif (otherwise from "
+                            "the file name, or png and mp4)"))
     out.add_argument("--quality", "-q", type=_quality, default=90, metavar="1-100",
                      help=_("JPEG and WebP quality (default 90)"))
     out.add_argument("--clipboard", action="store_true",
@@ -179,7 +179,7 @@ def build_parser():
     rec.add_argument("--duration", type=_seconds, metavar="SEC",
                      help=_("stop recording after this many seconds"))
     rec.add_argument("--fps", type=_fps, metavar="N",
-                     help=_("frames per second (default 60 for MP4, 30 for WebM)"))
+                     help=_("frames per second (default 60 for MP4, 30 for WebM, 15 for GIF)"))
     rec.add_argument("--stop", action="store_true",
                      help=_("stop the recording that's running, and wait until its file is ready"))
 
@@ -339,6 +339,7 @@ class Capture:
             e.cinnamon.copy_captures = True
         self.recorder = None
         self.video = None          # the finished video's path
+        self.video_error = None
         if args.record:
             e.record_rect = self.start_recording
 
@@ -380,6 +381,7 @@ class Capture:
         if error:
             _error(_("the recording failed: {error}").format(error=error))
         self.video = path
+        self.video_error = error
         self.finish(None)
 
     def interrupted(self):
@@ -491,7 +493,7 @@ def check(args):
             if on:
                 return _("{option} can't be used with --record").format(option=option)
         if args.format and args.format not in recorder.FORMATS:
-            return _("videos are recorded as mp4 or webm, not {fmt}").format(fmt=args.format)
+            return _("videos are recorded as mp4, webm or gif, not {fmt}").format(fmt=args.format)
     if args.screen is not None and args.screen != POINTER and args.screen < 1:
         return _("screens are numbered from 1 (see --list-screens)")
     return None
@@ -610,8 +612,9 @@ def stop_recording():
         _error(_("nothing is being recorded"))
         return EXIT_FAILED
     os.kill(pid, signal.SIGINT)
-    # The recording removes its note once the video is complete
-    for _i in range(600):
+    # The recording removes its note once the video is complete (making a
+    # long GIF can take a while)
+    for _i in range(6000):
         if _recording_pid() != pid:
             break
         time.sleep(0.05)
@@ -701,7 +704,7 @@ def run(argv):
                 _error(_("nothing was recorded (canceled)"))
             return EXIT_FAILED
         print(capture.video)
-        return EXIT_OK
+        return EXIT_FAILED if capture.video_error else EXIT_OK
     pixbuf = capture.result
     if pixbuf is None:
         _error(_("nothing was captured (canceled, or the capture failed)"))

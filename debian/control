@@ -25,7 +25,8 @@ Depends: ${misc:Depends},
          gstreamer1.0-plugins-base,
          gstreamer1.0-plugins-good
 Recommends: webp-pixbuf-loader,
-            gstreamer1.0-plugins-ugly
+            gstreamer1.0-plugins-ugly,
+            ffmpeg
 Description: screenshot and image markup tools for Linux Mint
  xl-Screenshot takes a screenshot of the whole screen, a single window, or
  a selection you draw, with an optional delay. The capture can be copied,

@@ -1,25 +1,37 @@
 """Recording the screen to a video file, with GStreamer.
 
-    recorder = Recorder((x, y, w, h), "/path/clip.webm", "webm",
-                        fps=30, pointer=True, on_finished=done)
+    recorder = Recorder((x, y, w, h), "/path/clip.mp4", "mp4",
+                        fps=60, pointer=True, on_finished=done)
     recorder.start()
     ...
-    recorder.stop()        # done(path) once the file is complete, or done(None, error)
+    recorder.stop()        # done(path, None) once the file is complete, or done(path or None, error)
 
 On X11 the picture comes from the desktop itself (ximagesrc), cropped to the
 rectangle, which is in real pixels. The rest of the chain (frame rate,
 encoding, the file) doesn't care where the picture comes from, so a Wayland
 source can be added here once Linux Mint offers one.
 
+WebM is written as it's recorded: a WebM that's cut off (a crash, a power
+cut) still plays. An MP4 that's cut off doesn't, so MP4 is recorded into an
+MKV next to it (which survives being cut off), and when recording stops the
+video is moved into the MP4 without encoding it again, which takes a moment.
+GIFs are recorded the same way, then made from the MKV by ffmpeg, with a
+palette made for that clip. If finishing fails, the MKV is kept.
+
 GStreamer is imported only when recording, so the app still starts without it.
 """
 
 import os
+import shutil
 
-FORMATS = ("webm", "mp4")           # every format that can be asked for
-VIDEO_EXT = {"webm": ".webm", "mp4": ".mp4"}
-EXT_TO_VIDEO = {".webm": "webm", ".mp4": "mp4", ".m4v": "mp4"}
-FPS_CHOICES = (15, 24, 30, 60)
+FORMATS = ("mp4", "webm", "gif")           # every format that can be asked for
+VIDEO_EXT = {"webm": ".webm", "mp4": ".mp4", "gif": ".gif"}
+EXT_TO_VIDEO = {".webm": "webm", ".mp4": "mp4", ".m4v": "mp4", ".gif": "gif"}
+GIF_FPS = 15
+
+# The choices in the app's menu: (key, format, frames a second)
+PRESETS = (("mp4-60", "mp4", 60), ("mp4-30", "mp4", 30), ("webm-30", "webm", 30), ("gif", "gif", GIF_FPS))
+PRESET_KEYS = tuple(p[0] for p in PRESETS)
 
 _gst = None
 
@@ -53,13 +65,20 @@ def _h264_encoder():
     return None
 
 
+def ffmpeg():
+    return shutil.which("ffmpeg")
+
+
 def available_formats():
     """The formats this computer can record, best first."""
     out = []
+    mkv = _have("matroskamux")
+    if _h264_encoder() and _have("mp4mux", "matroskamux", "matroskademux"):
+        out.append("mp4")
     if _have("vp8enc", "webmmux"):
         out.append("webm")
-    if _h264_encoder() and _have("mp4mux"):
-        out.append("mp4")
+    if mkv and (_h264_encoder() or _have("vp8enc")) and ffmpeg():
+        out.append("gif")
     return out
 
 
@@ -71,8 +90,20 @@ def default_format():
 
 def default_fps(fmt):
     """60 for MP4, so the pointer moves smoothly; WebM's encoder can't keep up
-    with that, so 30."""
-    return 60 if fmt == "mp4" else 30
+    with that, so 30; GIFs 15, which keeps them a sensible size."""
+    return {"mp4": 60, "gif": GIF_FPS}.get(fmt, 30)
+
+
+def default_preset():
+    return "mp4-60" if "mp4" in available_formats() else "webm-30"
+
+
+def preset(key):
+    """(format, fps) for one of PRESET_KEYS."""
+    for k, fmt, fps in PRESETS:
+        if k == key:
+            return fmt, fps
+    raise KeyError(key)
 
 
 def can_record_x11():
@@ -85,6 +116,8 @@ def missing_help(fmt=None):
         return "sudo apt install gir1.2-gstreamer-1.0 gstreamer1.0-plugins-good"
     if fmt == "mp4":
         return "sudo apt install gstreamer1.0-plugins-ugly"
+    if fmt == "gif":
+        return "sudo apt install ffmpeg"
     return "sudo apt install gstreamer1.0-plugins-good"
 
 
@@ -101,27 +134,50 @@ def even_rect(rect, bounds):
     return x1, y1, w, h
 
 
+def unused(path):
+    if not os.path.exists(path):
+        return path
+    stem, ext = os.path.splitext(path)
+    n = 1
+    while os.path.exists(f"{stem}_{n}{ext}"):
+        n += 1
+    return f"{stem}_{n}{ext}"
+
+
 def _bitrate(w, h, fps):  # WebM, and openh264enc
     """Bits per second: enough for sharp text in screen recordings."""
     return int(min(40_000_000, max(1_000_000, w * h * fps * 0.12)))
 
 
+def _quote(path):
+    return '"' + path.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
 def _encoder(fmt, w, h, fps):
+    """The encoder and container written while recording."""
     threads = min(8, os.cpu_count() or 2)
     rate = _bitrate(w, h, fps)
     if fmt == "webm":
         # token-partitions lets it use several cores
         return (f"vp8enc deadline=1 cpu-used=8 threads={threads} token-partitions=2 "
                 f"target-bitrate={rate} keyframe-max-dist={fps * 2} ! webmmux")
-    if fmt == "mp4":
+    if fmt in ("mp4", "gif"):
+        # Constant quality: still parts of the screen cost almost nothing, busy
+        # ones stay sharp. For a GIF, nearly lossless, as ffmpeg makes the GIF
+        # from it
+        quantizer = 21 if fmt == "mp4" else 10
         if _h264_encoder() == "x264enc":
-            # Constant quality: still parts of the screen cost almost nothing,
-            # busy ones stay sharp
-            enc = (f"x264enc speed-preset=veryfast pass=qual quantizer=21 "
-                   f"key-int-max={fps * 2} threads={threads}")
-        else:
-            enc = f"openh264enc bitrate={rate} ! h264parse"
-        return f"video/x-raw,format=I420 ! {enc} ! mp4mux"
+            # No B-frames (frames stored out of order): an MKV keeps no
+            # decoding order, so the MP4 made from it would get its timing
+            # wrong, and screen recordings gain little from them
+            enc = (f"video/x-raw,format=I420 ! x264enc speed-preset=veryfast pass=qual "
+                   f"quantizer={quantizer} bframes=0 key-int-max={fps * 2} threads={threads}")
+        elif _h264_encoder() == "openh264enc":
+            enc = f"video/x-raw,format=I420 ! openh264enc bitrate={rate * (1 if fmt == 'mp4' else 3)} ! h264parse"
+        else:   # a GIF without H.264: VP8, generously
+            enc = (f"vp8enc deadline=1 cpu-used=8 threads={threads} token-partitions=2 "
+                   f"target-bitrate={rate * 3}")
+        return f"{enc} ! matroskamux"
     raise ValueError(f"unknown video format {fmt!r}")
 
 
@@ -130,6 +186,18 @@ def x11_source(rect, pointer):
     # ximagesrc's end is inclusive
     return (f"ximagesrc name=src use-damage=false show-pointer={str(bool(pointer)).lower()} "
             f"startx={x} starty={y} endx={x + w - 1} endy={y + h - 1}")
+
+
+def gif_command(source, path):
+    """ffmpeg, making a GIF: a palette made from every frame of this clip,
+    dithering that stays put from frame to frame, only the changed part of
+    each frame stored, and looping forever. (A palette from just what changes
+    between frames, stats_mode=diff, left out colors that only appear later:
+    a window turning from red to blue stayed red.)"""
+    return [ffmpeg(), "-v", "error", "-nostdin", "-y", "-i", source,
+            "-vf", "split[a][b];[a]palettegen=stats_mode=full[p];"
+                   "[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle",
+            "-loop", "0", path]
 
 
 class Recorder:
@@ -141,15 +209,24 @@ class Recorder:
         self.pipeline = None
         self.frames = 0            # frames grabbed from the screen (before gaps are filled)
         self.started_at = None
+        self.stopped_at = None
+        self.finishing = False     # recording has stopped; the file is being finished
         self._finished = False
+        self._closed = False
+        self._step = None          # the remuxing pipeline or ffmpeg, while finishing
+        # Where the recording goes while it's made: the file itself for WebM,
+        # an MKV beside it for MP4 and GIF
+        self.recording_path = path if fmt == "webm" else unused(os.path.splitext(path)[0] + ".mkv")
 
     def description(self):
         x, y, w, h = self.rect
-        location = self.path.replace("\\", "\\\\").replace('"', '\\"')
         return (f"{x11_source(self.rect, self.pointer)} ! video/x-raw,framerate={self.fps}/1 "
                 f"! videoconvert ! videorate ! video/x-raw,framerate={self.fps}/1 "
                 f"! queue name=q max-size-time=3000000000 max-size-buffers=0 max-size-bytes=0 "
-                f"! {_encoder(self.fmt, w, h, self.fps)} ! filesink name=sink location=\"{location}\"")
+                f"! {_encoder(self.fmt, w, h, self.fps)} "
+                # Straight to disk, not held in memory: a recording that's cut
+                # off then has everything up to the moment it stopped
+                f"! filesink name=sink buffer-mode=unbuffered location={_quote(self.recording_path)}")
 
     def start(self):
         Gst = gst()
@@ -172,44 +249,145 @@ class Recorder:
         return gst().PadProbeReturn.OK
 
     def elapsed(self):
-        """Seconds recorded so far."""
+        """Seconds recorded so far (or in all, once stopped)."""
         if self.started_at is None:
             return 0.0
         from gi.repository import GLib
-        return (GLib.get_monotonic_time() - self.started_at) / 1e6
+        end = self.stopped_at or GLib.get_monotonic_time()
+        return (end - self.started_at) / 1e6
 
     @property
     def recording(self):
-        return self.pipeline is not None and not self._finished
+        """True until stop() (or an error), while the screen is being recorded."""
+        return self.pipeline is not None and not self._finished and not self.finishing
 
     def stop(self):
         """Finish the file; on_finished is called once it's complete."""
         if self.recording:
+            from gi.repository import GLib
+            self.stopped_at = GLib.get_monotonic_time()
+            self.finishing = True
             self.pipeline.send_event(gst().Event.new_eos())
 
     def cancel(self):
-        """Stop at once and delete the file."""
-        if self.pipeline is not None:
+        """Stop at once and delete the files."""
+        if self.pipeline is not None and not self._finished:
+            if self._step is not None and hasattr(self._step, "force_exit"):
+                self._step.force_exit()
+            elif self._step is not None:
+                self._step.set_state(gst().State.NULL)
+            self._step = None
             self._end(None, None)
-            try:
-                os.unlink(self.path)
-            except OSError:
-                pass
+            for path in {self.recording_path, self.path}:
+                try:
+                    os.unlink(path)
+                except OSError:
+                    pass
 
     def _on_message(self, bus, msg):
         Gst = gst()
         if msg.type == Gst.MessageType.EOS:
-            self._end(self.path, None)
+            self._close_pipeline()
+            if self.fmt == "webm":
+                self._end(self.path, None)
+            elif self.fmt == "mp4":
+                self._remux()
+            else:
+                self._make_gif()
         elif msg.type == Gst.MessageType.ERROR:
             err, debug = msg.parse_error()
-            self._end(None, err.message)
+            self._close_pipeline()
+            kept = self.recording_path if os.path.exists(self.recording_path) else None
+            self._end(kept, err.message)
+
+    def _close_pipeline(self):
+        if self.pipeline is not None and not self._closed:
+            self._closed = True
+            self.pipeline.get_bus().remove_signal_watch()
+            self.pipeline.set_state(gst().State.NULL)
+
+    # ---- Finishing ----
+
+    def _remux(self):
+        """MKV → MP4, without encoding again. faststart puts the MP4's index
+        at the front, so it can play while it's still downloading."""
+        Gst = gst()
+        step = Gst.parse_launch(f"filesrc location={_quote(self.recording_path)} ! matroskademux name=demux "
+                                f"mp4mux name=mux faststart=true ! filesink location={_quote(self.path)}")
+        mux = step.get_by_name("mux")
+
+        def linked(_demux, pad):
+            # The demuxer's video appears once it has read the file's start
+            # (linking it automatically doesn't find the MP4 side's pad)
+            sink = mux.request_pad_simple("video_%u") if hasattr(mux, "request_pad_simple") \
+                else mux.get_request_pad("video_%u")
+            pad.link(sink)
+        step.get_by_name("demux").connect("pad-added", linked)
+        self._step = step
+        bus = step.get_bus()
+        bus.add_signal_watch()
+
+        def done(_bus, msg):
+            if msg.type not in (Gst.MessageType.EOS, Gst.MessageType.ERROR):
+                return
+            bus.remove_signal_watch()
+            step.set_state(Gst.State.NULL)
+            self._step = None
+            if msg.type == Gst.MessageType.EOS and os.path.getsize(self.path) > 0:
+                self._finish_from_mkv(self.path)
+            else:
+                self._kept(msg.parse_error()[0].message if msg.type == Gst.MessageType.ERROR else "")
+        bus.connect("message", done)
+        step.set_state(Gst.State.PLAYING)
+
+    def _make_gif(self):
+        from gi.repository import Gio, GLib
+        try:
+            proc = Gio.Subprocess.new(gif_command(self.recording_path, self.path),
+                                      Gio.SubprocessFlags.STDERR_PIPE)
+        except GLib.Error as e:
+            self._kept(e.message)
+            return
+        self._step = proc
+
+        def done(p, result):
+            self._step = None
+            try:
+                _ok, _out, err = p.communicate_utf8_finish(result)
+            except GLib.Error as e:
+                err = e.message
+            if self._finished:
+                return
+            if p.get_successful() and os.path.exists(self.path) and os.path.getsize(self.path) > 0:
+                self._finish_from_mkv(self.path)
+            else:
+                self._kept((err or "").strip().splitlines()[-1] if (err or "").strip() else "")
+        proc.communicate_utf8_async(None, None, done)
+
+    def _finish_from_mkv(self, path):
+        try:
+            os.unlink(self.recording_path)
+        except OSError:
+            pass
+        self._end(path, None)
+
+    def _kept(self, why):
+        """Finishing failed: keep the MKV, which plays, and say so."""
+        try:
+            if os.path.exists(self.path) and os.path.getsize(self.path) == 0:
+                os.unlink(self.path)
+        except OSError:
+            pass
+        what = "the MP4" if self.fmt == "mp4" else "the GIF"
+        self._end(self.recording_path,
+                  f"{what} couldn't be made ({why or 'no reason given'}); "
+                  f"the recording is kept as {os.path.basename(self.recording_path)}")
 
     def _end(self, path, error):
         if self._finished:
             return
         self._finished = True
-        bus = self.pipeline.get_bus()
-        bus.remove_signal_watch()
-        self.pipeline.set_state(gst().State.NULL)
+        self.finishing = False
+        self._close_pipeline()
         if self.on_finished is not None:
             self.on_finished(path, error)
