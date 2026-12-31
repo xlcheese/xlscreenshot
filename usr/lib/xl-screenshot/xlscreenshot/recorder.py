@@ -391,3 +391,37 @@ class Recorder:
         self._close_pipeline()
         if self.on_finished is not None:
             self.on_finished(path, error)
+
+
+def first_frame(path):
+    """A video's first frame, as a GdkPixbuf (for the thumbnail), or None."""
+    from gi.repository import GdkPixbuf, GLib
+    if path.lower().endswith(".gif"):
+        try:
+            return GdkPixbuf.Pixbuf.new_from_file(path)
+        except GLib.Error:
+            return None
+    Gst = gst()
+    if Gst is None:
+        return None
+    pipe = Gst.parse_launch(f"filesrc location={_quote(path)} ! decodebin ! videoconvert "
+                            f"! video/x-raw,format=RGB ! appsink name=s sync=false")
+    pipe.set_state(Gst.State.PAUSED)
+    try:
+        sample = pipe.get_by_name("s").emit("try-pull-preroll", 5 * Gst.SECOND)
+        if sample is None:
+            return None
+        caps = sample.get_caps().get_structure(0)
+        w, h = caps.get_value("width"), caps.get_value("height")
+        buf = sample.get_buffer()
+        ok, info = buf.map(Gst.MapFlags.READ)
+        if not ok:
+            return None
+        try:
+            data = GLib.Bytes.new(bytes(info.data))
+        finally:
+            buf.unmap(info)
+        stride = len(data.get_data()) // h
+        return GdkPixbuf.Pixbuf.new_from_bytes(data, GdkPixbuf.Colorspace.RGB, False, 8, w, h, stride)
+    finally:
+        pipe.set_state(Gst.State.NULL)

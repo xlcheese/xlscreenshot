@@ -330,6 +330,9 @@ class Capture:
             def _show_error(self, text, secondary):
                 _error(f"{text}. {secondary}")
 
+            def _recording_target(self):
+                return cli.start_recording if args.record else None
+
         self.engine = Engine()
         e = self.engine
         e.include_pointer = args.pointer
@@ -423,7 +426,7 @@ class Capture:
     def _capture_area(self, rect):
         x, y, w, h = rect
         e = self.engine
-        if e.cinnamon is not None:
+        if e._service() is not None:
             k = desktop_scale()     # Cinnamon takes desktop units
             e.cinnamon.screenshot_area(round(x / k), round(y / k), max(1, round(w / k)),
                                        max(1, round(h / k)), e.include_pointer, e._capture_done)
@@ -447,7 +450,7 @@ class Capture:
 
     def _capture_focused(self):
         e = self.engine
-        if e.cinnamon is not None and "ScreenshotWindow" in e.cinnamon.methods:
+        if e._service() is not None and "ScreenshotWindow" in e.cinnamon.methods:
             e.cinnamon.screenshot_focused_window(e.include_shadow, e.include_pointer, e._capture_done)
             return False
         if e.wayland:
@@ -565,21 +568,40 @@ def pid_file():
     return os.path.join(GLib.get_user_runtime_dir() or GLib.get_tmp_dir(), "xl-screenshot-recording.pid")
 
 
+def _started(pid):
+    """When the process started (in clock ticks since boot): with the PID, it
+    tells a process apart from a later one that happens to get the same PID."""
+    try:
+        with open(f"/proc/{pid}/stat") as f:
+            return f.read().rsplit(")", 1)[1].split()[19]
+    except (OSError, IndexError):
+        return None
+
+
 def write_pid_file():
+    """Note which process is recording: its PID and when it started."""
     try:
         with open(pid_file(), "w") as f:
-            f.write(str(os.getpid()))
+            f.write(f"{os.getpid()} {_started(os.getpid())}\n")
     except OSError:
         pass
+
+
+def _read_pid_file():
+    try:
+        with open(pid_file()) as f:
+            parts = f.read().split()
+        return int(parts[0]), (parts[1] if len(parts) > 1 else None)
+    except (OSError, ValueError, IndexError):
+        return None, None
 
 
 def remove_pid_file():
-    try:
-        with open(pid_file()) as f:
-            if f.read().strip() == str(os.getpid()):
-                os.unlink(pid_file())
-    except OSError:
-        pass
+    if _read_pid_file()[0] == os.getpid():
+        try:
+            os.unlink(pid_file())
+        except OSError:
+            pass
 
 
 def _running(pid):
@@ -593,16 +615,12 @@ def _running(pid):
 
 
 def _recording_pid():
-    """The process that's recording, if there is one."""
-    try:
-        with open(pid_file()) as f:
-            pid = int(f.read().strip())
-        with open(f"/proc/{pid}/cmdline", "rb") as f:
-            if b"xl-screenshot" not in f.read():
-                return None
-        return pid if _running(pid) else None
-    except (OSError, ValueError):
+    """The process that's recording, if there is one (not one that ended
+    without tidying up, nor another that got its PID since)."""
+    pid, started = _read_pid_file()
+    if pid is None or not _running(pid):
         return None
+    return pid if started is not None and _started(pid) == started else None
 
 
 def stop_recording():

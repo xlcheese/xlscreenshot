@@ -1,0 +1,444 @@
+"""The video side of the main window: the Shot/Video switch, the Video part of
+the menu, recording (with a stop icon in the panel), and the window after a
+recording (its first frame, Open With, Save As, Copy).
+
+A mixin for ScreenshotWindow. Recording goes through the same capture code as
+pictures: in Video mode each capture hands its rectangle to start_recording
+instead of taking a picture of it (see record_rect in window.py).
+"""
+
+import os
+import shutil
+import time
+
+from gi.repository import Gdk, Gio, GLib, Gtk
+
+from xlshared.i18n import _
+from xlshared.ui import themed_icon_name, confirm_overwrite
+from . import recorder
+from .config import save_config
+from .tray import HAS_XAPP
+
+if HAS_XAPP:
+    from gi.repository import XApp
+
+SHOT_ICON = ("camera-photo-symbolic", "image-x-generic-symbolic")
+VIDEO_ICON = ("camera-video-symbolic", "media-record-symbolic")
+RECORDING_ICON = ("media-record-symbolic", "media-record")
+FOLDER_NAME = "xl-Screenshot"
+
+
+def preset_label(key):
+    return {
+        "mp4-60": _("MP4, 60 fps (Smoothest)"),
+        "mp4-30": _("MP4, 30 fps (Smaller Files)"),
+        "webm-30": _("WebM, 30 fps"),
+        "gif": _("GIF, 15 fps (For Sharing)"),
+    }[key]
+
+
+def video_folder():
+    videos = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_VIDEOS) or \
+        os.path.join(os.path.expanduser("~"), "Videos")
+    return os.path.join(videos, FOLDER_NAME)
+
+
+def format_duration(seconds):
+    seconds = int(round(seconds))
+    return f"{seconds // 60}:{seconds % 60:02d}"
+
+
+def format_size(nbytes):
+    if nbytes >= 1024 * 1024:
+        return _("{n:.1f} MB").format(n=nbytes / (1024 * 1024))
+    return _("{n} KB").format(n=max(1, nbytes // 1024))
+
+
+class VideoMixin:
+    """Video for ScreenshotWindow. Needs: config, include_pointer, wayland,
+    _capturing, restore_window(), _show_error(), _show_pixbuf(), and the
+    widgets made in window.py."""
+
+    # ---- Set up (called from ScreenshotWindow.__init__) ----
+
+    def _init_video(self):
+        self.capture_mode = self.config["capture_mode"]
+        self.recorder = None
+        self.video_path = None          # the last recording, once it's finished
+        self.video_seconds = 0.0
+        self._recording_icon = None
+        self._recording_tick = None
+        self._tray_was_visible = False
+        self._clip_widget = None
+        self._video_why_not = self._why_no_video()
+        if self._video_why_not:
+            self.capture_mode = "shot"
+
+    def _why_no_video(self):
+        """Why recording isn't possible here, or None."""
+        if self.wayland:
+            return _("Recording video on Cinnamon Wayland isn't possible yet: Linux Mint plans "
+                     "it for Mint 28. It works in an X11 session.")
+        if not recorder.can_record_x11():
+            return _("Recording needs GStreamer: {command}").format(command=recorder.missing_help())
+        return None
+
+    def video_mode(self):
+        return self.capture_mode == "video" and not self._video_why_not
+
+    def _build_mode_switch(self):
+        """Two joined buttons: a camera for pictures, a video camera for video."""
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        box.get_style_context().add_class("linked")
+        self.shot_toggle = Gtk.RadioButton()
+        self.video_toggle = Gtk.RadioButton.new_from_widget(self.shot_toggle)
+        for button, icon, tip in ((self.shot_toggle, SHOT_ICON, _("Screenshot")),
+                                  (self.video_toggle, VIDEO_ICON, _("Video"))):
+            button.set_mode(False)          # a button, not a radio circle
+            button.set_image(Gtk.Image.new_from_icon_name(themed_icon_name(*icon), Gtk.IconSize.BUTTON))
+            button.set_tooltip_text(tip)
+            box.pack_start(button, False, False, 0)
+        if self._video_why_not:
+            self.video_toggle.set_sensitive(False)
+            self.video_toggle.set_tooltip_text(self._video_why_not)
+        (self.video_toggle if self.capture_mode == "video" else self.shot_toggle).set_active(True)
+        self.video_toggle.connect("toggled", self.on_mode_toggled)
+        box.set_valign(Gtk.Align.CENTER)
+        return box
+
+    def on_mode_toggled(self, button):
+        self.capture_mode = "video" if self.video_toggle.get_active() else "shot"
+        self.config["capture_mode"] = self.capture_mode
+        save_config(self.config)
+
+    def current_preset(self):
+        key = self.config["video_preset"] or recorder.default_preset()
+        fmt = recorder.preset(key)[0]
+        return key if fmt in recorder.available_formats() else recorder.default_preset()
+
+    def _add_video_menu(self, menu):
+        """The Video part of the menu: what recordings are made as."""
+        heading = Gtk.MenuItem(label=_("Video"))
+        heading.set_sensitive(False)
+        menu.append(heading)
+        available = recorder.available_formats()
+        chosen = self.current_preset()
+        self.video_preset_items = {}
+        group = None
+        for key, fmt, _fps in recorder.PRESETS:
+            item = Gtk.RadioMenuItem.new_with_label_from_widget(group, preset_label(key))
+            group = group or item
+            if fmt not in available:
+                item.set_sensitive(False)
+                item.set_tooltip_text(_("Not installed: {command}").format(command=recorder.missing_help(fmt)))
+            self.video_preset_items[key] = item
+            menu.append(item)
+        self.video_preset_items[chosen].set_active(True)
+        for key, item in self.video_preset_items.items():
+            item.connect("toggled", self.on_video_preset_toggled, key)
+        if self._video_why_not:
+            for item in [heading] + list(self.video_preset_items.values()):
+                item.set_sensitive(False)
+
+    def on_video_preset_toggled(self, item, key):
+        if item.get_active():
+            self.config["video_preset"] = key
+            save_config(self.config)
+
+    # ---- Recording ----
+
+    def start_recording(self, rect):
+        """Called, after the delay, with the rectangle to record (real pixels)."""
+        root = Gdk.get_default_root_window()
+        scale = root.get_scale_factor()
+        rect = recorder.even_rect(rect, (root.get_width() * scale, root.get_height() * scale))
+        if rect is None:
+            self.restore_window()
+            return
+        fmt, fps = recorder.preset(self.current_preset())
+        folder = video_folder()
+        try:
+            os.makedirs(folder, exist_ok=True)
+        except OSError as e:
+            self._show_error(_("Could not record"), str(e))
+            self.restore_window()
+            return
+        # Translators: the start of a recorded video's file name (the date and time follow)
+        name = _("Recording") + time.strftime("-%Y-%m-%d_%H-%M-%S") + recorder.VIDEO_EXT[fmt]
+        path = recorder.unused(os.path.join(folder, name))
+        self.recorder = recorder.Recorder(rect, path, fmt, fps=fps, pointer=self.include_pointer,
+                                          on_finished=self._recording_finished)
+        try:
+            self.recorder.start()
+        except RuntimeError as e:
+            self.recorder = None
+            self._show_error(_("Could not record"), str(e))
+            self.restore_window()
+            return
+        if not self.recorder.recording:
+            return              # it failed at once; _recording_finished has said why
+        from .cli import write_pid_file
+        write_pid_file()        # so xl-screenshot --stop can stop it
+        self._show_recording_icon()
+
+    def is_recording(self):
+        return self.recorder is not None and self.recorder.recording
+
+    def stop_recording(self):
+        """Stop (the panel icon, xl-screenshot --stop, Ctrl+C in a terminal)."""
+        if not self.is_recording():
+            return
+        self.recorder.stop()
+        if self._recording_icon is not None:
+            self._recording_icon.set_tooltip_text(_("Finishing the video…"))
+        if self.recorder.finishing and self.recorder.fmt != "webm":
+            # Making the MP4 or GIF takes a moment: show the window meanwhile
+            self._show_finishing()
+
+    def cancel_recording(self):
+        """Stop and throw the recording away."""
+        if self.recorder is not None:
+            rec = self.recorder
+            rec.on_finished = None
+            rec.cancel()
+            self.recorder = None
+            self._recording_done_cleanup()
+            self.restore_window()
+
+    def _recording_done_cleanup(self):
+        from .cli import remove_pid_file
+        remove_pid_file()
+        self._hide_recording_icon()
+        self.finishing_box.hide()
+
+    def _recording_finished(self, path, error):
+        rec, self.recorder = self.recorder, None
+        self._recording_done_cleanup()
+        if path is None:
+            self._show_error(_("The recording failed"), error or "")
+            self.restore_window()
+            return
+        self.video_seconds = rec.elapsed() if rec is not None else 0.0
+        self.show_video(path)
+        if error:
+            self._show_error(_("The recording was kept as an MKV file"), error)
+
+    def _show_finishing(self):
+        self.preview_area.hide()
+        self.video_info.hide()
+        self.finishing_label.set_text(_("Making the GIF…") if self.recorder.fmt == "gif"
+                                      else _("Finishing the video…"))
+        self.finishing_box.show_all()
+        self.finishing_spinner.start()
+        self.present()
+
+    # ---- The panel icon while recording ----
+
+    def _show_recording_icon(self):
+        app = self.get_application()
+        tray = getattr(app, "tray", None) if app is not None else None
+        if HAS_XAPP:
+            if tray is not None and tray.icon is not None:
+                self._tray_was_visible = True
+                tray.icon.set_visible(False)        # one icon at a time
+            icon = XApp.StatusIcon()
+            icon.set_name("xl-screenshot-recording")
+            icon.set_icon_name(themed_icon_name(*RECORDING_ICON))
+            icon.connect("activate", lambda *a: self.stop_recording())
+            menu = Gtk.Menu()
+            stop = Gtk.MenuItem(label=_("Stop Recording"))
+            stop.connect("activate", lambda *a: self.stop_recording())
+            discard = Gtk.MenuItem(label=_("Stop and Discard"))
+            discard.connect("activate", lambda *a: self.cancel_recording())
+            menu.append(stop)
+            menu.append(discard)
+            menu.show_all()
+            icon.set_secondary_menu(menu)
+            icon.set_visible(True)
+            self._recording_icon = icon
+            self._recording_menu = menu
+        self._update_recording_icon()
+        self._recording_tick = GLib.timeout_add(1000, self._update_recording_icon)
+
+    def _update_recording_icon(self):
+        if not self.is_recording():
+            self._recording_tick = None
+            return False
+        text = _("Recording {time}. Click to stop.").format(time=format_duration(self.recorder.elapsed()))
+        if self._recording_icon is not None:
+            self._recording_icon.set_tooltip_text(text)
+            self._recording_icon.set_label(format_duration(self.recorder.elapsed()))
+        return True
+
+    def _hide_recording_icon(self):
+        if self._recording_tick is not None:
+            GLib.source_remove(self._recording_tick)
+            self._recording_tick = None
+        if self._recording_icon is not None:
+            self._recording_icon.set_visible(False)
+            self._recording_icon = None
+        if self._tray_was_visible:
+            self._tray_was_visible = False
+            app = self.get_application()
+            tray = getattr(app, "tray", None) if app is not None else None
+            if tray is not None and tray.icon is not None:
+                tray.icon.set_visible(True)
+
+    # ---- After recording: the window shows the video ----
+
+    def show_video(self, path):
+        self.video_path = path
+        self.base_pixbuf = None
+        self.shapes = []
+        self.annotate_btn.hide()
+        self.open_with_btn.show()
+        frame = recorder.first_frame(path)
+        if frame is None:
+            frame = Gtk.IconTheme.get_default().load_icon(themed_icon_name(*VIDEO_ICON), 96, 0)
+        self._show_pixbuf(frame)
+        self._update_video_info()
+        self.video_info.show()
+        self.restore_window()
+
+    def _update_video_info(self):
+        try:
+            size = format_size(os.path.getsize(self.video_path))
+        except OSError:
+            size = ""
+        w, h = self.active_pixbuf.get_width(), self.active_pixbuf.get_height()
+        parts = [format_duration(self.video_seconds), f"{w}×{h}", size, os.path.basename(self.video_path)]
+        self.video_info.set_text("  ·  ".join(p for p in parts if p))
+        self.video_info.set_tooltip_text(self.video_path)
+
+    def clear_video(self):
+        self.video_path = None
+        self.open_with_btn.hide()
+        self.video_info.hide()
+
+    def video_mime(self):
+        return Gio.content_type_guess(self.video_path, None)[0] or "video/mp4"
+
+    def open_video(self, app_info=None):
+        """Play the video (the default app, or the one chosen in Open With)."""
+        if not self.video_path or not os.path.exists(self.video_path):
+            return
+        try:
+            if app_info is None:
+                Gio.AppInfo.launch_default_for_uri(Gio.File.new_for_path(self.video_path).get_uri(), None)
+            else:
+                app_info.launch([Gio.File.new_for_path(self.video_path)], None)
+        except GLib.Error as e:
+            self._show_error(_("Could not open the video"), e.message)
+
+    def _build_open_with_menu(self, *_args):
+        """Filled each time it opens: the apps that open this kind of video,
+        the default first, and the folder it's in."""
+        menu = self.open_with_menu
+        for child in menu.get_children():
+            menu.remove(child)
+        if not self.video_path:
+            return
+        mime = self.video_mime()
+        default = Gio.AppInfo.get_default_for_type(mime, False)
+        apps = Gio.AppInfo.get_all_for_type(mime)
+        if default is not None:
+            apps = [default] + [a for a in apps if not a.equal(default)]
+        for app in apps:
+            item = Gtk.MenuItem()
+            box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            icon = app.get_icon()
+            image = Gtk.Image.new_from_gicon(icon, Gtk.IconSize.MENU) if icon else Gtk.Image()
+            box.pack_start(image, False, False, 0)
+            box.pack_start(Gtk.Label(label=app.get_display_name(), xalign=0), True, True, 0)
+            item.add(box)
+            item.connect("activate", lambda _i, a=app: self.open_video(a))
+            menu.append(item)
+        if not apps:
+            none = Gtk.MenuItem(label=_("No app for this kind of video"))
+            none.set_sensitive(False)
+            menu.append(none)
+        menu.append(Gtk.SeparatorMenuItem())
+        folder = Gtk.MenuItem(label=_("Show in Folder"))
+        folder.connect("activate", lambda _i: self.show_in_folder())
+        menu.append(folder)
+        menu.show_all()
+
+    def show_in_folder(self):
+        """The file manager, with the video selected (or just its folder)."""
+        uri = Gio.File.new_for_path(self.video_path).get_uri()
+        try:
+            bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+            bus.call_sync("org.freedesktop.FileManager1", "/org/freedesktop/FileManager1",
+                          "org.freedesktop.FileManager1", "ShowItems",
+                          GLib.Variant("(ass)", ([uri], "")), None, Gio.DBusCallFlags.NONE, 3000, None)
+        except GLib.Error:
+            folder = Gio.File.new_for_path(os.path.dirname(self.video_path)).get_uri()
+            try:
+                Gio.AppInfo.launch_default_for_uri(folder, None)
+            except GLib.Error as e:
+                self._show_error(_("Could not open the folder"), e.message)
+
+    def save_video_as(self):
+        """Save As for a recording: it's already saved (in Videos/xl-Screenshot),
+        so this moves it, under a new name if you like."""
+        ext = os.path.splitext(self.video_path)[1]
+        dialog = Gtk.FileChooserDialog(title=_("Save Video As"), parent=self,
+                                       action=Gtk.FileChooserAction.SAVE)
+        dialog.add_buttons(_("_Cancel"), Gtk.ResponseType.CANCEL, _("_Save"), Gtk.ResponseType.ACCEPT)
+        dialog.set_default_response(Gtk.ResponseType.ACCEPT)
+        dialog.set_do_overwrite_confirmation(False)
+        folder = self.config["last_video_dir"] or os.path.dirname(self.video_path)
+        if os.path.isdir(folder):
+            dialog.set_current_folder(folder)
+        dialog.set_current_name(os.path.basename(self.video_path))
+        while dialog.run() == Gtk.ResponseType.ACCEPT:
+            target = dialog.get_filename()
+            if not target:
+                continue
+            # The video is what it is: keep its own extension
+            if os.path.splitext(target)[1].lower() != ext.lower():
+                target += ext
+            if os.path.abspath(target) == os.path.abspath(self.video_path):
+                break
+            if os.path.exists(target) and not confirm_overwrite(dialog, target):
+                continue
+            try:
+                self.move_video(target)
+            except OSError as e:
+                self._show_error(_("Could not save the video"), str(e))
+                continue
+            self.config["last_video_dir"] = os.path.dirname(target)
+            save_config(self.config)
+            break
+        dialog.destroy()
+
+    def move_video(self, target):
+        shutil.move(self.video_path, target)
+        self.video_path = target
+        self._update_video_info()
+
+    def copy_video(self):
+        """Copy the video file, to paste in the file manager or a chat."""
+        if self._clip_widget is None:
+            self._clip_widget = Gtk.Invisible()
+            self._clip_widget.connect("selection-get", self._on_clipboard_get)
+            self._clip_widget.connect("selection-clear-event", lambda *a: False)
+        clipboard = Gdk.SELECTION_CLIPBOARD
+        widget = self._clip_widget
+        Gtk.selection_clear_targets(widget, clipboard)
+        for info, target in enumerate(("x-special/gnome-copied-files", "text/uri-list",
+                                       "UTF8_STRING", "text/plain")):
+            Gtk.selection_add_target(widget, clipboard, Gdk.Atom.intern(target, False), info)
+        Gtk.selection_owner_set(widget, clipboard, Gtk.get_current_event_time())
+
+    def _on_clipboard_get(self, widget, data, info, time_):
+        if not self.video_path:
+            return
+        uri = Gio.File.new_for_path(self.video_path).get_uri()
+        target = data.get_target().name()
+        if target == "x-special/gnome-copied-files":
+            data.set(data.get_target(), 8, f"copy\n{uri}".encode())
+        elif target == "text/uri-list":
+            data.set_uris([uri])
+        else:
+            data.set_text(self.video_path, -1)

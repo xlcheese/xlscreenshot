@@ -1,0 +1,230 @@
+"""Recording from xl-Screenshot's window (X11): the Shot/Video switch, the
+Video presets in the menu, recording a Screen, Window and Selection, stopping
+(the panel icon's action, xl-screenshot --stop), and the window afterwards:
+the first frame with a play badge, its length, Open With, Save As, Copy."""
+import helpers  # paths, a temporary home folder, English
+import os, sys, time, subprocess, signal, json
+subprocess.Popen(["openbox"], stderr=subprocess.DEVNULL); time.sleep(1)
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk, GLib, Gio
+from xlscreenshot import recorder, config
+from xlscreenshot.window import ScreenshotWindow
+from xlscreenshot.video_ui import video_folder, format_duration, preset_label
+
+fails = []
+def check(n, c):
+    print(("PASS " if c else "FAIL ") + n); c or fails.append(n)
+
+def settle(t=0.3):
+    end = time.time() + t
+    while time.time() < end:
+        while Gtk.events_pending(): Gtk.main_iteration_do(False)
+        time.sleep(0.01)
+
+def wait(cond, timeout=20):
+    end = time.time() + timeout
+    while time.time() < end:
+        if cond(): return True
+        settle(0.05)
+    return False
+
+def saved():
+    with open(config.CONFIG_PATH) as f:
+        return json.load(f)
+
+def solid(color):
+    """A window of one color, to record."""
+    win = Gtk.Window(); win.set_decorated(False); win.move(0, 0); win.resize(1280, 800)
+    css = Gtk.CssProvider(); css.load_from_data(f"window {{ background: {color}; }}".encode())
+    win.get_style_context().add_provider(css, 800)
+    win.show_all(); settle(0.5)
+    return win
+
+backdrop = solid("#ff0000")
+
+# ---- The switch and the menu ----
+w = ScreenshotWindow(); w.show_all(); settle(0.5)
+# As the app does (application.py): --stop sends SIGINT
+GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGINT, lambda: (w.stop_recording(), True)[1])
+check("starts in Shot mode", not w.video_mode() and w.shot_toggle.get_active())
+check("Video can be chosen on X11 with GStreamer", w.video_toggle.get_sensitive())
+check("the Delay box shows its unit ('0 s')", w.delay_spin.get_text() == "0 s")
+w.delay_spin.set_value(2); settle()
+check("…and a changed delay too ('2 s'), saved as a number",
+      w.delay_spin.get_text() == "2 s" and saved()["delay_sec"] == 2)
+w.delay_spin.set_value(0); settle()
+
+w.video_toggle.set_active(True); settle()
+check("the switch turns Video on and saves it", w.video_mode() and saved()["capture_mode"] == "video")
+check("Window Shadow says it's for Window screenshots", "Window screenshots" in (w.menu_shadow.get_tooltip_text() or ""))
+check("Window Shadow isn't greyed out", w.menu_shadow.get_sensitive())
+keys = list(w.video_preset_items)
+check("four presets in the menu, in order", keys == ["mp4-60", "mp4-30", "webm-30", "gif"])
+avail = recorder.available_formats()
+check("MP4, 60 fps is the default", w.video_preset_items["mp4-60"].get_active() and w.current_preset() == "mp4-60")
+for key, fmt, _fps in recorder.PRESETS:
+    item = w.video_preset_items[key]
+    check(f"{key}: available here, so it can be picked", item.get_sensitive() == (fmt in avail))
+w.video_preset_items["webm-30"].set_active(True); settle()
+check("picking a preset saves it", saved()["video_preset"] == "webm-30")
+w.video_preset_items["mp4-60"].set_active(True); settle()
+
+w2 = ScreenshotWindow(); settle()
+check("a new window remembers Video mode", w2.video_mode() and w2.video_toggle.get_active())
+w2.destroy()
+
+# ---- A whole-screen recording, stopped like the panel icon does ----
+start_t = time.time()
+w.on_screen_capture_clicked(None)
+check("the window hides to record", wait(lambda: w.is_recording(), 10) and not w.get_visible())
+pid_file = os.path.join(GLib.get_user_runtime_dir(), "xl-screenshot-recording.pid")
+check("a PID file lets xl-screenshot --stop find the recording", os.path.isfile(pid_file))
+settle(1.0)
+backdrop.destroy(); backdrop = solid("#0000ff"); settle(1.0)
+w.stop_recording()
+check("stopping brings the window back with the video", wait(lambda: w.video_path is not None, 30) and w.get_visible())
+path = w.video_path
+check("the video is in Videos/xl-Screenshot as an MP4", path and os.path.dirname(path) == video_folder() and path.endswith(".mp4"))
+check("…named Recording-date-time", os.path.basename(path).startswith("Recording-"))
+check("no MKV left beside it", not [f for f in os.listdir(video_folder()) if f.endswith(".mkv")])
+check("the PID file is gone", not os.path.exists(pid_file))
+info = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                       "stream=width,height,r_frame_rate:format=duration", "-of", "json", path],
+                      capture_output=True, text=True)
+probe = json.loads(info.stdout)
+st = probe["streams"][0]
+print("  ", st, probe["format"])
+check("the whole screen, 1280x800", (st["width"], st["height"]) == (1280, 800))
+check("at 60 fps", st["r_frame_rate"] == "60/1")
+dur = float(probe["format"]["duration"])
+check(f"about 2 s long ({dur:.2f})", 1.5 < dur < 3.5)
+first = tuple(w.active_pixbuf.get_pixels()[:3]) if w.active_pixbuf is not None else None
+check(f"the thumbnail is the first frame (red: {first})", first is not None and
+      first[0] > 230 and first[1] < 30 and first[2] < 30)
+check("Open With replaces Annotate", w.open_with_btn.get_visible() and not w.annotate_btn.get_visible())
+check("the length, size and name show under it",
+      w.video_info.get_visible() and "1280×800" in w.video_info.get_text() and os.path.basename(path) in w.video_info.get_text())
+check("Save As and Copy are on", w.save_btn.get_sensitive() and w.copy_btn.get_sensitive())
+settle(1.0)        # let the window finish resizing to the thumbnail
+win = w.get_window()
+shot = Gdk.pixbuf_get_from_window(win, 0, 0, win.get_width(), win.get_height())
+shot.savev(os.path.join(helpers.PICTURES, "record-result.png"), "png", [], [])
+alloc = w.preview_area.get_allocation()
+cx, cy = alloc.x + alloc.width // 2, alloc.y + alloc.height // 2
+px = shot.get_pixels()[cy * shot.get_rowstride() + cx * shot.get_n_channels():][:3]
+check(f"a play badge in the middle of the thumbnail (white there: {tuple(px)})", px[0] > 200 and px[1] > 200 and px[2] > 200)
+
+# Open With: the apps for the type, then Show in Folder
+desk = os.path.join(os.environ["HOME"], ".local/share/applications")
+os.makedirs(desk, exist_ok=True)
+with open(os.path.join(desk, "xl-test-player.desktop"), "w") as f:
+    f.write("[Desktop Entry]\nType=Application\nName=Test Player\nExec=true %f\nMimeType=video/mp4;\n")
+# What update-desktop-database writes (not every computer has it)
+with open(os.path.join(desk, "mimeinfo.cache"), "w") as f:
+    f.write("[MIME Cache]\nvideo/mp4=xl-test-player.desktop;\n")
+settle(0.5)
+w._build_open_with_menu()
+labels = []
+for item in w.open_with_menu.get_children():
+    if isinstance(item, Gtk.SeparatorMenuItem):
+        labels.append("—"); continue
+    child = item.get_child()
+    if isinstance(child, Gtk.Box):
+        labels.append([c for c in child.get_children() if isinstance(c, Gtk.Label)][0].get_text())
+    else:
+        labels.append(item.get_label())
+print("   Open With:", labels)
+check("Open With lists an installed video app", "Test Player" in labels)
+check("…and Show in Folder last", labels[-1] == "Show in Folder")
+
+# Copy puts the file on the clipboard, for pasting in Nemo or a chat
+w.copy_video(); settle()
+cb = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
+uris = cb.wait_for_uris()
+check("Copy offers the file", uris == [Gio.File.new_for_path(path).get_uri()])
+gnome = cb.wait_for_contents(Gdk.Atom.intern("x-special/gnome-copied-files", False))
+check("…as a file Nemo can paste", gnome is not None and gnome.get_data().decode().startswith("copy\n"))
+
+# Save As moves it
+target = os.path.join(os.environ["HOME"], "clip")
+w.move_video(target + ".mp4")
+check("Save As moves the video", os.path.isfile(target + ".mp4") and not os.path.exists(path)
+      and w.video_path == target + ".mp4")
+check("…and the line under it follows", "clip.mp4" in w.video_info.get_text())
+
+# A screenshot afterwards is a picture again
+w.shot_toggle.set_active(True); settle()
+w.on_screen_capture_clicked(None)
+check("in Shot mode, Screen takes a picture again", wait(lambda: w.get_visible() and w.video_path is None, 10)
+      and w.annotate_btn.get_visible() and not w.open_with_btn.get_visible() and not w.video_info.get_visible())
+w.video_toggle.set_active(True); settle()
+
+# ---- Window: just that window ----
+target_win = Gtk.Window(title="record me"); target_win.move(200, 150); target_win.resize(321, 201)
+target_win.show_all(); settle(0.8)
+w.video_preset_items["webm-30"].set_active(True); settle()
+xid = target_win.get_window().get_xid()
+from xlscreenshot.capture import window_capture_rect
+rect = window_capture_rect(hex(xid))
+w._begin_capture(); settle()
+w.perform_window_grab(hex(xid))
+check("Window: recording", wait(lambda: w.is_recording(), 10))
+settle(1.0)
+w.stop_recording()
+check("…WebM finishes", wait(lambda: w.video_path is not None, 20) and w.video_path.endswith(".webm"))
+info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                  "stream=width,height", "-of", "json", w.video_path],
+                                 capture_output=True, text=True).stdout)["streams"][0]
+print("   window rect", rect, "video", info)
+check("…the size of the window, made even", (info["width"], info["height"]) ==
+      (rect[2] - rect[2] % 2, rect[3] - rect[3] % 2))
+target_win.destroy()
+
+# ---- Selection, as a GIF, stopped with xl-screenshot --stop ----
+if "gif" in avail:
+    w.video_preset_items["gif"].set_active(True); settle()
+    w._begin_capture(); settle()
+    w.record_rect((100, 100, 301, 151))
+    check("Selection as GIF: recording", wait(lambda: w.is_recording(), 10))
+    settle(1.0)
+    stopper = subprocess.Popen([sys.executable, os.path.join(helpers.BIN, "xl-screenshot"), "--stop"],
+                               env=dict(os.environ, PYTHONPATH=helpers.LIB))
+    t0 = time.time()
+    ok = wait(lambda: w.video_path is not None and w.video_path.endswith(".gif"), 40)
+    print(f"   after --stop ({time.time() - t0:.1f} s):", w.video_path, w.recorder, stopper.poll())
+    check("xl-screenshot --stop stops a recording made in the window",
+          wait(lambda: w.video_path is not None, 40) and w.video_path.endswith(".gif"))
+    check("…and --stop returns", wait(lambda: stopper.poll() is not None, 10) and stopper.returncode == 0)
+    info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width,height",
+                                      "-of", "json", w.video_path], capture_output=True, text=True).stdout)["streams"][0]
+    check("…300x150 (odd sizes made even)", (info["width"], info["height"]) == (300, 150))
+    check("the GIF's first frame is the thumbnail", w.active_pixbuf.get_width() == 300)
+
+# ---- Stop and Discard ----
+w.video_preset_items["mp4-30"].set_active(True); settle()
+before = set(os.listdir(video_folder()))
+w.on_screen_capture_clicked(None)
+check("Discard: recording", wait(lambda: w.is_recording(), 10))
+settle(0.5)
+w.cancel_recording(); settle(1.0)
+check("Stop and Discard keeps nothing", set(os.listdir(video_folder())) == before)
+check("…and the window comes back", w.get_visible() and not w.is_recording())
+check("…the PID file is gone", not os.path.exists(pid_file))
+
+# ---- Closing to nothing clears the video ----
+w.clear_capture(); settle()
+check("clearing forgets the video", w.video_path is None and not w.open_with_btn.get_visible())
+
+# ---- Without GStreamer's plugins: presets greyed out with the apt line ----
+real = recorder.available_formats
+recorder.available_formats = lambda: {"webm"}
+w3 = ScreenshotWindow(); settle()
+check("without MP4 support the MP4 presets are greyed out",
+      not w3.video_preset_items["mp4-60"].get_sensitive() and not w3.video_preset_items["mp4-30"].get_sensitive())
+check("…saying what to install", "gstreamer1.0-plugins-ugly" in (w3.video_preset_items["mp4-60"].get_tooltip_text() or ""))
+check("…and WebM is used instead", w3.current_preset() == "webm-30")
+recorder.available_formats = real
+w3.destroy()
+
+print("FAILURES:", fails or "none")

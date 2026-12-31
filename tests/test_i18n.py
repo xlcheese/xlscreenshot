@@ -23,17 +23,17 @@ def texts(w, out):
     return out
 fails = []
 def check(n, c): print(("PASS " if c else "FAIL ") + n); c or fails.append(n)
-expect = {"de": ("Bildschirm", "Auswahl", "Verzögerung in Sekunden:", "Rückgängig (Strg+Z)"),
-          "fr": ("Écran", "Sélection", "Délai en secondes :", "Annuler (Ctrl+Z)"),
-          "es": ("Pantalla", "Selección", "Retardo en segundos:", "Deshacer (Ctrl+Z)"),
-          "pt_BR": ("Tela", "Seleção", "Atraso em segundos:", "Desfazer (Ctrl+Z)"),
-          "ru": ("Экран", "Область", "Задержка в секундах:", "Отменить (Ctrl+Z)"),
-          "sv": ("Skärm", "Markering", "Fördröjning i sekunder:", "Ångra (Ctrl+Z)")}[lang]
+expect = {"de": ("Bildschirm", "Auswahl", "Verzögerung:", "Rückgängig (Strg+Z)"),
+          "fr": ("Écran", "Sélection", "Délai :", "Annuler (Ctrl+Z)"),
+          "es": ("Pantalla", "Selección", "Retardo:", "Deshacer (Ctrl+Z)"),
+          "pt_BR": ("Tela", "Seleção", "Atraso:", "Desfazer (Ctrl+Z)"),
+          "ru": ("Экран", "Область", "Задержка:", "Отменить (Ctrl+Z)"),
+          "sv": ("Skärm", "Markering", "Fördröjning:", "Ångra (Ctrl+Z)")}[lang]
 check(f"{lang}: catalogue found in {LOCALE_DIR}", _("Screen") == expect[0])
 w = ScreenshotWindow(); w.show_all(); settle()
 got = texts(w, [])
 check(f"{lang}: xl-Screenshot shows {expect[:3]}", all(e in got for e in expect[:3]))
-english = [t for t in got if t in ("Screen", "Window", "Selection", "Annotate", "Delay in Seconds:")]
+english = [t for t in got if t in ("Screen", "Window", "Selection", "Annotate", "Delay:")]
 check(f"{lang}: no English left on the main window {english}", not english)
 win = w.get_window(); Gdk.pixbuf_get_from_window(win, 0, 0, win.get_width(), win.get_height()).savev(os.path.join(helpers.PICTURES, f"i18n_shot_{lang}.png"), "png", [], [])
 a = AnnotateWindow(); a.set_default_size(1000, 640); a.show_all(); settle(1)

@@ -244,6 +244,18 @@ xl-screenshot -a 0,0,800,600 - | convert - -resize 50% small.png
 The saved file's path is printed. Exit status: 0 saved, 1 nothing captured
 (canceled or failed), 2 a mistake in the options.
 
+**Recording video in the window (X11):** flip the switch under the buttons
+from the camera to the video camera, then use Screens, Screen, Window or
+Selection as usual: after the delay, recording starts instead of a picture. A
+red record icon takes the tray icon's place (or appears, if the tray is off):
+click it to stop, or right-click for *Stop and Discard*. Running
+`xl-screenshot --stop`, or starting xl-Screenshot again, stops it too, so a
+keyboard shortcut works. The video is saved in Videos/xl-Screenshot, and the
+window shows its first frame: double-click it, or use *Open With*, to play it;
+*Save As* moves it, and *Copy* copies the file, to paste in Nemo or a chat. The
+menu's Video section picks MP4 at 60 or 30 frames a second, WebM or GIF;
+*Include Pointer* applies to videos too, and *Delay* to both.
+
 **Recording video (X11):** add `--record` to any of the choices above to
 record a silent video instead of taking a picture. It stops after
 `--duration`, on Ctrl+C, or when `xl-screenshot --stop` is run (which waits

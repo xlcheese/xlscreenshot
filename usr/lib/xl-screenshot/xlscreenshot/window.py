@@ -21,6 +21,7 @@ from .capture import screen_scale, get_pointer_position
 from . import screens_icon
 from .tray import HAS_XAPP
 from .cinnamon_service import CinnamonScreenshot, session_is_wayland
+from .video_ui import VideoMixin
 
 # Largest default thumbnail. The width also sets the window's minimum width.
 THUMB_DEFAULT_MAX_W = 408
@@ -36,7 +37,7 @@ BUTTON_ICONS = {
 ANNOTATE_ICON = ("xl-screenshot-annotate-symbolic", "document-edit-symbolic")
 
 
-class ScreenshotWindow(Gtk.ApplicationWindow):
+class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
     def __init__(self, application=None):
         super().__init__(application=application, title=APP_NAME)
         self.set_position(Gtk.WindowPosition.CENTER)
@@ -54,6 +55,7 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
         # On Wayland without the service there's no way yet: say so, never hang.
         self.wayland = session_is_wayland()
         self.cinnamon = CinnamonScreenshot.find()
+        self._init_video()
         self.active_pixbuf = None   # what the thumbnail shows, and what Save/Copy use
         # The capture without annotations, and the still-editable marks on it
         self.base_pixbuf = None
@@ -107,6 +109,7 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
         self.menu_shadow = Gtk.CheckMenuItem(label=_("Include Window Shadow"))
         self.menu_shadow.set_active(self.include_shadow and (self.cinnamon is not None or not self.wayland))
         self.menu_shadow.connect("toggled", self.on_shadow_toggled)
+        self.menu_shadow.set_tooltip_text(_("Window screenshots only"))
         # Cinnamon's service gives the real shadow; on X11 without it, one is drawn
         if self.cinnamon is None and self.wayland:
             self.menu_shadow.set_sensitive(False)
@@ -136,6 +139,9 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
 
         menu.append(Gtk.SeparatorMenuItem())
 
+        heading = Gtk.MenuItem(label=_("Screenshot"))
+        heading.set_sensitive(False)
+        menu.append(heading)
         self.menu_png = Gtk.RadioMenuItem(label=_("PNG (Lossless)"))
         self.menu_jpg = Gtk.RadioMenuItem.new_with_label_from_widget(self.menu_png, _("JPEG (Compressed)"))
         self.menu_webp = Gtk.RadioMenuItem.new_with_label_from_widget(self.menu_png, _("WebP (Compressed)"))
@@ -160,6 +166,8 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
         self.menu_jpg.connect("toggled", self.on_format_toggled)
         self.menu_webp.connect("toggled", self.on_format_toggled)
 
+        menu.append(Gtk.SeparatorMenuItem())
+        self._add_video_menu(menu)
         menu.append(Gtk.SeparatorMenuItem())
 
         about_item = Gtk.MenuItem(label=_("About"))
@@ -235,12 +243,37 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
         self.annotate_btn.set_no_show_all(True)     # appears after the first capture
         option_row.pack_start(self.annotate_btn, False, False, 0)
 
-        delay_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        # In its place after a recording: the apps that play or edit it
+        self.open_with_btn = Gtk.MenuButton()
+        ow_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
+        ow_box.pack_start(Gtk.Image.new_from_icon_name("media-playback-start-symbolic",
+                                                       Gtk.IconSize.BUTTON), False, False, 0)
+        ow_box.pack_start(Gtk.Label(label=_("Open With")), False, False, 0)
+        ow_box.pack_start(Gtk.Image.new_from_icon_name("pan-down-symbolic", Gtk.IconSize.BUTTON),
+                          False, False, 0)
+        self.open_with_btn.add(ow_box)
+        ow_box.show_all()
+        self.open_with_btn.set_tooltip_text(_("Play or edit the video (or double-click the thumbnail)"))
+        self.open_with_menu = Gtk.Menu()
+        self.open_with_menu.connect("show", self._build_open_with_menu)
+        self.open_with_btn.set_popup(self.open_with_menu)
+        self.open_with_btn.set_no_show_all(True)
+        option_row.pack_start(self.open_with_btn, False, False, 0)
 
-        delay_lbl = Gtk.Label(label=_("Delay in Seconds:"))
+        # Shot or Video, in the middle
+        option_row.set_center_widget(self._build_mode_switch())
+
+        delay_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+
+        delay_lbl = Gtk.Label(label=_("Delay:"))
+        delay_lbl.set_tooltip_text(_("Seconds to wait before capturing or recording"))
         self.delay_spin = Gtk.SpinButton.new_with_range(0, MAX_DELAY_SEC, 1)
+        self.delay_spin.set_numeric(False)     # so it can show "3 s"
+        self.delay_spin.set_width_chars(4)
+        self.delay_spin.set_tooltip_text(_("Seconds to wait before capturing or recording"))
+        self.delay_spin.connect("output", self.on_delay_output)
         self.delay_spin.set_value(self.delay_sec)
-        self.delay_spin.set_width_chars(3)
+        self.delay_spin.update()
         self.delay_spin.connect("value-changed", self.on_delay_changed)
 
         delay_box.pack_start(delay_lbl, False, False, 0)
@@ -249,7 +282,24 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
         option_row.pack_end(delay_box, False, False, 0)
         self.main_box.pack_start(option_row, False, False, 0)
 
+        # Under the thumbnail after a recording: its length, size and name
+        self.video_info = Gtk.Label(xalign=0.5)
+        self.video_info.set_ellipsize(3)        # Pango.EllipsizeMode.END
+        self.video_info.get_style_context().add_class("dim-label")
+        self.video_info.set_no_show_all(True)
+        self.main_box.pack_end(self.video_info, False, False, 0)
+
         self.main_box.pack_end(self.preview_area, True, True, 0)
+
+        # While an MP4 or GIF is being finished
+        self.finishing_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        self.finishing_box.set_halign(Gtk.Align.CENTER)
+        self.finishing_spinner = Gtk.Spinner()
+        self.finishing_label = Gtk.Label()
+        self.finishing_box.pack_start(self.finishing_spinner, False, False, 0)
+        self.finishing_box.pack_start(self.finishing_label, False, False, 0)
+        self.finishing_box.set_no_show_all(True)
+        self.main_box.pack_end(self.finishing_box, False, False, 10)
 
         # Show everything inside the window now, so that present() alone
         # brings up a complete window (even when we start with --selection
@@ -275,7 +325,18 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
 
     def _begin_capture(self):
         self._capturing = True
+        self.record_rect = self._recording_target()
         self.hide()
+
+    def _recording_target(self):
+        """What takes the rectangle when recording (see record_rect), or None
+        to take a picture."""
+        return self.start_recording if self.video_mode() else None
+
+    def _service(self):
+        """Cinnamon's screenshot service, unless recording: it only takes
+        pictures, so recordings always take the X11 way."""
+        return self.cinnamon if self.record_rect is None else None
 
     def restore_window(self):
         """Bring the main window back after a capture attempt."""
@@ -324,6 +385,21 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
         cr.set_line_width(1)
         cr.rectangle(x - 0.5, y - 0.5, draw_w + 1, draw_h + 1)
         cr.stroke()
+
+        if self.video_path:
+            # A play button in the middle: it's a video, double-click plays it
+            import math
+            cx, cy = x + draw_w / 2, y + draw_h / 2
+            r = max(14, min(32, min(draw_w, draw_h) / 6))
+            cr.arc(cx, cy, r, 0, 2 * math.pi)
+            cr.set_source_rgba(0, 0, 0, 0.55)
+            cr.fill()
+            cr.move_to(cx - r * 0.35, cy - r * 0.5)
+            cr.line_to(cx + r * 0.55, cy)
+            cr.line_to(cx - r * 0.35, cy + r * 0.5)
+            cr.close_path()
+            cr.set_source_rgba(1, 1, 1, 0.95)
+            cr.fill()
         return False
 
     def on_preview_size_allocate(self, widget, alloc):
@@ -426,6 +502,7 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
         self.active_pixbuf = None
         self.base_pixbuf = None
         self.shapes = []
+        self.clear_video()
         self._scaled_cache = None
         self.save_btn.set_sensitive(False)
         self.copy_btn.set_sensitive(False)
@@ -480,6 +557,12 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
 
             self.config["save_format"] = self.save_format
             save_config(self.config)
+
+    def on_delay_output(self, spin):
+        """Show the delay with its unit: "3 s"."""
+        # Translators: a delay in seconds, as shown in the Delay box ("3 s")
+        spin.set_text(_("{n} s").format(n=int(spin.get_adjustment().get_value())))
+        return True
 
     def on_delay_changed(self, spin_button):
         self.delay_sec = int(spin_button.get_value())
@@ -612,7 +695,7 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
     def perform_full_screen_capture(self):
         if self._capture_one_screen:
             return self._capture_monitor(self._monitor_for_screen())
-        if self.cinnamon is not None:
+        if self._service() is not None:
             self.cinnamon.screenshot(self.include_pointer, self._capture_done)
             return False
         if self.wayland:
@@ -635,7 +718,7 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
 
     def on_window_capture_clicked(self, button):
         self._begin_capture()
-        if self.cinnamon is not None:
+        if self._service() is not None:
             # Cinnamon's picker: the screen dims and the window under the pointer lifts
             GLib.timeout_add(250, self._pick_window_with_cinnamon)
         elif self.wayland:
@@ -650,7 +733,7 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
     def _capture_monitor(self, rect):
         """Screen with several monitors: just that one."""
         x, y, w, h = rect
-        if self.cinnamon is not None:
+        if self._service() is not None:
             self.cinnamon.screenshot_area(x, y, w, h, self.include_pointer, self._capture_done)
             return False
         if self.wayland:
@@ -788,6 +871,7 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
 
     def update_screenshot_buffer(self, pixbuf):
         """A new capture: show it, with no annotations yet."""
+        self.clear_video()
         self.base_pixbuf = pixbuf
         self.shapes = []
         self.annotate_btn.show()
@@ -824,7 +908,10 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
 
     def on_preview_button_press(self, widget, event):
         if event.button == 1 and event.type == Gdk.EventType._2BUTTON_PRESS:
-            self.open_annotate()
+            if self.video_path:
+                self.open_video()
+            else:
+                self.open_annotate()
             return True
         return False
 
@@ -866,6 +953,8 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
         return resolve_save_path(path, self.save_format)
 
     def on_save_as_clicked(self, button):
+        if self.video_path:
+            return self.save_video_as()
         if not self.active_pixbuf:
             return
 
@@ -930,6 +1019,8 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
         dialog.destroy()
 
     def on_copy_clicked(self, button):
+        if self.video_path:
+            return self.copy_video()
         if not self.active_pixbuf:
             return
         clipboard = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)

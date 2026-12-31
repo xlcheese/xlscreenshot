@@ -40,7 +40,11 @@ DEFAULT_CONFIG = {
     "include_shadow": False,   # Window captures with the window's shadow (Cinnamon's service)
     "fast_selection": False,   # Selection captures as soon as you let go (no handles or buttons)
     "tray_offered": False,     # the one-time "keep it in the tray?" question was asked
+    "capture_mode": "shot",    # "shot" takes pictures, "video" records
+    "video_preset": "",        # one of recorder.PRESET_KEYS; "" for the best this computer has
+    "last_video_dir": "",
 }
+CAPTURE_MODES = ("shot", "video")
 
 
 def _move_old_config():
@@ -83,6 +87,12 @@ def load_config():
     if cfg["save_format"] not in ("png", "jpeg", "webp"):
         cfg["save_format"] = "png"
     cfg["last_save_dir"] = folder_or_empty(cfg["last_save_dir"])
+    cfg["last_video_dir"] = folder_or_empty(cfg["last_video_dir"])
+    if cfg["capture_mode"] not in CAPTURE_MODES:
+        cfg["capture_mode"] = "shot"
+    from .recorder import PRESET_KEYS
+    if cfg["video_preset"] not in PRESET_KEYS:
+        cfg["video_preset"] = ""
     return cfg
 
 

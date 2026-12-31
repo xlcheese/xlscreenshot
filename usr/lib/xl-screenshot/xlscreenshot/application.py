@@ -51,6 +51,18 @@ class ScreenshotApp(Gtk.Application):
     def do_startup(self):
         Gtk.Application.do_startup(self)
         add_icon_search_path()
+        # xl-screenshot --stop (and Ctrl+C in a terminal) stop a recording;
+        # otherwise they quit, as they always did
+        import signal
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig, self._on_signal)
+
+    def _on_signal(self):
+        if self.window is not None and self.window.recorder is not None:
+            self.window.stop_recording()      # (does nothing while it's finishing)
+        else:
+            self.quit()
+        return True
 
     def do_command_line(self, command_line):
         """Runs in the first copy, for its own start and every later start."""
@@ -62,7 +74,9 @@ class ScreenshotApp(Gtk.Application):
             if self.window.config["show_tray"]:
                 self.set_tray(True)
 
-        if options.get("tray") and self.tray is not None:
+        if not first_start and self.window.recorder is not None:
+            self.window.stop_recording()    # starting it again stops a recording
+        elif options.get("tray") and self.tray is not None:
             if first_start:
                 return 0                  # at login: just the tray icon
             self.window.show_from_tray()
