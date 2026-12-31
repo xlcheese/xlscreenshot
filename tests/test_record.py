@@ -187,9 +187,14 @@ if "mp4" in recorder.available_formats():
     frames = {}
     target = os.path.join(OUT, "smooth.mp4")
     rec = R.Recorder((0, 0, 1280, 800), target, "mp4", on_finished=lambda p, e: frames.update(done=(p, e)))
-    mover = subprocess.Popen(["xterm", "-geometry", "80x24+300+200", "-e", "sh", "-c",
-                              "while true; do ls -la /usr/bin | head -20; sleep 0.05; done"],
-                             stderr=subprocess.DEVNULL)
+    # Something moving: this test's window changes color 60 times a second
+    tick = {"n": 0, "on": True}
+    def animate():
+        tick["n"] += 1
+        color["now"] = ((tick["n"] * 7 % 256) / 255, (tick["n"] * 13 % 256) / 255, 0.5)
+        area.queue_draw()
+        return tick["on"]
+    GLib.timeout_add(16, animate)
     settle(1); rec.start()
     # The queue in front of the encoder stays nearly empty when it keeps up;
     # one that can't fills it, and then frames are skipped
@@ -200,7 +205,7 @@ if "mp4" in recorder.available_formats():
     rec.stop()
     end = time.time() + 20
     while "done" not in frames and time.time() < end: settle(0.1)
-    mover.kill()
+    tick["on"] = False
     check(f"MP4, a whole screen at 60 fps: about 60 frames a second grabbed ({rec.frames / 3:.0f}/s), "
           f"and the encoder keeps up (at most {backlog:.2f} s waiting)",
           frames.get("done", (None,))[0] == target and rec.frames / 3 >= 54 and backlog < 0.5)
