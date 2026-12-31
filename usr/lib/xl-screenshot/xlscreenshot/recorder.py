@@ -18,6 +18,12 @@ video is moved into the MP4 without encoding it again, which takes a moment.
 GIFs are recorded the same way, then made from the MKV by ffmpeg, with a
 palette made for that clip. If finishing fails, the MKV is kept.
 
+Sound (MP4 and WebM): the computer's sound (what the speakers play: the
+default output's "monitor"), the microphone (the default input), or both
+mixed into one track, from PulseAudio or PipeWire's stand-in for it. It's
+recorded in the same pipeline as the picture, on the same clock, so the two
+stay in step. AAC in an MP4, Opus in a WebM. GIFs have no sound.
+
 GStreamer is imported only when recording, so the app still starts without it.
 """
 
@@ -63,6 +69,47 @@ def _h264_encoder():
     if _have("openh264enc", "h264parse"):
         return "openh264enc"
     return None
+
+
+def _aac_encoder():
+    """An AAC encoder: fdkaacenc, avenc_aac (gstreamer1.0-libav) or voaacenc."""
+    return next((e for e in ("fdkaacenc", "avenc_aac", "voaacenc") if _have(e)), None)
+
+
+def _audio_encoder(fmt):
+    if fmt == "webm":
+        return "opusenc bitrate=128000" if _have("opusenc") else None
+    if fmt == "mp4":
+        aac = _aac_encoder()
+        return f"{aac} bitrate=160000" if aac else None
+    return None
+
+
+# Where the sound comes from (see SOUND_SOURCE_ENV)
+SOUND_SOURCES = {"sound": "pulsesrc device=@DEFAULT_MONITOR@ provide-clock=false",
+                 "mic": "pulsesrc provide-clock=false"}
+# For the tests, which have no sound server: another GStreamer source in its place
+SOUND_SOURCE_ENV = {"sound": "XL_SCREENSHOT_SOUND_SOURCE", "mic": "XL_SCREENSHOT_MIC_SOURCE"}
+
+
+def sound_source(kind):
+    return os.environ.get(SOUND_SOURCE_ENV[kind]) or SOUND_SOURCES[kind]
+
+
+def can_record_sound(fmt):
+    """Whether recordings in this format can have sound here."""
+    return (fmt != "gif" and _audio_encoder(fmt) is not None
+            and _have("audioconvert", "audioresample", "audiomixer")
+            and (_have("pulsesrc") or all(os.environ.get(v) for v in SOUND_SOURCE_ENV.values())))
+
+
+def sound_missing_help(fmt):
+    """What to install for sound, for a message."""
+    if not _have("pulsesrc"):
+        return "sudo apt install gstreamer1.0-pulseaudio"
+    if fmt == "mp4" and not _aac_encoder():
+        return "sudo apt install gstreamer1.0-libav"
+    return "sudo apt install gstreamer1.0-plugins-base"
 
 
 def ffmpeg():
@@ -154,13 +201,13 @@ def _quote(path):
 
 
 def _encoder(fmt, w, h, fps):
-    """The encoder and container written while recording."""
+    """The video encoder, then the container written while recording (named "mux")."""
     threads = min(8, os.cpu_count() or 2)
     rate = _bitrate(w, h, fps)
     if fmt == "webm":
         # token-partitions lets it use several cores
         return (f"vp8enc deadline=1 cpu-used=8 threads={threads} token-partitions=2 "
-                f"target-bitrate={rate} keyframe-max-dist={fps * 2} ! webmmux")
+                f"target-bitrate={rate} keyframe-max-dist={fps * 2}", "webmmux name=mux")
     if fmt in ("mp4", "gif"):
         # Constant quality: still parts of the screen cost almost nothing, busy
         # ones stay sharp. For a GIF, nearly lossless, as ffmpeg makes the GIF
@@ -177,7 +224,7 @@ def _encoder(fmt, w, h, fps):
         else:   # a GIF without H.264: VP8, generously
             enc = (f"vp8enc deadline=1 cpu-used=8 threads={threads} token-partitions=2 "
                    f"target-bitrate={rate * 3}")
-        return f"{enc} ! matroskamux"
+        return enc, "matroskamux name=mux"
     raise ValueError(f"unknown video format {fmt!r}")
 
 
@@ -201,10 +248,13 @@ def gif_command(source, path):
 
 
 class Recorder:
-    def __init__(self, rect, path, fmt, fps=None, pointer=False, on_finished=None):
+    def __init__(self, rect, path, fmt, fps=None, pointer=False, sound=False, mic=False, on_finished=None):
         self.rect, self.path, self.fmt = rect, path, fmt
         self.fps = fps or default_fps(fmt)
         self.pointer = pointer
+        # The sound asked for: "sound" (the computer's) and "mic"; none in a GIF
+        self.sounds = [kind for kind, on in (("sound", sound), ("mic", mic)) if on] if fmt != "gif" else []
+        self.sound_error = None    # why the recording has no sound after all, if it was asked for
         self.on_finished = on_finished
         self.pipeline = None
         self.frames = 0            # frames grabbed from the screen (before gaps are filled)
@@ -218,22 +268,47 @@ class Recorder:
         # an MKV beside it for MP4 and GIF
         self.recording_path = path if fmt == "webm" else unused(os.path.splitext(path)[0] + ".mkv")
 
-    def description(self):
+    def description(self, sounds=None):
         x, y, w, h = self.rect
-        return (f"{x11_source(self.rect, self.pointer)} ! video/x-raw,framerate={self.fps}/1 "
+        video_encoder, mux = _encoder(self.fmt, w, h, self.fps)
+        text = (f"{x11_source(self.rect, self.pointer)} ! video/x-raw,framerate={self.fps}/1 "
                 f"! videoconvert ! videorate ! video/x-raw,framerate={self.fps}/1 "
                 f"! queue name=q max-size-time=3000000000 max-size-buffers=0 max-size-bytes=0 "
-                f"! {_encoder(self.fmt, w, h, self.fps)} "
+                f"! {video_encoder} ! mux. "
                 # Straight to disk, not held in memory: a recording that's cut
                 # off then has everything up to the moment it stopped
-                f"! filesink name=sink buffer-mode=unbuffered location={_quote(self.recording_path)}")
+                f"{mux} ! filesink name=sink buffer-mode=unbuffered location={_quote(self.recording_path)}")
+        sounds = self.sounds if sounds is None else sounds
+        if sounds:
+            same = "audioconvert ! audioresample ! audio/x-raw,rate=48000,channels=2"
+            queue = "queue max-size-time=3000000000 max-size-buffers=0 max-size-bytes=0"
+            encode = f"audioconvert ! {_audio_encoder(self.fmt)} ! {queue} ! mux."
+            if len(sounds) == 1:
+                text += f" {sound_source(sounds[0])} ! {same} ! {queue} ! {encode}"
+            else:       # both, mixed into one track
+                text += f" audiomixer name=mix ! {encode}"
+                for kind in sounds:
+                    text += f" {sound_source(kind)} ! {same} ! {queue} ! mix."
+        return text
 
     def start(self):
         Gst = gst()
         if Gst is None:
             raise RuntimeError("GStreamer isn't installed")
         from gi.repository import GLib
-        self.pipeline = Gst.parse_launch(self.description())
+        try:
+            self.pipeline = Gst.parse_launch(self.description())
+            if self.sounds and self.pipeline.set_state(Gst.State.PAUSED) == Gst.StateChangeReturn.FAILURE:
+                raise GLib.Error("the sound could not be recorded")
+        except GLib.Error as e:
+            if not self.sounds:
+                raise RuntimeError(e.message) from None
+            # No sound to be had (no sound server, say): the picture alone, and say so afterwards
+            if self.pipeline is not None:
+                self.pipeline.set_state(Gst.State.NULL)
+            self.sound_error = self._bus_error() or e.message
+            self.sounds = []
+            self.pipeline = Gst.parse_launch(self.description())
         pad = self.pipeline.get_by_name("src").get_static_pad("src")
         pad.add_probe(Gst.PadProbeType.BUFFER, self._count)
         bus = self.pipeline.get_bus()
@@ -243,6 +318,13 @@ class Recorder:
             self._end(None, "the recording could not start")
             return
         self.started_at = GLib.get_monotonic_time()
+
+    def _bus_error(self):
+        """The error the pipeline has posted, if any."""
+        if self.pipeline is None:
+            return None
+        msg = self.pipeline.get_bus().pop_filtered(gst().MessageType.ERROR)
+        return msg.parse_error()[0].message if msg is not None else None
 
     def _count(self, pad, info):
         self.frames += 1
@@ -317,11 +399,21 @@ class Recorder:
         mux = step.get_by_name("mux")
 
         def linked(_demux, pad):
-            # The demuxer's video appears once it has read the file's start
-            # (linking it automatically doesn't find the MP4 side's pad)
-            sink = mux.request_pad_simple("video_%u") if hasattr(mux, "request_pad_simple") \
-                else mux.get_request_pad("video_%u")
-            pad.link(sink)
+            # The demuxer's video and sound appear once it has read the file's
+            # start (linking them automatically doesn't find the MP4 side's pads)
+            kind = "audio_%u" if pad.get_name().startswith("audio") else "video_%u"
+            sink = mux.request_pad_simple(kind) if hasattr(mux, "request_pad_simple") \
+                else mux.get_request_pad(kind)
+            # A queue for each: the demuxer reads both from one thread, and
+            # the muxer waits for both, so without them each waits for the other
+            queue = Gst.ElementFactory.make("queue")
+            queue.set_property("max-size-time", 0)
+            queue.set_property("max-size-buffers", 0)
+            queue.set_property("max-size-bytes", 0)
+            step.add(queue)
+            queue.sync_state_with_parent()
+            pad.link(queue.get_static_pad("sink"))
+            queue.get_static_pad("src").link(sink)
         step.get_by_name("demux").connect("pad-added", linked)
         self._step = step
         bus = step.get_bus()

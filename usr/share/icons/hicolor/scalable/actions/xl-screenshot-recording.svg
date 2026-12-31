@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
   <!-- Recording, lit: the same LED (same size, same gloss, so nothing seems
-       to move), glowing yellow-orange to red, with its light spreading out
+       to move), glowing from a warm center to red, with its light spreading out
        to the full 16px square -->
   <defs>
     <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0.7" stop-color="#ff4a1a" stop-opacity="0.85"/>
-      <stop offset="0.85" stop-color="#ff3a14" stop-opacity="0.4"/>
-      <stop offset="1" stop-color="#ff3010" stop-opacity="0"/>
+      <stop offset="0.7" stop-color="#ff2c16" stop-opacity="0.85"/>
+      <stop offset="0.85" stop-color="#ff2412" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#ff2010" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="led" cx="0.5" cy="0.5" r="0.55">
-      <stop offset="0" stop-color="#fff3b0"/>
-      <stop offset="0.35" stop-color="#ffc040"/>
-      <stop offset="0.7" stop-color="#ff6a1a"/>
-      <stop offset="1" stop-color="#e8260e"/>
+      <stop offset="0" stop-color="#ffe2c0"/>
+      <stop offset="0.3" stop-color="#ff8f4a"/>
+      <stop offset="0.65" stop-color="#ff3d1f"/>
+      <stop offset="1" stop-color="#d4180b"/>
     </radialGradient>
     <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/>

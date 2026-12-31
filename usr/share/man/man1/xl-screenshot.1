@@ -127,7 +127,7 @@ With \fB\-\-list\-screens\fR: never show the numbers on the screens.
 .BR \-\-record ", " \-r
 Record a video of the screens, screen, area, selection or window chosen as above, instead
 of taking a picture. It stops after \fB\-\-duration\fR, on Ctrl+C, or when
-\fBxl-screenshot \-\-stop\fR is run. The video is silent. Without a file name it goes to
+\fBxl-screenshot \-\-stop\fR is run. It's silent unless \fB\-\-sound\fR or \fB\-\-mic\fR is given. Without a file name it goes to
 Videos/xl-Screenshot. A window is recorded where it is when recording starts. Not yet
 possible on Cinnamon Wayland.
 .TP
@@ -142,6 +142,15 @@ Stop recording after this many seconds.
 .BR \-\-fps " \fIN\fR"
 Frames per second, 1 to 60 (default 60 for MP4, 30 for WebM, whose encoder can't keep up
 with 60, and 15 for GIF).
+.TP
+.B \-\-sound
+Record the computer's sound too: what the speakers play (the default output's monitor, from
+PulseAudio or PipeWire). AAC in an MP4 (needs gstreamer1.0-libav), Opus in a WebM; GIFs have
+no sound. If there's no sound to be had, the video is recorded without it, saying so.
+.TP
+.B \-\-mic
+Record the microphone (the default input in Sound settings). With \fB\-\-sound\fR, both,
+mixed into one track.
 .TP
 .B \-\-stop
 Stop the recording that's running, and wait until its file is complete.
@@ -166,6 +175,9 @@ Draw an area and record it, with the pointer, until
 .TP
 .B xl-screenshot \-\-record \-\-screen 1 \-\-duration 10 demo.mp4
 Ten seconds of screen 1, as MP4.
+.TP
+.B xl-screenshot \-\-record \-\-window \-\-sound \-\-mic howto.mp4
+The active window, with the computer's sound and your voice.
 .SH FILES
 .TP
 .I ~/.config/xl-screenshot/config.json

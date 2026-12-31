@@ -61,6 +61,9 @@ install: all
 		install -d $(DESTDIR)$(LIBDIR)/$$pkg; \
 		install -m644 usr/lib/xl-screenshot/$$pkg/*.py $(DESTDIR)$(LIBDIR)/$$pkg/; \
 	done
+	# The Buffet menu's icon, beside its code (as in xl-Calculator), so it can't clash with Buffet Menu's own
+	install -Dm644 usr/lib/xl-screenshot/xlscreenshot/icons/buffet-menu-symbolic.svg \
+		$(DESTDIR)$(LIBDIR)/xlscreenshot/icons/buffet-menu-symbolic.svg
 	for id in $(APP_IDS); do \
 		install -Dm644 usr/share/applications/$$id.desktop $(DESTDIR)$(SHARE)/applications/$$id.desktop; \
 		install -Dm644 usr/share/metainfo/$$id.metainfo.xml $(DESTDIR)$(SHARE)/metainfo/$$id.metainfo.xml; \

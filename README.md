@@ -263,11 +263,17 @@ xl-Screenshot closes, an unsaved video goes to the Trash, where it can still
 be found. A copied video waits until something else is copied, so pasting it
 works.
 
-The menu's Video section picks MP4 at 60 or 30 frames a second, WebM or GIF;
-*Include Pointer* applies to videos too, and *Delay* to both.
+The menu shows all its parts at once, in two columns (a Buffet menu, as in
+xl-Calculator; F10 opens it too). Its Video part picks MP4 at 60 or 30 frames
+a second, WebM or GIF; *Include Pointer* applies to videos too, and *Delay* to
+both. Its Sound part adds the computer's sound (what the speakers play), the
+microphone (your voice, from the one chosen in Sound settings), or both, mixed
+into one track, for MP4 and WebM; GIFs have no sound. The video plays with its
+sound in the window.
 
 **Recording video (X11):** add `--record` to any of the choices above to
-record a silent video instead of taking a picture. It stops after
+record a video instead of taking a picture; `--sound` adds the computer's
+sound and `--mic` the microphone. It stops after
 `--duration`, on Ctrl+C, or when `xl-screenshot --stop` is run (which waits
 until the file is complete), so two keyboard shortcuts make a simple recorder.
 Videos go to Videos/xl-Screenshot unless a file is given.
@@ -327,8 +333,9 @@ starts a new line.
 `python3-gi`, `python3-gi-cairo`, `gir1.2-gtk-3.0`, `librsvg2-common`,
 `gir1.2-xapp-1.0` (the tray icon), and, for capturing on X11, `x11-utils` and
 `python3-xlib`; for recording video, `gir1.2-gstreamer-1.0` and
-`gstreamer1.0-plugins-good`, plus `gstreamer1.0-plugins-ugly` for MP4 and
-`ffmpeg` for GIF.
+`gstreamer1.0-plugins-good`, plus `gstreamer1.0-plugins-ugly` for MP4,
+`ffmpeg` for GIF, and for sound `gstreamer1.0-pulseaudio` and (in an MP4)
+`gstreamer1.0-libav`.
 `webp-pixbuf-loader` is optional, for saving WebP. Newer Cinnamon
 versions also have a screenshot service of their own, which xl-Screenshot uses
 when it's there, on X11 and Wayland alike.

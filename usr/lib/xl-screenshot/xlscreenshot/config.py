@@ -43,6 +43,8 @@ DEFAULT_CONFIG = {
     "capture_mode": "shot",    # "shot" takes pictures, "video" records
     "video_preset": "",        # one of recorder.PRESET_KEYS; "" for the best this computer has
     "last_video_dir": "",
+    "record_sound": False,     # recordings have the computer's sound...
+    "record_mic": False,       # ...and/or the microphone's (both: mixed)
 }
 CAPTURE_MODES = ("shot", "video")
 

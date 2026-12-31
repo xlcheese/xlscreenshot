@@ -173,9 +173,6 @@ class VideoMixin:
 
     def _add_video_menu(self, menu):
         """The Video part of the menu: what recordings are made as."""
-        heading = Gtk.MenuItem(label=_("Video"))
-        heading.set_sensitive(False)
-        menu.append(heading)
         available = recorder.available_formats()
         chosen = self.current_preset()
         self.video_preset_items = {}
@@ -192,13 +189,53 @@ class VideoMixin:
         for key, item in self.video_preset_items.items():
             item.connect("toggled", self.on_video_preset_toggled, key)
         if self._video_why_not:
-            for item in [heading] + list(self.video_preset_items.values()):
+            for item in self.video_preset_items.values():
                 item.set_sensitive(False)
+
+    def _add_sound_menu(self, menu):
+        """The Sound part of the menu: the computer's sound, the microphone, or both."""
+        self.menu_sound = Gtk.CheckMenuItem(label=_("Record Computer Sound"))
+        self.menu_mic = Gtk.CheckMenuItem(label=_("Record Microphone"))
+        self.menu_sound.set_active(self.config["record_sound"])
+        self.menu_mic.set_active(self.config["record_mic"])
+        self.menu_sound.connect("toggled", self.on_sound_toggled, "record_sound")
+        self.menu_mic.connect("toggled", self.on_sound_toggled, "record_mic")
+        menu.append(self.menu_sound)
+        menu.append(self.menu_mic)
+        self._update_sound_menu()
+
+    def _update_sound_menu(self):
+        """Greyed out, saying why, for GIFs (they have no sound) or when sound can't be recorded here."""
+        fmt = recorder.preset(self.current_preset())[0]
+        if self._video_why_not:
+            why = self._video_why_not
+        elif fmt == "gif":
+            why = _("GIFs can't have sound")
+        elif not recorder.can_record_sound(fmt):
+            why = _("Not installed: {command}").format(command=recorder.sound_missing_help(fmt))
+        else:
+            why = None
+        tips = (_("What the computer plays, such as a video or the apps' sounds"),
+                _("Your voice, from the microphone chosen in Sound settings"))
+        for item, tip in zip((self.menu_sound, self.menu_mic), tips):
+            item.set_sensitive(why is None)
+            item.set_tooltip_text(why or tip)
+
+    def sounds_wanted(self):
+        """(computer sound, microphone) for the next recording."""
+        if not self.menu_sound.get_sensitive():
+            return False, False
+        return self.menu_sound.get_active(), self.menu_mic.get_active()
+
+    def on_sound_toggled(self, item, key):
+        self.config[key] = item.get_active()
+        save_config(self.config)
 
     def on_video_preset_toggled(self, item, key):
         if item.get_active():
             self.config["video_preset"] = key
             save_config(self.config)
+            self._update_sound_menu()
 
     # ---- Recording ----
 
@@ -221,8 +258,9 @@ class VideoMixin:
         # Translators: the start of a recorded video's file name (the date and time follow)
         name = _("Recording") + time.strftime("-%Y-%m-%d_%H-%M-%S") + recorder.VIDEO_EXT[fmt]
         path = recorder.unused(os.path.join(folder, name))
+        sound, mic = self.sounds_wanted()
         self.recorder = recorder.Recorder(rect, path, fmt, fps=fps, pointer=self.include_pointer,
-                                          on_finished=self._recording_finished)
+                                          sound=sound, mic=mic, on_finished=self._recording_finished)
         try:
             self.recorder.start()
         except RuntimeError as e:
@@ -280,6 +318,8 @@ class VideoMixin:
         self.show_video(path)
         if error:
             self._show_error(_("The recording was kept as an MKV file"), error)
+        elif rec is not None and rec.sound_error:
+            self.show_notice(_("Recorded without sound: {error}").format(error=rec.sound_error))
 
     def _show_finishing(self):
         """From Stop until the video shows: a spinner where it will be."""

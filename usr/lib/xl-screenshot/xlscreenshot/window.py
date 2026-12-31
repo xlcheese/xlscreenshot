@@ -24,6 +24,7 @@ from . import screens_icon
 from .tray import HAS_XAPP
 from .cinnamon_service import CinnamonScreenshot, session_is_wayland
 from .video_ui import VideoMixin
+from .menu_ui import BuffetMenuMixin
 
 # Largest default thumbnail. The width also sets the window's minimum width.
 THUMB_DEFAULT_MAX_W = 408
@@ -39,7 +40,7 @@ BUTTON_ICONS = {
 ANNOTATE_ICON = ("xl-screenshot-annotate-symbolic", "document-edit-symbolic")
 
 
-class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
+class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
     def __init__(self, application=None):
         super().__init__(application=application, title=APP_NAME)
         add_icon_search_path()      # our own icons, however the window is made
@@ -102,6 +103,8 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         self.copy_btn.connect("clicked", self.on_copy_clicked)
         self.hb.pack_start(self.copy_btn)
 
+        # The menu's parts (see menu_ui.py): Options and Screenshot on the left, Video, Sound and Help on
+        # the right
         menu = Gtk.Menu()
 
         self.menu_pointer = Gtk.CheckMenuItem(label=_("Include Pointer"))
@@ -140,11 +143,7 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         menu.append(self.menu_accurate)
         menu.append(self.menu_fast)
 
-        menu.append(Gtk.SeparatorMenuItem())
-
-        heading = Gtk.MenuItem(label=_("Screenshot"))
-        heading.set_sensitive(False)
-        menu.append(heading)
+        shot_menu = Gtk.Menu()
         self.menu_png = Gtk.RadioMenuItem(label=_("PNG (Lossless)"))
         self.menu_jpg = Gtk.RadioMenuItem.new_with_label_from_widget(self.menu_png, _("JPEG (Compressed)"))
         self.menu_webp = Gtk.RadioMenuItem.new_with_label_from_widget(self.menu_png, _("WebP (Compressed)"))
@@ -153,9 +152,9 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
             self.menu_webp.set_sensitive(False)
             self.menu_webp.set_tooltip_text(_("WebP support not installed. Install 'webp-pixbuf-loader'."))
 
-        menu.append(self.menu_png)
-        menu.append(self.menu_jpg)
-        menu.append(self.menu_webp)
+        shot_menu.append(self.menu_png)
+        shot_menu.append(self.menu_jpg)
+        shot_menu.append(self.menu_webp)
 
         # Set the initial choice before connecting, so startup doesn't rewrite the config
         if self.save_format == "jpeg":
@@ -169,20 +168,23 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         self.menu_jpg.connect("toggled", self.on_format_toggled)
         self.menu_webp.connect("toggled", self.on_format_toggled)
 
-        menu.append(Gtk.SeparatorMenuItem())
-        self._add_video_menu(menu)
-        menu.append(Gtk.SeparatorMenuItem())
+        video_menu = Gtk.Menu()
+        self._add_video_menu(video_menu)
+        sound_menu = Gtk.Menu()
+        self._add_sound_menu(sound_menu)
 
+        help_menu = Gtk.Menu()
         about_item = Gtk.MenuItem(label=_("About"))
         about_item.connect("activate", self.on_about_clicked)
-        menu.append(about_item)
+        help_menu.append(about_item)
 
-        menu.show_all()
-
-        menu_button = Gtk.MenuButton()
-        menu_button.set_image(Gtk.Image.new_from_icon_name("open-menu-symbolic", Gtk.IconSize.MENU))
-        menu_button.set_popup(menu)
-        menu_button.set_tooltip_text(_("Menu"))
+        for part in (menu, shot_menu, video_menu, sound_menu, help_menu):
+            part.show_all()
+        # Two to a row, stacked up: Options over Screenshot on the left, Video over Sound on the right, and
+        # Help, on its own in the last row, under them on the right
+        menu_button = self._build_buffet_menu([(_("Options"), menu), (_("Video"), video_menu),
+                                               (_("Screenshot"), shot_menu), (_("Sound"), sound_menu),
+                                               (_("Help"), help_menu)])
         # On the left, before Save and Copy
         self.hb.pack_start(menu_button)
         self.hb.child_set_property(menu_button, "position", 0)
@@ -568,7 +570,9 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         return False
 
     def on_key_press(self, widget, event):
-        """Space plays or pauses a recording (unless typing in the Delay box)."""
+        """Space plays or pauses a recording (unless typing in the Delay box); F10 opens the menu."""
+        if self.menu_key(event):
+            return True
         if (event.keyval == Gdk.KEY_space and self.video_path
                 and not isinstance(self.get_focus(), Gtk.Entry)):
             self.toggle_play()

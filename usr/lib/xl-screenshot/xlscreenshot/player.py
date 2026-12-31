@@ -33,7 +33,10 @@ class VideoPlayer:
         self.ended = False
         self.pipe = Gst.ElementFactory.make("playbin", None)
         self.pipe.set_property("uri", GLib.filename_to_uri(path, None))
-        self.pipe.set_property("audio-sink", Gst.ElementFactory.make("fakesink", None))
+        # The sound, if the recording has any, to the speakers (with no sound server, GStreamer's
+        # automatic choice quietly drops it)
+        self.pipe.set_property("audio-sink", Gst.ElementFactory.make("autoaudiosink", None)
+                               or Gst.ElementFactory.make("fakesink", None))
         sink = Gst.parse_bin_from_description(
             "videoconvert ! videoscale ! capsfilter name=size ! appsink name=out", True)
         self.capsfilter = sink.get_by_name("size")

@@ -306,4 +306,29 @@ p.send_signal(signal.SIGINT)
 rc, out, err = finish(p, timeout=10)
 check("Ctrl+C during the delay cancels: no video", rc == 1 and "canceled" in err and not os.path.exists(target))
 
+# ---- Sound ----
+def streams(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name", "-of", "csv=p=0",
+                          path], capture_output=True, text=True).stdout.split()
+    return [tuple(reversed(line.split(","))) for line in out]
+tones = dict(env, XL_SCREENSHOT_SOUND_SOURCE="audiotestsrc is-live=true wave=sine freq=440",
+             XL_SCREENSHOT_MIC_SOURCE="audiotestsrc is-live=true wave=sine freq=1000")
+target = os.path.join(OUT, "sound.mp4")
+p = subprocess.run(cmd("--record", "--sound", "--mic", "--area", "0,0,320,240", "--duration", "1.5", target),
+                   capture_output=True, env=tones, timeout=60)
+check("--sound --mic: an MP4 with AAC sound", p.returncode == 0 and streams(target) == [("video", "h264"), ("audio", "aac")])
+rc, out, err = run("--record", "--sound", "--area", "0,0,320,240", os.path.join(OUT, "s.gif"))
+check("--sound with a GIF: refused, saying why", rc != 0 and "GIFs can't have sound" in err)
+rc, out, err = run("--sound", "--area", "0,0,320,240", os.path.join(OUT, "s.png"))
+check("--sound without --record: refused", rc != 0 and "add --record" in err)
+# No sound server (the real source, here): the picture alone, saying so
+target = os.path.join(OUT, "nosound.webm")
+rc, out, err = run("--record", "--mic", "--area", "0,0,320,240", "--duration", "1", target)
+if recorder._have("pulsesrc"):
+    check("no sound server: recorded anyway, without sound, saying so",
+          rc == 0 and streams(target) == [("video", "vp8")] and "without sound" in err)
+else:   # (GitHub's test computers have no gstreamer1.0-pulseaudio)
+    check("no sound support installed: refused, with the apt line",
+          rc != 0 and "gstreamer1.0-pulseaudio" in err)
+
 print("FAILURES:", fails or "none")

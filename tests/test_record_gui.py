@@ -4,6 +4,9 @@ Video presets in the menu, recording a Screen, Window and Selection, stopping
 the first frame with a play badge, its length, Open With, Save As, Copy."""
 import helpers  # paths, a temporary home folder, English
 import os, sys, time, subprocess, signal, json, shutil
+# No sound server here: test tones stand in for the computer's sound and the microphone
+os.environ["XL_SCREENSHOT_SOUND_SOURCE"] = "audiotestsrc is-live=true wave=sine freq=440"
+os.environ["XL_SCREENSHOT_MIC_SOURCE"] = "audiotestsrc is-live=true wave=sine freq=1000"
 subprocess.Popen(["openbox"], stderr=subprocess.DEVNULL); time.sleep(1)
 import gi
 gi.require_version("Gtk", "3.0")
@@ -74,6 +77,38 @@ for key, fmt, _fps in recorder.PRESETS:
 w.video_preset_items["webm-30"].set_active(True); settle()
 check("picking a preset saves it", saved()["video_preset"] == "webm-30")
 w.video_preset_items["mp4-60"].set_active(True); settle()
+
+# The Buffet menu: every part at once, in two columns
+w.menu_button.set_active(True); settle(0.5)
+check("the menu button opens the Buffet menu", w.buffet is not None and w.buffet.is_open)
+places = {c.title: p for c, p in w.buffet.places.items()}
+check("Options and Screenshot on the left; Video, Sound and Help on the right",
+      [t for t, p in sorted(places.items(), key=lambda kv: kv[1]) if p[1] == 0] == ["Options", "Screenshot"]
+      and [t for t, p in sorted(places.items(), key=lambda kv: kv[1]) if p[1] == 1] == ["Video", "Sound", "Help"])
+labels = {" → ".join(i.path) for c in w.buffet.columns for i in c.items}
+check("…with all the items", {"Options → Include Pointer", "Options → Fast Selection", "Screenshot → PNG (Lossless)",
+                               "Video → GIF, 15 fps (For Sharing)", "Sound → Record Computer Sound",
+                               "Sound → Record Microphone", "Help → About"} <= labels)
+was = w.menu_pointer.get_active()
+w.buffet.close(); w._on_menu_chosen("Options → Include Pointer", None); settle(0.3)
+check("choosing an item does what the item does", w.menu_pointer.get_active() != was)
+w.menu_pointer.set_active(was); settle()
+ev = Gdk.Event.new(Gdk.EventType.KEY_PRESS); ev.keyval = Gdk.KEY_F10; ev.state = 0
+w.on_key_press(w, ev); settle(0.3)
+check("F10 opens it", w.buffet.is_open)
+w.buffet.close(); settle()
+
+# Sound
+check("sound is off to start with", not w.menu_sound.get_active() and not w.menu_mic.get_active())
+check("…and can be chosen for an MP4", w.menu_sound.get_sensitive() and w.menu_mic.get_sensitive())
+w.video_preset_items["gif"].set_active(True); settle()
+check("for a GIF it's greyed out, saying why", not w.menu_sound.get_sensitive()
+      and "GIFs can't have sound" in (w.menu_mic.get_tooltip_text() or ""))
+w.video_preset_items["mp4-60"].set_active(True); settle()
+check("…and back for MP4", w.menu_sound.get_sensitive())
+w.menu_sound.set_active(True); settle()
+check("ticking it saves it", saved()["record_sound"] and not saved()["record_mic"])
+w.menu_sound.set_active(False); settle()
 
 w2 = ScreenshotWindow(); settle()
 check("a new window remembers Video mode", w2.video_mode() and w2.video_toggle.get_active())
@@ -254,6 +289,7 @@ w.video_toggle.set_active(True); settle()
 target_win = Gtk.Window(title="record me"); target_win.move(200, 150); target_win.resize(321, 201)
 target_win.show_all(); settle(0.8)
 w.video_preset_items["webm-30"].set_active(True); settle()
+w.menu_sound.set_active(True); w.menu_mic.set_active(True); settle()
 xid = target_win.get_window().get_xid()
 from xlscreenshot.capture import window_capture_rect
 rect = window_capture_rect(hex(xid))
@@ -271,6 +307,19 @@ print("   window rect", rect, "video", info)
 check("…the size of the window, made even", (info["width"], info["height"]) ==
       (rect[2] - rect[2] % 2, rect[3] - rect[3] % 2))
 target_win.destroy()
+streams = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,codec_name",
+                                     "-of", "json", w.video_path], capture_output=True, text=True).stdout)["streams"]
+check("…with sound (Opus), one track", [(st["codec_type"], st["codec_name"]) for st in streams]
+      == [("video", "vp8"), ("audio", "opus")])
+def loudness(path, filt):
+    out = subprocess.run(["ffmpeg", "-i", path, "-af", f"{filt},{filt},volumedetect", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    return float(out.split("mean_volume:")[1].split()[0])
+check("…both the computer's sound and the microphone, mixed",
+      loudness(w.video_path, "lowpass=f=600") > -20 and loudness(w.video_path, "highpass=f=800") > -20)
+w.toggle_play()
+check("…and it plays in the window to the end", wait(lambda: not w.is_playing(), 15))
+w.menu_sound.set_active(False); w.menu_mic.set_active(False); settle()
 
 webm = w.video_path
 

@@ -180,6 +180,10 @@ def build_parser():
                      help=_("stop recording after this many seconds"))
     rec.add_argument("--fps", type=_fps, metavar="N",
                      help=_("frames per second (default 60 for MP4, 30 for WebM, 15 for GIF)"))
+    rec.add_argument("--sound", action="store_true",
+                     help=_("record the computer's sound (MP4 and WebM)"))
+    rec.add_argument("--mic", action="store_true",
+                     help=_("record the microphone (MP4 and WebM); with --sound, both"))
     rec.add_argument("--stop", action="store_true",
                      help=_("stop the recording that's running, and wait until its file is ready"))
 
@@ -365,9 +369,27 @@ class Capture:
             _error(_("could not save the video: {error}").format(error=e))
             self.finish(None)
             return
-        self.recorder = recorder.Recorder(rect, path, video_format(self.args, path), fps=self.args.fps,
-                                          pointer=self.args.pointer, on_finished=self._recorded)
-        self.recorder.start()
+        fmt = video_format(self.args, path)
+        sounds = [o for o, on in (("--sound", self.args.sound), ("--mic", self.args.mic)) if on]
+        if sounds and fmt == "gif":
+            _error(_("GIFs can't have sound: leave out {option}").format(option=sounds[0]))
+            self.finish(None)
+            return
+        if sounds and not recorder.can_record_sound(fmt):
+            _error(_("sound can't be recorded here: {command}").format(command=recorder.sound_missing_help(fmt)))
+            self.finish(None)
+            return
+        self.recorder = recorder.Recorder(rect, path, fmt, fps=self.args.fps, pointer=self.args.pointer,
+                                          sound=self.args.sound, mic=self.args.mic, on_finished=self._recorded)
+        try:
+            self.recorder.start()
+        except RuntimeError as e:
+            _error(_("the recording failed: {error}").format(error=e))
+            self.recorder = None
+            self.finish(None)
+            return
+        if self.recorder.sound_error:
+            _error(_("recording without sound: {error}").format(error=self.recorder.sound_error))
         if not self.recorder.recording:
             return
         write_pid_file()
@@ -487,7 +509,8 @@ def check(args):
         return _("--tray can't be used with capture options")
     if args.stop:
         return None
-    video_only = [o for o, on in (("--duration", args.duration is not None),) if on]
+    video_only = [o for o, on in (("--duration", args.duration is not None), ("--sound", args.sound),
+                                  ("--mic", args.mic)) if on]
     if not args.record:
         if video_only:
             return _("{option} is for recording: add --record").format(option=video_only[0])
