@@ -52,6 +52,7 @@ w = ScreenshotWindow(); w.show_all(); settle(0.5)
 # As the app does (application.py): --stop sends SIGINT
 GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGINT, lambda: (w.stop_recording(), True)[1])
 check("starts in Shot mode", not w.video_mode() and w.shot_toggle.get_active())
+check("no player bar until there's a video", not w.player_bar.get_visible())
 check("Video can be chosen on X11 with GStreamer", w.video_toggle.get_sensitive())
 check("the Delay box shows its unit ('0 s')", w.delay_spin.get_text() == "0 s")
 w.delay_spin.set_value(2); settle()
@@ -87,7 +88,15 @@ check("a PID file lets xl-screenshot --stop find the recording", os.path.isfile(
 settle(1.0)
 backdrop.destroy(); backdrop = solid("#0000ff"); settle(1.0)
 w.stop_recording()
+check("right after Stop, the window shows a spinner while it finishes",
+      w.get_visible() and w.finishing_box.get_visible() and w.finishing_spinner.props.active
+      and not w.preview_area.get_visible())
+settle(0.3)
+win = w.get_window()
+Gdk.pixbuf_get_from_window(win, 0, 0, win.get_width(), win.get_height()).savev(
+    os.path.join(helpers.PICTURES, "record-finishing.png"), "png", [], [])
 check("stopping brings the window back with the video", wait(lambda: w.video_path is not None, 30) and w.get_visible())
+check("…and the spinner goes", not w.finishing_box.get_visible() and w.player_bar.get_visible())
 path = w.video_path
 check("the video waits, not saved yet, as an MP4", path and os.path.dirname(path) == HOLD_DIR
       and path.endswith(".mp4") and not w.video_saved)
@@ -253,6 +262,7 @@ w.perform_window_grab(hex(xid))
 check("Window: recording", wait(lambda: w.is_recording(), 10))
 settle(1.0)
 w.stop_recording()
+check("a WebM shows the spinner too", w.finishing_box.get_visible())
 check("…WebM finishes", wait(lambda: w.video_path is not None, 20) and w.video_path.endswith(".webm"))
 info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                                   "stream=width,height", "-of", "json", w.video_path],

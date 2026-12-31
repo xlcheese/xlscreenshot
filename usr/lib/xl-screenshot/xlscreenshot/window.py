@@ -311,15 +311,23 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
 
         self.main_box.pack_end(self.preview_area, True, True, 0)
 
-        # While an MP4 or GIF is being finished
-        self.finishing_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
-        self.finishing_box.set_halign(Gtk.Align.CENTER)
+        # From Stop until the video shows: a big spinner where it will be
+        self.finishing_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.finishing_box.set_valign(Gtk.Align.CENTER)
+        self.finishing_box.get_style_context().add_class("view")
+        inner = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        inner.set_valign(Gtk.Align.CENTER)
+        inner.set_vexpand(True)
         self.finishing_spinner = Gtk.Spinner()
+        self.finishing_spinner.set_size_request(48, 48)
         self.finishing_label = Gtk.Label()
-        self.finishing_box.pack_start(self.finishing_spinner, False, False, 0)
-        self.finishing_box.pack_start(self.finishing_label, False, False, 0)
+        self.finishing_label.get_style_context().add_class("dim-label")
+        inner.pack_start(self.finishing_spinner, False, False, 0)
+        inner.pack_start(self.finishing_label, False, False, 0)
+        self.finishing_box.pack_start(inner, True, True, 0)
+        inner.show_all()        # (show_all() skips the inside of a no-show-all box)
         self.finishing_box.set_no_show_all(True)
-        self.main_box.pack_end(self.finishing_box, False, False, 10)
+        self.main_box.pack_end(self.finishing_box, True, True, 0)
 
         # Show everything inside the window now, so that present() alone
         # brings up a complete window (even when we start with --selection
@@ -377,6 +385,15 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         was clicked in our window just before, so Cinnamon's focus-stealing
         prevention can leave it behind the window you were using. Giving it
         the X server's current time counts as "just now"."""
+        if not self.get_visible() and not self.wayland:
+            # Coming back from hidden: Cinnamon may first put it behind the
+            # window in front, so ask again once it's on the screen (that
+            # one works, as when it's already showing)
+            def again(*_args):
+                self.disconnect(handler)
+                GLib.idle_add(lambda: (self.bring_to_front(), False)[1])
+                return False
+            handler = self.connect("map-event", again)
         gdk_window = self.get_window()
         if gdk_window is not None and not self.wayland:
             try:

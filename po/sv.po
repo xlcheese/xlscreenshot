@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xl-Screenshot 0.4.0\n"
 "Report-Msgid-Bugs-To: https://github.com/xlcheese/xlscreenshot/issues\n"
-"POT-Creation-Date: 2026-12-31 17:09+0000\n"
+"POT-Creation-Date: 2026-12-31 18:43+0000\n"
 "PO-Revision-Date: 2026-12-27 00:00+0000\n"
 "Last-Translator: Daniel Nylander <po@danielnylander.se>\n"
 "Language-Team: Swedish\n"
@@ -433,8 +433,8 @@ msgstr "Öppna bild"
 #: usr/lib/xl-screenshot/xlannotate/window.py:1127
 #: usr/lib/xl-screenshot/xlannotate/window.py:1199
 #: usr/lib/xl-screenshot/xlannotate/window.py:1204
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:708
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1043
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:733
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1060
 #: usr/lib/xl-screenshot/xlshared/ui.py:84
 msgid "_Cancel"
 msgstr "_Avbryt"
@@ -453,7 +453,7 @@ msgid "Pasted Image"
 msgstr "Inklistrad bild"
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:1101
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1086
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1103
 msgid "Could not save image"
 msgstr "Det gick inte att spara bilden"
 
@@ -463,8 +463,8 @@ msgstr "Spara kommenterad bild som"
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:1127
 #: usr/lib/xl-screenshot/xlannotate/window.py:1205
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:708
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1043
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:733
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1060
 msgid "_Save"
 msgstr "_Spara"
 
@@ -790,16 +790,16 @@ msgstr "skärmar numreras från 1 (se --list-screens)"
 #. Translators: shown as the xl-Annotate window title while it edits a capture
 #. Translators: the start of a saved screenshot's file name (the date and time follow)
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:529
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:149
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:150
 #: usr/lib/xl-screenshot/xlscreenshot/window.py:145
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1006
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1053
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1023
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1070
 msgid "Screenshot"
 msgstr "Skärmbild"
 
 #. Translators: the start of a recorded video's file name (the date and time follow)
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:558
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:221
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:222
 msgid "Recording"
 msgstr "Inspelning"
 
@@ -917,33 +917,33 @@ msgstr "Avsluta"
 msgid "Keep xl-Screenshot in the system tray"
 msgstr "Behåll xl-Screenshot i systembrickan"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:47
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:48
 msgid "MP4, 60 fps (Smoothest)"
 msgstr "MP4, 60 bild/s (mjukast)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:48
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:49
 msgid "MP4, 30 fps (Smaller Files)"
 msgstr "MP4, 30 bild/s (mindre filer)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:49
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:50
 msgid "WebM, 30 fps"
 msgstr "WebM, 30 bild/s"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:50
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:51
 msgid "GIF, 15 fps (For Sharing)"
 msgstr "GIF, 15 bild/s (för delning)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:95
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:96
 #, python-brace-format
 msgid "{n:.1f} MB"
 msgstr "{n:.1f} MB"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:96
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:97
 #, python-brace-format
 msgid "{n} KB"
 msgstr "{n} kB"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:134
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:135
 msgid ""
 "Recording video on Cinnamon Wayland isn't possible yet: Linux Mint plans it "
 "for Mint 28. It works in an X11 session."
@@ -951,65 +951,65 @@ msgstr ""
 "Videoinspelning är inte möjlig i Cinnamon Wayland än: Linux Mint planerar "
 "det till Mint 28. Det fungerar i en X11-session."
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:137
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:138
 #, python-brace-format
 msgid "Recording needs GStreamer: {command}"
 msgstr "Inspelning kräver GStreamer: {command}"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:150
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:175
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:151
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:176
 msgid "Video"
 msgstr "Video"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:187
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:188
 #, python-brace-format
 msgid "Not installed: {command}"
 msgstr "Inte installerat: {command}"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:217
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:229
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:218
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:230
 msgid "Could not record"
 msgstr "Kunde inte spela in"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:247
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:285
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:248
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:295
 msgid "Finishing the video…"
 msgstr "Videon slutförs…"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:273
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:276
 msgid "The recording failed"
 msgstr "Inspelningen misslyckades"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:279
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:282
 msgid "The recording was kept as an MKV file"
 msgstr "Inspelningen behölls som en MKV-fil"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:284
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:294
 msgid "Making the GIF…"
 msgstr "GIF-filen skapas…"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:305
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:326
 msgid "Stop Recording"
 msgstr "Stoppa inspelning"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:307
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:328
 msgid "Stop and Discard"
 msgstr "Stoppa och kasta"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:334
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:355
 #, python-brace-format
 msgid "Recording {time}. Click to stop."
 msgstr "Spelar in {time}. Klicka för att stoppa."
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:382
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:404
 msgid "Recovered from last time: this recording wasn't saved."
 msgstr "Återställd från förra gången: inspelningen sparades inte."
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:405
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:427
 msgid "Not saved yet"
 msgstr "Inte sparad än"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:408
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:430
 msgid ""
 "Use Save As to keep it. Otherwise it goes to the Trash when it's replaced or "
 "xl-Screenshot closes."
@@ -1017,49 +1017,49 @@ msgstr ""
 "Använd Spara som för att behålla den. Annars hamnar den i papperskorgen när "
 "den ersätts eller xl-Screenshot stängs."
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:430
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:452
 msgid "The last recording wasn't saved, so it's going to the Trash."
 msgstr "Den senaste inspelningen sparades inte, så den hamnar i papperskorgen."
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:431
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:453
 msgid "Save It"
 msgstr "Spara den"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:477
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:735
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:499
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:760
 msgid "Could not save the video"
 msgstr "Kunde inte spara videon"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:480
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:502
 #, python-brace-format
 msgid "Saved as {name}"
 msgstr "Sparad som {name}"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:522
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:547
 msgid "Pause (Space)"
 msgstr "Paus (Blanksteg)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:522
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:547
 msgid "Play (Space)"
 msgstr "Spela upp (Blanksteg)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:636
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:661
 msgid "Could not open the video"
 msgstr "Kunde inte öppna videon"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:659
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:684
 msgid "No app for this kind of video"
 msgstr "Inget program för den här sortens video"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:664
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:689
 msgid "Show in Folder"
 msgstr "Visa i mapp"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:700
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:725
 msgid "Could not open the folder"
 msgstr "Kunde inte öppna mappen"
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:706
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:731
 msgid "Save Video As"
 msgstr "Spara video som"
 
@@ -1153,11 +1153,11 @@ msgstr "Fördröjning:"
 msgid "Seconds to wait before capturing or recording"
 msgstr "Sekunder att vänta innan skärmbild eller inspelning"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:538
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:555
 msgid "Keep xl-Screenshot in the system tray?"
 msgstr "Behålla xl-Screenshot i systembrickan?"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:540
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:557
 msgid ""
 "Click the tray icon for a quick Selection capture. xl-Screenshot will also "
 "start when you log in. You can change this any time with Show in System Tray "
@@ -1167,33 +1167,33 @@ msgstr ""
 "startar också när du loggar in. Du kan när som helst ändra detta med Visa i "
 "systembrickan i menyn."
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:543
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:560
 msgid "_Not Now"
 msgstr "_Inte nu"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:544
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:561
 msgid "_Show in Tray"
 msgstr "_Visa i brickan"
 
 #. Translators: a delay in seconds, as shown in the Delay box ("3 s")
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:636
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:653
 #, python-brace-format
 msgid "{n} s"
 msgstr "{n} s"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:865
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:882
 msgid "Window capture needs xwininfo"
 msgstr "Att fånga fönster kräver xwininfo"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:866
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:883
 msgid "Install it with: sudo apt install x11-utils"
 msgstr "Installera det med: sudo apt install x11-utils"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:935
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:952
 msgid "xl-Screenshot can't capture on this desktop yet"
 msgstr "xl-Screenshot kan ännu inte fånga bilder på det här skrivbordet"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:936
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:953
 msgid ""
 "In a Wayland session, xl-Screenshot captures through Cinnamon's screenshot "
 "service, which this desktop doesn't have. Log in to an X11 session to use it "
@@ -1203,27 +1203,27 @@ msgstr ""
 "skärmbildstjänst, som saknas på det här skrivbordet. Logga in i en X11-"
 "session för att använda programmet här."
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1040
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1057
 msgid "Save Screenshot As"
 msgstr "Spara skärmbild som"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1058
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1075
 msgid "JPEG Images"
 msgstr "JPEG-bilder"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1061
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1078
 msgid "WebP Images"
 msgstr "WebP-bilder"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1064
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1081
 msgid "PNG Images"
 msgstr "PNG-bilder"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1069
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1086
 msgid "All Images"
 msgstr "Alla bilder"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1111
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1128
 msgid ""
 "A screenshot tool for Linux Mint and the Cinnamon desktop, with Screen, "
 "Window, and Selection capture modes."

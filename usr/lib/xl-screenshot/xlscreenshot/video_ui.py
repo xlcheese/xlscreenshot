@@ -33,6 +33,7 @@ BLINK_MS = 700
 # Our own apps: xl-Annotate opens a GIF or a video's still, but can't play it
 OUR_APP_IDS = ("io.github.xlcheese.",)
 FOLDER_NAME = "xl-Screenshot"
+THUMB_W, THUMB_H = 408, 300     # the default thumbnail's largest size (as in window.py)
 # A recording waits here until it's saved, like a screenshot waits in the
 # window: on disk, so a crash doesn't lose it (the next start shows it again)
 HOLD_DIR = os.path.join(GLib.get_user_cache_dir(), "xl-screenshot", "recordings")
@@ -246,8 +247,9 @@ class VideoMixin:
         if self._recording_icon is not None:
             self._recording_icon.set_tooltip_text(_("Finishing the video…"))
             self._recording_icon.set_icon_name(self._led_names[0])     # steady while it finishes
-        if self.recorder.finishing and self.recorder.fmt != "webm":
-            # Making the MP4 or GIF takes a moment: show the window meanwhile
+        if self.recorder.finishing:
+            # Finishing the video, then loading it, takes a moment: show the
+            # window meanwhile, saying so
             self._show_finishing()
 
     def cancel_recording(self):
@@ -258,18 +260,19 @@ class VideoMixin:
             rec.cancel()
             self.recorder = None
             self._recording_done_cleanup()
+            self._hide_finishing()
             self.restore_window()
 
     def _recording_done_cleanup(self):
         from .cli import remove_pid_file
         remove_pid_file()
         self._hide_recording_icon()
-        self.finishing_box.hide()
 
     def _recording_finished(self, path, error):
         rec, self.recorder = self.recorder, None
         self._recording_done_cleanup()
         if path is None:
+            self._hide_finishing()
             self._show_error(_("The recording failed"), error or "")
             self.restore_window()
             return
@@ -279,13 +282,31 @@ class VideoMixin:
             self._show_error(_("The recording was kept as an MKV file"), error)
 
     def _show_finishing(self):
+        """From Stop until the video shows: a spinner where it will be."""
         self.preview_area.hide()
         self.video_info.hide()
+        self.player_bar.hide()
+        self.notice_box.hide()
+        self.annotate_btn.hide()
+        self.open_with_btn.hide()
+        self.save_btn.set_sensitive(False)
+        self.copy_btn.set_sensitive(False)
         self.finishing_label.set_text(_("Making the GIF…") if self.recorder.fmt == "gif"
                                       else _("Finishing the video…"))
-        self.finishing_box.show_all()
+        # About the size the thumbnail will be, so the window doesn't jump much
+        _x, _y, w, h = self.recorder.rect
+        scale = min(1.0, THUMB_W / max(w, 1), THUMB_H / max(h, 1))
+        self.finishing_box.set_size_request(max(160, round(w * scale)), max(120, round(h * scale)))
+        self._max_size_hint = None
+        self.set_geometry_hints(None, None, 0)
+        self.resize(1, 1)
+        self.finishing_box.show()
         self.finishing_spinner.start()
         self.bring_to_front()
+
+    def _hide_finishing(self):
+        self.finishing_spinner.stop()
+        self.finishing_box.hide()
 
     # ---- The panel icon while recording ----
 
@@ -374,6 +395,7 @@ class VideoMixin:
         self.open_with_btn.show()
         if frame is None:
             frame = Gtk.IconTheme.get_default().load_icon(themed_icon_name(*VIDEO_ICON), 96, 0)
+        self._hide_finishing()
         self._show_pixbuf(frame)
         self._update_video_info()
         self.video_info.show()
@@ -512,7 +534,8 @@ class VideoMixin:
         bar.pack_start(self.play_btn, False, False, 0)
         bar.pack_start(self.play_scale, True, True, 0)
         bar.pack_start(self.play_time, False, False, 0)
-        bar.show_all()
+        bar.show_all()          # what's inside it...
+        bar.hide()              # ...but the bar only once there's a video
         bar.set_no_show_all(True)
         self.player_bar = bar
         self._set_play_icon(False)

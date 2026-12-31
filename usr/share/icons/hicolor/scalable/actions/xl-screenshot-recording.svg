@@ -1,20 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-  <!-- Recording, lit: a glowing red LED, hot in the middle, with a halo
-       (full color, so the panel doesn't recolor it). Same 16px square as
-       the tray icon, so the tray keeps its width. -->
+  <!-- Recording, lit: the same LED (same size, same gloss, so nothing seems
+       to move), glowing yellow-orange to red, with its light spreading out
+       to the full 16px square -->
   <defs>
     <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0.6" stop-color="#ff2a1a" stop-opacity="0.9"/>
-      <stop offset="1" stop-color="#ff2a1a" stop-opacity="0"/>
+      <stop offset="0.7" stop-color="#ff4a1a" stop-opacity="0.85"/>
+      <stop offset="0.85" stop-color="#ff3a14" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#ff3010" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="led" cx="0.5" cy="0.45" r="0.6">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.2" stop-color="#ffd9a0"/>
-      <stop offset="0.5" stop-color="#ff5a2a"/>
-      <stop offset="1" stop-color="#e01b0b"/>
+    <radialGradient id="led" cx="0.5" cy="0.5" r="0.55">
+      <stop offset="0" stop-color="#fff3b0"/>
+      <stop offset="0.35" stop-color="#ffc040"/>
+      <stop offset="0.7" stop-color="#ff6a1a"/>
+      <stop offset="1" stop-color="#e8260e"/>
     </radialGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
   </defs>
   <circle cx="8" cy="8" r="8" fill="url(#halo)"/>
   <circle cx="8" cy="8" r="6.25" fill="url(#led)"/>
-  <circle cx="8" cy="8" r="6.25" fill="none" stroke="#a50f05" stroke-opacity="0.6" stroke-width="0.75"/>
+  <ellipse cx="8" cy="5.4" rx="4" ry="2.6" fill="url(#gloss)"/>
+  <circle cx="8" cy="8" r="6.25" fill="none" stroke="#b01a08" stroke-opacity="0.5" stroke-width="0.75"/>
 </svg>
