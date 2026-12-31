@@ -333,6 +333,9 @@ class Capture:
             def _recording_target(self):
                 return cli.start_recording if args.record else None
 
+            def recover_recording(self):
+                return False        # the window's business, not the command line's
+
         self.engine = Engine()
         e = self.engine
         e.include_pointer = args.pointer

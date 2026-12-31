@@ -182,7 +182,11 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         menu_button = Gtk.MenuButton()
         menu_button.set_image(Gtk.Image.new_from_icon_name("open-menu-symbolic", Gtk.IconSize.MENU))
         menu_button.set_popup(menu)
-        self.hb.pack_end(menu_button)
+        menu_button.set_tooltip_text(_("Menu"))
+        # On the left, before Save and Copy
+        self.hb.pack_start(menu_button)
+        self.hb.child_set_property(menu_button, "position", 0)
+        self.menu_button = menu_button
 
         self.main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         self.main_box.set_margin_start(15)
@@ -232,9 +236,8 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         btn_cluster.pack_start(selection_btn, True, True, 0)
         self._watch_monitors()
 
-        # Row under the buttons: Delay on the left, the Shot/Video switch in
-        # the middle, and on the right Annotate (or Open With after a
-        # recording), lined up with the buttons' right edge
+        # Row under the buttons: Annotate (or Open With after a recording) on
+        # the left, Delay on the right, lined up with the buttons' edges
         option_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         option_row.set_margin_top(5)
 
@@ -245,7 +248,7 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         self.annotate_btn.set_tooltip_text(_("Add arrows, boxes and text (or double-click the thumbnail)"))
         self.annotate_btn.connect("clicked", lambda b: self.open_annotate())
         self.annotate_btn.set_no_show_all(True)     # appears after the first capture
-        option_row.pack_end(self.annotate_btn, False, False, 0)
+        option_row.pack_start(self.annotate_btn, False, False, 0)
 
         # In its place after a recording: the apps that play or edit it
         self.open_with_btn = Gtk.MenuButton()
@@ -262,10 +265,8 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         self.open_with_menu.connect("show", self._build_open_with_menu)
         self.open_with_btn.set_popup(self.open_with_menu)
         self.open_with_btn.set_no_show_all(True)
-        option_row.pack_end(self.open_with_btn, False, False, 0)
+        option_row.pack_start(self.open_with_btn, False, False, 0)
 
-        # Shot or Video, in the middle
-        option_row.set_center_widget(self._build_mode_switch())
 
         delay_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
 
@@ -283,7 +284,7 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         delay_box.pack_start(delay_lbl, False, False, 0)
         delay_box.pack_start(self.delay_spin, False, False, 0)
 
-        option_row.pack_start(delay_box, False, False, 0)
+        option_row.pack_end(delay_box, False, False, 0)
         self.main_box.pack_start(option_row, False, False, 0)
 
         # Under the thumbnail after a recording: its length, size and name
@@ -291,6 +292,20 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         self.video_info.set_ellipsize(3)        # Pango.EllipsizeMode.END
         self.video_info.get_style_context().add_class("dim-label")
         self.video_info.set_no_show_all(True)
+
+        # At the bottom: "The last recording wasn't saved… [Save It]" (see video_ui)
+        self.notice_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        self.notice_box.set_halign(Gtk.Align.CENTER)
+        self.notice_label = Gtk.Label(xalign=0)
+        self.notice_label.set_line_wrap(True)
+        self.notice_button = Gtk.Button()
+        self.notice_button.get_style_context().add_class("suggested-action")
+        self._notice_handler = None
+        self.notice_box.pack_start(self.notice_label, False, False, 0)
+        self.notice_box.pack_start(self.notice_button, False, False, 0)
+        self.notice_label.show()
+        self.notice_box.set_no_show_all(True)
+        self.main_box.pack_end(self.notice_box, False, False, 0)
         self.main_box.pack_end(self.video_info, False, False, 0)
 
         self.main_box.pack_end(self.preview_area, True, True, 0)
@@ -310,8 +325,13 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         # and the window first appears after the capture).
         self.connect("delete-event", self.on_delete_event)
 
+        # Shot or Video: a mode for every button, so it sits above them all,
+        # in the middle of the header bar
+        self.hb.set_custom_title(self._build_mode_switch())
+
         self.hb.show_all()
         self.main_box.show_all()
+        GLib.idle_add(self.recover_recording)
 
     # ---- Showing and hiding around a capture ----
 
@@ -525,7 +545,8 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         self.active_pixbuf = None
         self.base_pixbuf = None
         self.shapes = []
-        self.clear_video()
+        self.clear_video(notice=False)     # (no window to show the notice in)
+        self.notice_box.hide()
         self._scaled_cache = None
         self.save_btn.set_sensitive(False)
         self.copy_btn.set_sensitive(False)

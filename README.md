@@ -244,16 +244,25 @@ xl-screenshot -a 0,0,800,600 - | convert - -resize 50% small.png
 The saved file's path is printed. Exit status: 0 saved, 1 nothing captured
 (canceled or failed), 2 a mistake in the options.
 
-**Recording video in the window (X11):** flip the switch under the buttons
-from the camera to the video camera, then use Screens, Screen, Window or
-Selection as usual: after the delay, recording starts instead of a picture. A
-blinking red light takes the tray icon's place (or appears, if the tray is
-off), with the time so far in its tooltip: click it to stop, or right-click for *Stop and Discard*. Running
-`xl-screenshot --stop`, or starting xl-Screenshot again, stops it too, so a
-keyboard shortcut works. The video is saved in Videos/xl-Screenshot, and the
-window shows its first frame: double-click it, or use *Open With*, to play it;
-*Save As* moves it, and *Copy* copies the file, to paste in Nemo or a chat. The
-menu's Video section picks MP4 at 60 or 30 frames a second, WebM or GIF;
+**Recording video in the window (X11):** flip the switch in the middle of
+the header bar from the camera to the video camera, then use Screens, Screen,
+Window or Selection as usual: after the delay, recording starts instead of a
+picture. A blinking red light takes the tray icon's place (or appears, if the
+tray is off), with the time so far in its tooltip: click it to stop, or
+right-click for *Stop and Discard*. Running `xl-screenshot --stop`, or starting
+xl-Screenshot again, stops it too, so a keyboard shortcut works.
+
+The window then shows the video's first frame: double-click it, or use *Open
+With*, to play it. Like a screenshot, the video waits to be saved: *Save As*
+saves it (Videos/xl-Screenshot is offered first), and *Copy* copies the file,
+to paste in Nemo or a chat. It waits on disk, in `~/.cache/xl-screenshot`, so
+a crash doesn't lose it: the next start shows it again. A new capture replaces
+it, with a note offering *Save It* for a few seconds; after that, and when
+xl-Screenshot closes, an unsaved video goes to the Trash, where it can still
+be found. A copied video waits until something else is copied, so pasting it
+works.
+
+The menu's Video section picks MP4 at 60 or 30 frames a second, WebM or GIF;
 *Include Pointer* applies to videos too, and *Delay* to both.
 
 **Recording video (X11):** add `--record` to any of the choices above to

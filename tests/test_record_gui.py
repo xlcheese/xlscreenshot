@@ -3,14 +3,18 @@ Video presets in the menu, recording a Screen, Window and Selection, stopping
 (the panel icon's action, xl-screenshot --stop), and the window afterwards:
 the first frame with a play badge, its length, Open With, Save As, Copy."""
 import helpers  # paths, a temporary home folder, English
-import os, sys, time, subprocess, signal, json
+import os, sys, time, subprocess, signal, json, shutil
 subprocess.Popen(["openbox"], stderr=subprocess.DEVNULL); time.sleep(1)
 import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk, GLib, Gio
 from xlscreenshot import recorder, config
 from xlscreenshot.window import ScreenshotWindow
-from xlscreenshot.video_ui import video_folder, format_duration, preset_label
+from xlscreenshot import video_ui
+from xlscreenshot.video_ui import video_folder, format_duration, preset_label, HOLD_DIR
+TRASH = os.path.join(os.environ["HOME"], ".local/share/Trash/files")
+def trashed(path):
+    return os.path.exists(os.path.join(TRASH, os.path.basename(path)))
 
 fails = []
 def check(n, c):
@@ -85,9 +89,13 @@ backdrop.destroy(); backdrop = solid("#0000ff"); settle(1.0)
 w.stop_recording()
 check("stopping brings the window back with the video", wait(lambda: w.video_path is not None, 30) and w.get_visible())
 path = w.video_path
-check("the video is in Videos/xl-Screenshot as an MP4", path and os.path.dirname(path) == video_folder() and path.endswith(".mp4"))
+check("the video waits, not saved yet, as an MP4", path and os.path.dirname(path) == HOLD_DIR
+      and path.endswith(".mp4") and not w.video_saved)
+check("…and the line under it says so", "Not saved yet" in w.video_info.get_text())
+check("…Videos/xl-Screenshot is left alone until it's saved",
+      not os.path.isdir(video_folder()) or not os.listdir(video_folder()))
 check("…named Recording-date-time", os.path.basename(path).startswith("Recording-"))
-check("no MKV left beside it", not [f for f in os.listdir(video_folder()) if f.endswith(".mkv")])
+check("no MKV left beside it", not [f for f in os.listdir(HOLD_DIR) if f.endswith(".mkv")])
 check("the PID file is gone", not os.path.exists(pid_file))
 info = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                        "stream=width,height,r_frame_rate:format=duration", "-of", "json", path],
@@ -103,8 +111,8 @@ first = tuple(w.active_pixbuf.get_pixels()[:3]) if w.active_pixbuf is not None e
 check(f"the thumbnail is the first frame (red: {first})", first is not None and
       first[0] > 230 and first[1] < 30 and first[2] < 30)
 check("Open With replaces Annotate", w.open_with_btn.get_visible() and not w.annotate_btn.get_visible())
-check("the length, size and name show under it",
-      w.video_info.get_visible() and "1280×800" in w.video_info.get_text() and os.path.basename(path) in w.video_info.get_text())
+check("the length and size show under it",
+      w.video_info.get_visible() and "1280×800" in w.video_info.get_text())
 check("Save As and Copy are on", w.save_btn.get_sensitive() and w.copy_btn.get_sensitive())
 settle(1.0)        # let the window finish resizing to the thumbnail
 win = w.get_window()
@@ -151,7 +159,7 @@ for item in w.open_with_menu.get_children():
         labels.append(item.get_label())
 print("   Open With:", labels)
 check("Open With lists an installed video app", "Test Player" in labels)
-check("…and Show in Folder last", labels[-1] == "Show in Folder")
+check("…but no Show in Folder while it isn't saved", "Show in Folder" not in labels)
 check("…each app once (a Flatpak and a system copy look alike)", labels.count("Test Player") == 1)
 check("…not apps hidden from menus", "Hidden Helper" not in labels)
 check("…not apps that take any file", "Any File Tool" not in labels)
@@ -178,13 +186,18 @@ target = os.path.join(os.environ["HOME"], "clip")
 w.move_video(target + ".mp4")
 check("Save As moves the video", os.path.isfile(target + ".mp4") and not os.path.exists(path)
       and w.video_path == target + ".mp4")
-check("…and the line under it follows", "clip.mp4" in w.video_info.get_text())
+check("…and the line under it shows its name", "clip.mp4" in w.video_info.get_text()
+      and "Not saved" not in w.video_info.get_text() and w.video_saved)
+w._build_open_with_menu()
+check("…and Open With now offers Show in Folder", w.open_with_menu.get_children()[-1].get_label() == "Show in Folder")
 
 # A screenshot afterwards is a picture again
 w.shot_toggle.set_active(True); settle()
 w.on_screen_capture_clicked(None)
 check("in Shot mode, Screen takes a picture again", wait(lambda: w.get_visible() and w.video_path is None, 10)
       and w.annotate_btn.get_visible() and not w.open_with_btn.get_visible() and not w.video_info.get_visible())
+check("…replacing a saved video quietly (no notice), keeping the file",
+      not w.notice_box.get_visible() and os.path.isfile(target + ".mp4"))
 w.video_toggle.set_active(True); settle()
 
 # ---- Window: just that window ----
@@ -208,6 +221,8 @@ check("…the size of the window, made even", (info["width"], info["height"]) ==
       (rect[2] - rect[2] % 2, rect[3] - rect[3] % 2))
 target_win.destroy()
 
+webm = w.video_path
+
 # ---- Selection, as a GIF, stopped with xl-screenshot --stop ----
 if "gif" in avail:
     w.video_preset_items["gif"].set_active(True); settle()
@@ -228,20 +243,74 @@ if "gif" in avail:
     check("…300x150 (odd sizes made even)", (info["width"], info["height"]) == (300, 150))
     check("the GIF's first frame is the thumbnail", w.active_pixbuf.get_width() == 300)
 
+    # The unsaved WebM was replaced: a notice offers to save it
+    check("replacing an unsaved recording shows a notice", w.notice_box.get_visible()
+          and "Trash" in w.notice_label.get_text() and w.notice_button.get_label() == "Save It")
+    check("…and holds the file meanwhile", os.path.isfile(webm) and not trashed(webm))
+    w.notice_button.clicked(); settle()
+    saved_webm = os.path.join(video_folder(), os.path.basename(webm))
+    check("Save It saves it in Videos/xl-Screenshot", os.path.isfile(saved_webm) and not os.path.exists(webm))
+    check("…and says where", "Videos/xl-Screenshot" in w.notice_label.get_text())
+
 # ---- Stop and Discard ----
 w.video_preset_items["mp4-30"].set_active(True); settle()
-before = set(os.listdir(video_folder()))
+before = set(os.listdir(HOLD_DIR))
 w.on_screen_capture_clicked(None)
 check("Discard: recording", wait(lambda: w.is_recording(), 10))
 settle(0.5)
 w.cancel_recording(); settle(1.0)
-check("Stop and Discard keeps nothing", set(os.listdir(video_folder())) == before)
+check("Stop and Discard keeps nothing", set(os.listdir(HOLD_DIR)) == before)
 check("…and the window comes back", w.get_visible() and not w.is_recording())
 check("…the PID file is gone", not os.path.exists(pid_file))
 
-# ---- Closing to nothing clears the video ----
+# ---- Closing to the tray: an unsaved video goes straight to the Trash ----
+shown = w.video_path
 w.clear_capture(); settle()
 check("clearing forgets the video", w.video_path is None and not w.open_with_btn.get_visible())
+if shown:
+    check("…and an unsaved one goes to the Trash", trashed(shown) and not os.path.exists(shown))
+
+# ---- Replaced, and no Save It: to the Trash when the notice ends ----
+def held_copy(name):
+    p = os.path.join(HOLD_DIR, name)
+    shutil.copyfile(target + ".mp4", p)
+    return p
+video_ui.NOTICE_SECONDS = 1
+first = held_copy("first.mp4")
+w.show_video(first); settle()
+w.show_video(held_copy("second.mp4")); settle()
+check("the replaced one waits while the notice shows", os.path.isfile(first) and w.notice_box.get_visible())
+check("…then goes to the Trash", wait(lambda: trashed(first), 5) and not os.path.exists(first)
+      and not w.notice_box.get_visible())
+
+# ---- On the clipboard: it waits until something else is copied ----
+copied = w.video_path
+w.copy_video(); settle()
+w.show_video(held_copy("third.mp4")); settle(2.0)
+check("a replaced recording that's on the clipboard isn't trashed", os.path.isfile(copied)
+      and Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).wait_for_uris() == [Gio.File.new_for_path(copied).get_uri()])
+Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text("something else", -1); settle(0.5)
+check("…until something else is copied: then to the Trash", trashed(copied) and not os.path.exists(copied))
+
+# ---- Quitting: the unsaved one goes to the Trash ----
+last = w.video_path
+w._video_at_exit()
+check("quitting puts the unsaved recording in the Trash", trashed(last) and not os.path.exists(last))
+w.clear_video(notice=False)
+
+# ---- After a crash: the next start shows what was left ----
+left = held_copy("left-behind.mp4")
+w4 = ScreenshotWindow(); w4.show_all(); settle(1.0)
+check("a recording left by a crash comes back at the next start", w4.video_path == left and not w4.video_saved)
+check("…saying so", w4.notice_box.get_visible() and "Recovered" in w4.notice_label.get_text())
+w4.clear_video(notice=False); w4.destroy(); settle()
+# Cut off while making the MP4 from its MKV: the MKV is the one to keep
+shutil.copyfile(target + ".mp4", os.path.join(HOLD_DIR, "cut.mkv"))
+open(os.path.join(HOLD_DIR, "cut.mp4"), "wb").write(b"half an mp4")
+w5 = ScreenshotWindow(); w5.show_all(); settle(1.0)
+check("…the MKV, when the MP4 wasn't finished", w5.video_path == os.path.join(HOLD_DIR, "cut.mkv")
+      and not os.path.exists(os.path.join(HOLD_DIR, "cut.mp4")))
+w5.clear_video(notice=False); w5.destroy(); settle()
 
 # ---- Without GStreamer's plugins: presets greyed out with the apt line ----
 real = recorder.available_formats

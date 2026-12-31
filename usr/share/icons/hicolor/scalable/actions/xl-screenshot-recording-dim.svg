@@ -1,13 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
-  <!-- Recording: a red LED (full color, so the panel doesn't recolor it).
-       Same 16px square as the tray icon, so the tray keeps its width. -->
+  <!-- Recording, between blinks: a glossy red LED that's off (full color,
+       so the panel doesn't recolor it). Same 16px square as the tray icon. -->
   <defs>
     <radialGradient id="led" cx="0.38" cy="0.35" r="0.7">
-      <stop offset="0" stop-color="#8a3a33"/>
-      <stop offset="0.35" stop-color="#6e1a14"/>
-      <stop offset="1" stop-color="#3d0a06"/>
+      <stop offset="0" stop-color="#ffd0cc"/>
+      <stop offset="0.35" stop-color="#ff3b30"/>
+      <stop offset="1" stop-color="#b3150c"/>
     </radialGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
   </defs>
-  <circle cx="8" cy="8" r="7.25" fill="url(#led)" opacity="0.85"/>
+  <circle cx="8" cy="8" r="7.25" fill="url(#led)"/>
+  <ellipse cx="8" cy="5" rx="4.6" ry="3" fill="url(#gloss)"/>
   <circle cx="8" cy="8" r="7.25" fill="none" stroke="#000000" stroke-opacity="0.35" stroke-width="1"/>
 </svg>

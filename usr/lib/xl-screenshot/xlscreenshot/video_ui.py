@@ -7,6 +7,7 @@ pictures: in Video mode each capture hands its rectangle to start_recording
 instead of taking a picture of it (see record_rect in window.py).
 """
 
+import atexit
 import os
 import shutil
 import time
@@ -32,6 +33,13 @@ BLINK_MS = 700
 # Our own apps: xl-Annotate opens a GIF or a video's still, but can't play it
 OUR_APP_IDS = ("io.github.xlcheese.",)
 FOLDER_NAME = "xl-Screenshot"
+# A recording waits here until it's saved, like a screenshot waits in the
+# window: on disk, so a crash doesn't lose it (the next start shows it again)
+HOLD_DIR = os.path.join(GLib.get_user_cache_dir(), "xl-screenshot", "recordings")
+VIDEO_EXTS = (".mp4", ".webm", ".gif", ".mkv")
+# How long "The last recording wasn't saved… Save It" stays before the
+# recording goes to the Trash
+NOTICE_SECONDS = 10
 
 
 def preset_label(key):
@@ -47,6 +55,34 @@ def video_folder():
     videos = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_VIDEOS) or \
         os.path.join(os.path.expanduser("~"), "Videos")
     return os.path.join(videos, FOLDER_NAME)
+
+
+def trash(path):
+    """Move a file to the Trash (where it can still be found). If there's
+    no Trash for it, it stays put, and is offered again at the next start."""
+    try:
+        Gio.File.new_for_path(path).trash(None)
+        return True
+    except GLib.Error as e:
+        print(f"Could not move {path} to the Trash: {e.message}")
+        return False
+
+
+def held_recordings():
+    """Recordings left waiting (by a crash, or a power cut), newest first. A
+    video that was being made from an MKV when it stopped is incomplete: the
+    MKV is the one to keep."""
+    try:
+        names = os.listdir(HOLD_DIR)
+    except OSError:
+        return []
+    paths = [os.path.join(HOLD_DIR, n) for n in names if n.lower().endswith(VIDEO_EXTS)]
+    stems = {os.path.splitext(p)[0] for p in paths if p.lower().endswith(".mkv")}
+    for p in list(paths):
+        if not p.lower().endswith(".mkv") and os.path.splitext(p)[0] in stems:
+            trash(p)
+            paths.remove(p)
+    return sorted(paths, key=lambda p: os.path.getmtime(p), reverse=True)
 
 
 def format_duration(seconds):
@@ -71,7 +107,12 @@ class VideoMixin:
         self.capture_mode = self.config["capture_mode"]
         self.recorder = None
         self.video_path = None          # the last recording, once it's finished
+        self.video_saved = False        # False while it waits in HOLD_DIR
         self.video_seconds = 0.0
+        self._copied_video = None       # the recording on the clipboard
+        self._let_go = []               # replaced, but on the clipboard: trashed later
+        self._pending_trash = None      # replaced just now: trashed after the notice
+        self._notice_timer = None
         self._recording_icon = None
         self._recording_tick = None
         self._blink = None
@@ -81,6 +122,7 @@ class VideoMixin:
         self._video_why_not = self._why_no_video()
         if self._video_why_not:
             self.capture_mode = "shot"
+        atexit.register(self._video_at_exit)
 
     def _why_no_video(self):
         """Why recording isn't possible here, or None."""
@@ -164,7 +206,7 @@ class VideoMixin:
             self.restore_window()
             return
         fmt, fps = recorder.preset(self.current_preset())
-        folder = video_folder()
+        folder = HOLD_DIR
         try:
             os.makedirs(folder, exist_ok=True)
         except OSError as e:
@@ -310,19 +352,39 @@ class VideoMixin:
 
     # ---- After recording: the window shows the video ----
 
-    def show_video(self, path):
+    def show_video(self, path, recovered=False):
+        """Show a recording in the window, waiting to be saved."""
+        self.clear_video()
+        frame, seconds = recorder.probe(path)
+        if recovered and path.lower().endswith(".mkv"):
+            self.video_seconds = None       # cut off, so it doesn't know its own length
+        elif seconds:
+            self.video_seconds = seconds    # the file's own length, when it says
+        elif recovered:
+            self.video_seconds = None
         self.video_path = path
+        self.video_saved = False
         self.base_pixbuf = None
         self.shapes = []
         self.annotate_btn.hide()
         self.open_with_btn.show()
-        frame = recorder.first_frame(path)
         if frame is None:
             frame = Gtk.IconTheme.get_default().load_icon(themed_icon_name(*VIDEO_ICON), 96, 0)
         self._show_pixbuf(frame)
         self._update_video_info()
         self.video_info.show()
-        self.restore_window()
+        if recovered:
+            self.show_notice(_("Recovered from last time: this recording wasn't saved."))
+        else:
+            self.restore_window()
+
+    def recover_recording(self):
+        """At start: a recording left unsaved by a crash comes back."""
+        if self.video_path is None and self.active_pixbuf is None and self.recorder is None:
+            held = held_recordings()
+            if held:
+                self.show_video(held[0], recovered=True)
+        return False
 
     def _update_video_info(self):
         try:
@@ -330,14 +392,96 @@ class VideoMixin:
         except OSError:
             size = ""
         w, h = self.active_pixbuf.get_width(), self.active_pixbuf.get_height()
-        parts = [format_duration(self.video_seconds), f"{w}×{h}", size, os.path.basename(self.video_path)]
+        length = format_duration(self.video_seconds) if self.video_seconds is not None else ""
+        if self.video_saved:
+            parts = [length, f"{w}×{h}", size, os.path.basename(self.video_path)]
+        else:
+            parts = [length, f"{w}×{h}", size, _("Not saved yet")]
         self.video_info.set_text("  ·  ".join(p for p in parts if p))
-        self.video_info.set_tooltip_text(self.video_path)
+        self.video_info.set_tooltip_text(self.video_path if self.video_saved else
+                                         _("Use Save As to keep it. Otherwise it goes to the Trash "
+                                           "when it's replaced or xl-Screenshot closes."))
 
-    def clear_video(self):
+    def clear_video(self, notice=True):
+        """Let go of the recording shown (a new capture replaces it, or the
+        window is closed). Unless it was saved, it goes to the Trash: after a
+        notice offering to save it, when there's a window to show one in.
+        One that's on the clipboard waits, so pasting it still works."""
+        path, saved = self.video_path, self.video_saved
         self.video_path = None
+        self.video_saved = False
         self.open_with_btn.hide()
         self.video_info.hide()
+        if path is None or saved or not os.path.exists(path):
+            return
+        if path == self._copied_video:
+            self._let_go.append(path)
+        elif notice:
+            self._finish_pending()
+            self._pending_trash = path
+            self.show_notice(_("The last recording wasn't saved, so it's going to the Trash."),
+                             _("Save It"), self.save_pending)
+        else:
+            trash(path)
+
+    # ---- The line under the thumbnail: "…going to the Trash. Save It" ----
+
+    def show_notice(self, text, button=None, action=None, seconds=None):
+        self.notice_label.set_text(text)
+        if self._notice_handler is not None:
+            self.notice_button.disconnect(self._notice_handler)
+            self._notice_handler = None
+        if button:
+            self.notice_button.set_label(button)
+            self._notice_handler = self.notice_button.connect("clicked", lambda _b: action())
+            self.notice_button.show()
+        else:
+            self.notice_button.hide()
+        self.notice_box.show()
+        if self._notice_timer is not None:
+            GLib.source_remove(self._notice_timer)
+        self._notice_timer = GLib.timeout_add(int((seconds or NOTICE_SECONDS) * 1000),
+                                              self._notice_timed_out)
+
+    def _notice_timed_out(self):
+        self._notice_timer = None
+        self.notice_box.hide()
+        self._finish_pending()
+        return False
+
+    def _finish_pending(self):
+        """The replaced recording's time is up: to the Trash."""
+        path, self._pending_trash = self._pending_trash, None
+        if path is not None and os.path.exists(path):
+            trash(path)
+
+    def save_pending(self):
+        """Save It: the replaced recording goes to Videos/xl-Screenshot after all."""
+        path, self._pending_trash = self._pending_trash, None
+        if path is None or not os.path.exists(path):
+            return
+        folder = self.config["last_video_dir"] or video_folder()
+        try:
+            os.makedirs(folder, exist_ok=True)
+            target = recorder.unused(os.path.join(folder, os.path.basename(path)))
+            shutil.move(path, target)
+        except OSError as e:
+            self._show_error(_("Could not save the video"), str(e))
+            return
+        print(f"File saved to: {target}")
+        self.show_notice(_("Saved as {name}").format(name=target.replace(os.path.expanduser("~"), "~", 1)),
+                         seconds=5)
+
+    def _video_at_exit(self):
+        """Quitting: unsaved recordings go to the Trash (a crash leaves them
+        for the next start instead)."""
+        self._finish_pending()
+        if self.video_path and not self.video_saved and os.path.exists(self.video_path):
+            trash(self.video_path)
+        for path in self._let_go:
+            if os.path.exists(path):
+                trash(path)
+        self._let_go = []
 
     def video_mime(self):
         return Gio.content_type_guess(self.video_path, None)[0] or "video/mp4"
@@ -378,10 +522,11 @@ class VideoMixin:
             none = Gtk.MenuItem(label=_("No app for this kind of video"))
             none.set_sensitive(False)
             menu.append(none)
-        menu.append(Gtk.SeparatorMenuItem())
-        folder = Gtk.MenuItem(label=_("Show in Folder"))
-        folder.connect("activate", lambda _i: self.show_in_folder())
-        menu.append(folder)
+        if self.video_saved:
+            menu.append(Gtk.SeparatorMenuItem())
+            folder = Gtk.MenuItem(label=_("Show in Folder"))
+            folder.connect("activate", lambda _i: self.show_in_folder())
+            menu.append(folder)
         menu.show_all()
 
     def video_apps(self):
@@ -418,15 +563,19 @@ class VideoMixin:
                 self._show_error(_("Could not open the folder"), e.message)
 
     def save_video_as(self):
-        """Save As for a recording: it's already saved (in Videos/xl-Screenshot),
-        so this moves it, under a new name if you like."""
+        """Save As for a recording: it waits on disk already, so saving moves
+        it (to Videos/xl-Screenshot, unless you pick somewhere else)."""
         ext = os.path.splitext(self.video_path)[1]
         dialog = Gtk.FileChooserDialog(title=_("Save Video As"), parent=self,
                                        action=Gtk.FileChooserAction.SAVE)
         dialog.add_buttons(_("_Cancel"), Gtk.ResponseType.CANCEL, _("_Save"), Gtk.ResponseType.ACCEPT)
         dialog.set_default_response(Gtk.ResponseType.ACCEPT)
         dialog.set_do_overwrite_confirmation(False)
-        folder = self.config["last_video_dir"] or os.path.dirname(self.video_path)
+        folder = self.config["last_video_dir"] or video_folder()
+        try:
+            os.makedirs(folder, exist_ok=True)
+        except OSError:
+            pass
         if os.path.isdir(folder):
             dialog.set_current_folder(folder)
         dialog.set_current_name(os.path.basename(self.video_path))
@@ -438,6 +587,8 @@ class VideoMixin:
             if os.path.splitext(target)[1].lower() != ext.lower():
                 target += ext
             if os.path.abspath(target) == os.path.abspath(self.video_path):
+                self.video_saved = True
+                self._update_video_info()
                 break
             if os.path.exists(target) and not confirm_overwrite(dialog, target):
                 continue
@@ -452,8 +603,13 @@ class VideoMixin:
         dialog.destroy()
 
     def move_video(self, target):
+        """Save the recording shown as target (moving it there)."""
         shutil.move(self.video_path, target)
+        if self._copied_video == self.video_path:
+            self._copied_video = target     # pasting finds it where it went
         self.video_path = target
+        self.video_saved = True
+        print(f"File saved to: {target}")
         self._update_video_info()
 
     def copy_video(self):
@@ -461,7 +617,7 @@ class VideoMixin:
         if self._clip_widget is None:
             self._clip_widget = Gtk.Invisible()
             self._clip_widget.connect("selection-get", self._on_clipboard_get)
-            self._clip_widget.connect("selection-clear-event", lambda *a: False)
+            self._clip_widget.connect("selection-clear-event", self._on_clipboard_lost)
         clipboard = Gdk.SELECTION_CLIPBOARD
         widget = self._clip_widget
         Gtk.selection_clear_targets(widget, clipboard)
@@ -469,15 +625,27 @@ class VideoMixin:
                                        "UTF8_STRING", "text/plain")):
             Gtk.selection_add_target(widget, clipboard, Gdk.Atom.intern(target, False), info)
         Gtk.selection_owner_set(widget, clipboard, Gtk.get_current_event_time())
+        self._copied_video = self.video_path
+
+    def _on_clipboard_lost(self, *_args):
+        """Something else was copied: a replaced recording that was waiting
+        only for a paste goes to the Trash now."""
+        copied, self._copied_video = self._copied_video, None
+        if copied in self._let_go:
+            self._let_go.remove(copied)
+            if os.path.exists(copied):
+                trash(copied)
+        return False
 
     def _on_clipboard_get(self, widget, data, info, time_):
-        if not self.video_path:
+        path = self._copied_video
+        if not path:
             return
-        uri = Gio.File.new_for_path(self.video_path).get_uri()
+        uri = Gio.File.new_for_path(path).get_uri()
         target = data.get_target().name()
         if target == "x-special/gnome-copied-files":
             data.set(data.get_target(), 8, f"copy\n{uri}".encode())
         elif target == "text/uri-list":
             data.set_uris([uri])
         else:
-            data.set_text(self.video_path, -1)
+            data.set_text(path, -1)

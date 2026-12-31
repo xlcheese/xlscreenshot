@@ -395,33 +395,41 @@ class Recorder:
 
 def first_frame(path):
     """A video's first frame, as a GdkPixbuf (for the thumbnail), or None."""
+    return probe(path)[0]
+
+
+def probe(path):
+    """(first frame as a GdkPixbuf, length in seconds); either can be None."""
     from gi.repository import GdkPixbuf, GLib
     if path.lower().endswith(".gif"):
+        # (GdkPixbuf can't be trusted to count a GIF's frames, so no length)
         try:
-            return GdkPixbuf.Pixbuf.new_from_file(path)
+            return GdkPixbuf.Pixbuf.new_from_file(path), None
         except GLib.Error:
-            return None
+            return None, None
     Gst = gst()
     if Gst is None:
-        return None
+        return None, None
     pipe = Gst.parse_launch(f"filesrc location={_quote(path)} ! decodebin ! videoconvert "
                             f"! video/x-raw,format=RGB ! appsink name=s sync=false")
     pipe.set_state(Gst.State.PAUSED)
     try:
         sample = pipe.get_by_name("s").emit("try-pull-preroll", 5 * Gst.SECOND)
         if sample is None:
-            return None
+            return None, None
+        ok, nanos = pipe.query_duration(Gst.Format.TIME)
+        seconds = nanos / Gst.SECOND if ok and nanos > 0 else None
         caps = sample.get_caps().get_structure(0)
         w, h = caps.get_value("width"), caps.get_value("height")
         buf = sample.get_buffer()
         ok, info = buf.map(Gst.MapFlags.READ)
         if not ok:
-            return None
+            return None, None
         try:
             data = GLib.Bytes.new(bytes(info.data))
         finally:
             buf.unmap(info)
         stride = len(data.get_data()) // h
-        return GdkPixbuf.Pixbuf.new_from_bytes(data, GdkPixbuf.Colorspace.RGB, False, 8, w, h, stride)
+        return GdkPixbuf.Pixbuf.new_from_bytes(data, GdkPixbuf.Colorspace.RGB, False, 8, w, h, stride), seconds
     finally:
         pipe.set_state(Gst.State.NULL)
