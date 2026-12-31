@@ -114,17 +114,23 @@ check(f"it saw the window red, then blue ({len(colors)} frames)",
 
 # ---- The default place and name ----
 color["now"] = (1, 0, 0); area.queue_draw(); settle(0.2)
+DEFAULT = recorder.default_format()
+ext = recorder.VIDEO_EXT[DEFAULT]
+check(f"the default is MP4 where it's installed ({DEFAULT})",
+      DEFAULT == ("mp4" if "mp4" in recorder.available_formats() else "webm"))
 rc, out, err = run("--record", "--area", "0,0,320,240", "--duration", "1")
 videos = os.path.join(os.environ["HOME"], "Videos", "xl-Screenshot")
-check(f"without a file: Videos/xl-Screenshot/Recording-….webm ({out.replace(os.environ['HOME'], '~')})",
+v = info(out) if rc == 0 else None
+check(f"without a file: Videos/xl-Screenshot/Recording-…{ext} ({out.replace(os.environ['HOME'], '~')})",
       rc == 0 and os.path.dirname(out) == videos and os.path.basename(out).startswith("Recording-")
-      and out.endswith(".webm") and info(out) is not None)
+      and out.endswith(ext) and v is not None)
+check(f"…at {recorder.default_fps(DEFAULT)} frames a second ({v and v[3]})", v and v[3] == recorder.default_fps(DEFAULT))
 rc, out2, err = run("--record", "--area", "0,0,320,240", "--duration", "1", "--file", out)
-check("an existing file isn't replaced: a number is added", rc == 0 and out2 == out[:-5] + "_1.webm")
+check("an existing file isn't replaced: a number is added", rc == 0 and out2 == out[:-len(ext)] + "_1" + ext)
 rc, out3, err = run("--record", "--area", "0,0,320,240", "--duration", "1", "--overwrite", out)
 check("--overwrite replaces it", rc == 0 and out3 == out)
 rc, out, err = run("--record", "--area", "0,0,320,240", "--duration", "1", os.path.join(OUT, "size-$wx$h"))
-check(f"$w and $h in the name, and .webm added ({os.path.basename(out)})", out.endswith("size-320x240.webm"))
+check(f"$w and $h in the name, and {ext} added ({os.path.basename(out)})", out.endswith("size-320x240" + ext))
 
 # ---- Screens, a screen, a window, a frame rate ----
 rc, out, err = run("--record", "--screens", "--duration", "1", os.path.join(OUT, "screens.webm"))
@@ -175,6 +181,29 @@ check("--record --selection, Esc: nothing recorded", cap.done and cap.recorder i
 
 # ---- MP4 ----
 if "mp4" in recorder.available_formats():
+    # A whole screen at 60 frames a second, with something moving: no frames
+    # skipped (WebM's encoder couldn't keep up, which made the pointer jump)
+    from xlscreenshot import recorder as R
+    frames = {}
+    target = os.path.join(OUT, "smooth.mp4")
+    rec = R.Recorder((0, 0, 1280, 800), target, "mp4", on_finished=lambda p, e: frames.update(done=(p, e)))
+    mover = subprocess.Popen(["xterm", "-geometry", "80x24+300+200", "-e", "sh", "-c",
+                              "while true; do ls -la /usr/bin | head -20; sleep 0.05; done"],
+                             stderr=subprocess.DEVNULL)
+    settle(1); rec.start()
+    # The queue in front of the encoder stays nearly empty when it keeps up;
+    # one that can't fills it, and then frames are skipped
+    backlog, end = 0.0, time.time() + 3
+    while time.time() < end:
+        settle(0.05)
+        backlog = max(backlog, rec.pipeline.get_by_name("q").get_property("current-level-time") / 1e9)
+    rec.stop()
+    end = time.time() + 20
+    while "done" not in frames and time.time() < end: settle(0.1)
+    mover.kill()
+    check(f"MP4, a whole screen at 60 fps: about 60 frames a second grabbed ({rec.frames / 3:.0f}/s), "
+          f"and the encoder keeps up (at most {backlog:.2f} s waiting)",
+          frames.get("done", (None,))[0] == target and rec.frames / 3 >= 54 and backlog < 0.5)
     rc, out, err = run("--record", "--area", "0,0,640,480", "--duration", "1.5", "--format", "mp4",
                        os.path.join(OUT, "clip"))
     v = info(out)

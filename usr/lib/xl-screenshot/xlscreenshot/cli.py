@@ -150,8 +150,8 @@ def build_parser():
     out.add_argument("--overwrite", "-o", action="store_true",
                      help=_("replace a file that is already there (otherwise a number is added)"))
     out.add_argument("--format", choices=FORMATS + ("jpg",) + recorder.FORMATS, type=str.lower, metavar="FMT",
-                     help=_("png, jpeg or webp; for videos webm or mp4 (otherwise from the "
-                            "file name, or png and webm)"))
+                     help=_("png, jpeg or webp; for videos mp4 or webm (otherwise from the "
+                            "file name, or png and mp4)"))
     out.add_argument("--quality", "-q", type=_quality, default=90, metavar="1-100",
                      help=_("JPEG and WebP quality (default 90)"))
     out.add_argument("--clipboard", action="store_true",
@@ -178,8 +178,8 @@ def build_parser():
                             "stop it with Ctrl+C or xl-screenshot --stop"))
     rec.add_argument("--duration", type=_seconds, metavar="SEC",
                      help=_("stop recording after this many seconds"))
-    rec.add_argument("--fps", type=_fps, default=recorder.DEFAULT_FPS, metavar="N",
-                     help=_("frames per second (default {fps})").format(fps=recorder.DEFAULT_FPS))
+    rec.add_argument("--fps", type=_fps, metavar="N",
+                     help=_("frames per second (default 60 for MP4, 30 for WebM)"))
     rec.add_argument("--stop", action="store_true",
                      help=_("stop the recording that's running, and wait until its file is ready"))
 
@@ -491,7 +491,7 @@ def check(args):
             if on:
                 return _("{option} can't be used with --record").format(option=option)
         if args.format and args.format not in recorder.FORMATS:
-            return _("videos are recorded as webm or mp4, not {fmt}").format(fmt=args.format)
+            return _("videos are recorded as mp4 or webm, not {fmt}").format(fmt=args.format)
     if args.screen is not None and args.screen != POINTER and args.screen < 1:
         return _("screens are numbered from 1 (see --list-screens)")
     return None
@@ -538,21 +538,21 @@ def save(pixbuf, args):
 def video_format(args, path):
     if args.format:
         return args.format
-    return recorder.EXT_TO_VIDEO.get(os.path.splitext(path)[1].lower(), "webm")
+    return recorder.EXT_TO_VIDEO.get(os.path.splitext(path)[1].lower(), recorder.default_format())
 
 
 def video_path(args, w, h):
     """Where the video goes (the folder is made if need be)."""
     target = args.file_opt or args.file
     if target is None:
-        fmt = args.format or "webm"
+        fmt = args.format or recorder.default_format()
         # Translators: the start of a recorded video's file name (the date and time follow)
         path = os.path.join(default_folder(videos=True), _("Recording")
                             + time.strftime("-%Y-%m-%d_%H-%M-%S") + recorder.VIDEO_EXT[fmt])
     else:
         path = os.path.abspath(os.path.expanduser(expand_name(target, (w, h))))
         if os.path.splitext(path)[1].lower() not in recorder.EXT_TO_VIDEO:
-            path += recorder.VIDEO_EXT[args.format or "webm"]
+            path += recorder.VIDEO_EXT[args.format or recorder.default_format()]
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     if not args.overwrite:
         path = unused_name(path)

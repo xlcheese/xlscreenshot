@@ -259,12 +259,15 @@ xl-screenshot --record --screen 1 --duration 10 demo.mp4   # ten seconds of scre
 | Recording | |
 |---|---|
 | `--record` (`-r`) | record a video of what's chosen |
-| `--format webm\|mp4` | WebM (the default) or MP4, otherwise from the file name |
+| `--format mp4\|webm` | MP4 (the default, where it's installed) or WebM, otherwise from the file name |
 | `--duration SEC` | stop after this many seconds |
-| `--fps N` | frames per second, 1 to 60 (30) |
+| `--fps N` | frames per second, 1 to 60 (60 for MP4, 30 for WebM) |
 | `--stop` | stop the recording that's running |
 
-A window is recorded where it is when recording starts. Recording isn't
+MP4 needs `gstreamer1.0-plugins-ugly`, part of Mint's codecs. Without it,
+videos are WebM, at 30 frames a second: its encoder can't keep up with 60, and
+on big screens even 30 can skip frames. A window is recorded where it is when
+recording starts. Recording isn't
 possible on Cinnamon Wayland yet: Linux Mint plans to make it possible in Mint
 28.
 

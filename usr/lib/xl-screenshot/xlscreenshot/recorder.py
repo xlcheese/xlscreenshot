@@ -20,7 +20,6 @@ FORMATS = ("webm", "mp4")           # every format that can be asked for
 VIDEO_EXT = {"webm": ".webm", "mp4": ".mp4"}
 EXT_TO_VIDEO = {".webm": "webm", ".mp4": "mp4", ".m4v": "mp4"}
 FPS_CHOICES = (15, 24, 30, 60)
-DEFAULT_FPS = 30
 
 _gst = None
 
@@ -64,6 +63,18 @@ def available_formats():
     return out
 
 
+def default_format():
+    """MP4 where it's installed: its encoder keeps up with a whole screen at
+    60 frames a second, where WebM's (VP8) falls behind and skips frames."""
+    return "mp4" if "mp4" in available_formats() else "webm"
+
+
+def default_fps(fmt):
+    """60 for MP4, so the pointer moves smoothly; WebM's encoder can't keep up
+    with that, so 30."""
+    return 60 if fmt == "mp4" else 30
+
+
 def can_record_x11():
     return _have("ximagesrc", "videoconvert", "videorate") and bool(available_formats())
 
@@ -90,7 +101,7 @@ def even_rect(rect, bounds):
     return x1, y1, w, h
 
 
-def _bitrate(w, h, fps):
+def _bitrate(w, h, fps):  # WebM, and openh264enc
     """Bits per second: enough for sharp text in screen recordings."""
     return int(min(40_000_000, max(1_000_000, w * h * fps * 0.12)))
 
@@ -99,11 +110,15 @@ def _encoder(fmt, w, h, fps):
     threads = min(8, os.cpu_count() or 2)
     rate = _bitrate(w, h, fps)
     if fmt == "webm":
-        return (f"vp8enc deadline=1 cpu-used=8 threads={threads} target-bitrate={rate} "
-                f"keyframe-max-dist={fps * 2} ! webmmux")
+        # token-partitions lets it use several cores
+        return (f"vp8enc deadline=1 cpu-used=8 threads={threads} token-partitions=2 "
+                f"target-bitrate={rate} keyframe-max-dist={fps * 2} ! webmmux")
     if fmt == "mp4":
         if _h264_encoder() == "x264enc":
-            enc = f"x264enc speed-preset=veryfast bitrate={rate // 1000} key-int-max={fps * 2} threads={threads}"
+            # Constant quality: still parts of the screen cost almost nothing,
+            # busy ones stay sharp
+            enc = (f"x264enc speed-preset=veryfast pass=qual quantizer=21 "
+                   f"key-int-max={fps * 2} threads={threads}")
         else:
             enc = f"openh264enc bitrate={rate} ! h264parse"
         return f"video/x-raw,format=I420 ! {enc} ! mp4mux"
@@ -113,18 +128,18 @@ def _encoder(fmt, w, h, fps):
 def x11_source(rect, pointer):
     x, y, w, h = rect
     # ximagesrc's end is inclusive
-    return (f"ximagesrc use-damage=false show-pointer={str(bool(pointer)).lower()} "
+    return (f"ximagesrc name=src use-damage=false show-pointer={str(bool(pointer)).lower()} "
             f"startx={x} starty={y} endx={x + w - 1} endy={y + h - 1}")
 
 
 class Recorder:
-    def __init__(self, rect, path, fmt, fps=DEFAULT_FPS, pointer=False, on_finished=None):
+    def __init__(self, rect, path, fmt, fps=None, pointer=False, on_finished=None):
         self.rect, self.path, self.fmt = rect, path, fmt
-        self.fps = fps
+        self.fps = fps or default_fps(fmt)
         self.pointer = pointer
         self.on_finished = on_finished
         self.pipeline = None
-        self.frames = 0
+        self.frames = 0            # frames grabbed from the screen (before gaps are filled)
         self.started_at = None
         self._finished = False
 
@@ -142,7 +157,7 @@ class Recorder:
             raise RuntimeError("GStreamer isn't installed")
         from gi.repository import GLib
         self.pipeline = Gst.parse_launch(self.description())
-        pad = self.pipeline.get_by_name("q").get_static_pad("sink")
+        pad = self.pipeline.get_by_name("src").get_static_pad("src")
         pad.add_probe(Gst.PadProbeType.BUFFER, self._count)
         bus = self.pipeline.get_bus()
         bus.add_signal_watch()

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xl-Screenshot 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/xlcheese/xlscreenshot/issues\n"
-"POT-Creation-Date: 2026-12-31 01:49+0000\n"
+"POT-Creation-Date: 2026-12-31 03:51+0000\n"
 "PO-Revision-Date: 2026-11-06 14:48+0000\n"
 "Last-Translator: Draft by Claude (needs native review)\n"
 "Language-Team: Spanish\n"
@@ -636,8 +636,8 @@ msgstr "reemplazar un archivo que ya existe (si no, se añade un número)"
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:153
 #, fuzzy
 msgid ""
-"png, jpeg or webp; for videos webm or mp4 (otherwise from the file name, or "
-"png and webm)"
+"png, jpeg or webp; for videos mp4 or webm (otherwise from the file name, or "
+"png and mp4)"
 msgstr "png, jpeg o webp (si no, según el nombre del archivo, o png)"
 
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:156
@@ -699,8 +699,7 @@ msgid "stop recording after this many seconds"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:182
-#, python-brace-format
-msgid "frames per second (default {fps})"
+msgid "frames per second (default 60 for MP4, 30 for WebM)"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:184
@@ -778,7 +777,7 @@ msgstr "--tray no se puede usar con opciones de captura"
 
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:494
 #, python-brace-format
-msgid "videos are recorded as webm or mp4, not {fmt}"
+msgid "videos are recorded as mp4 or webm, not {fmt}"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:496
