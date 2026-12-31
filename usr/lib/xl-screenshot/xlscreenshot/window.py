@@ -3,6 +3,8 @@
 import os
 import time
 
+import gi
+
 from gi.repository import Gtk, Gdk, GLib, GdkPixbuf
 
 from xlshared.ui import (FORMAT_TO_EXT, themed_icon_name, add_icon_search_path, pixbuf_has_format, save_pixbuf,
@@ -343,6 +345,25 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
     def restore_window(self):
         """Bring the main window back after a capture attempt."""
         self._capturing = False
+        self.bring_to_front()
+
+    def bring_to_front(self):
+        """Show the window in front of the others.
+
+        Plain present() isn't enough after a capture or a recording: nothing
+        was clicked in our window just before, so Cinnamon's focus-stealing
+        prevention can leave it behind the window you were using. Giving it
+        the X server's current time counts as "just now"."""
+        gdk_window = self.get_window()
+        if gdk_window is not None and not self.wayland:
+            try:
+                gi.require_version("GdkX11", "3.0")
+                from gi.repository import GdkX11
+                if isinstance(gdk_window, GdkX11.X11Window):
+                    self.present_with_time(GdkX11.x11_get_server_time(gdk_window))
+                    return
+            except (ImportError, ValueError):
+                pass
         self.present()
 
     # ---- Thumbnail ----

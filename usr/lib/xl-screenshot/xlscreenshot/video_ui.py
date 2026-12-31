@@ -239,7 +239,7 @@ class VideoMixin:
                                       else _("Finishing the video…"))
         self.finishing_box.show_all()
         self.finishing_spinner.start()
-        self.present()
+        self.bring_to_front()
 
     # ---- The panel icon while recording ----
 
