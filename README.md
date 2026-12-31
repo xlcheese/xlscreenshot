@@ -244,6 +244,30 @@ xl-screenshot -a 0,0,800,600 - | convert - -resize 50% small.png
 The saved file's path is printed. Exit status: 0 saved, 1 nothing captured
 (canceled or failed), 2 a mistake in the options.
 
+**Recording video (X11):** add `--record` to any of the choices above to
+record a silent video instead of taking a picture. It stops after
+`--duration`, on Ctrl+C, or when `xl-screenshot --stop` is run (which waits
+until the file is complete), so two keyboard shortcuts make a simple recorder.
+Videos go to Videos/xl-Screenshot unless a file is given.
+
+```bash
+xl-screenshot --record --selection --pointer               # draw an area, record until --stop
+xl-screenshot --stop
+xl-screenshot --record --screen 1 --duration 10 demo.mp4   # ten seconds of screen 1, as MP4
+```
+
+| Recording | |
+|---|---|
+| `--record` (`-r`) | record a video of what's chosen |
+| `--format webm\|mp4` | WebM (the default) or MP4, otherwise from the file name |
+| `--duration SEC` | stop after this many seconds |
+| `--fps N` | frames per second, 1 to 60 (30) |
+| `--stop` | stop the recording that's running |
+
+A window is recorded where it is when recording starts. Recording isn't
+possible on Cinnamon Wayland yet: Linux Mint plans to make it possible in Mint
+28.
+
 **System tray (optional):** turn on *Show in System Tray* in xl-Screenshot's
 menu. Clicking the tray icon starts a Selection capture; right-clicking it
 offers Show, Screen, Window, Selection and Quit. While it's on, closing the
@@ -273,7 +297,9 @@ starts a new line.
 
 `python3-gi`, `python3-gi-cairo`, `gir1.2-gtk-3.0`, `librsvg2-common`,
 `gir1.2-xapp-1.0` (the tray icon), and, for capturing on X11, `x11-utils` and
-`python3-xlib`. `webp-pixbuf-loader` is optional, for saving WebP. Newer Cinnamon
+`python3-xlib`; for recording video, `gir1.2-gstreamer-1.0` and
+`gstreamer1.0-plugins-good`, plus `gstreamer1.0-plugins-ugly` for MP4.
+`webp-pixbuf-loader` is optional, for saving WebP. Newer Cinnamon
 versions also have a screenshot service of their own, which xl-Screenshot uses
 when it's there, on X11 and Wayland alike.
 

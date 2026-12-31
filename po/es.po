@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xl-Screenshot 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/xlcheese/xlscreenshot/issues\n"
-"POT-Creation-Date: 2026-11-28 01:45+0000\n"
+"POT-Creation-Date: 2026-12-31 01:49+0000\n"
 "PO-Revision-Date: 2026-11-06 14:48+0000\n"
 "Last-Translator: Draft by Claude (needs native review)\n"
 "Language-Team: Spanish\n"
@@ -46,8 +46,8 @@ msgid "Enter to finish · Shift+Enter for a new line · Esc to cancel"
 msgstr ""
 "Intro para terminar · Mayús+Intro para una línea nueva · Esc para cancelar"
 
-#: usr/lib/xl-screenshot/xlannotate/config.py:16
-#: usr/lib/xl-screenshot/xlscreenshot/config.py:19
+#: usr/lib/xl-screenshot/xlannotate/config.py:17
+#: usr/lib/xl-screenshot/xlscreenshot/config.py:20
 msgid "Developed with the help of Claude, an AI assistant by Anthropic"
 msgstr "Desarrollado con la ayuda de Claude, un asistente de IA de Anthropic"
 
@@ -242,7 +242,7 @@ msgstr ""
 "Convertir líneas, flechas, círculos y cuadros a mano alzada en formas limpias"
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:258
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:164
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:165
 msgid "About"
 msgstr "Acerca de"
 
@@ -436,7 +436,7 @@ msgstr "Abrir imagen"
 #: usr/lib/xl-screenshot/xlannotate/window.py:1127
 #: usr/lib/xl-screenshot/xlannotate/window.py:1199
 #: usr/lib/xl-screenshot/xlannotate/window.py:1204
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:851
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:878
 #: usr/lib/xl-screenshot/xlshared/ui.py:84
 msgid "_Cancel"
 msgstr "_Cancelar"
@@ -455,7 +455,7 @@ msgid "Pasted Image"
 msgstr "Imagen pegada"
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:1101
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:894
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:921
 msgid "Could not save image"
 msgstr "No se pudo guardar la imagen"
 
@@ -465,7 +465,7 @@ msgstr "Guardar imagen anotada como"
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:1127
 #: usr/lib/xl-screenshot/xlannotate/window.py:1205
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:851
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:878
 msgid "_Save"
 msgstr "_Guardar"
 
@@ -525,7 +525,7 @@ msgstr "Iniciar una captura de selección de inmediato"
 msgid "Start with just the tray icon (used when logging in)"
 msgstr "Iniciar solo con el icono de la bandeja (se usa al iniciar sesión)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:61
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:65
 msgid ""
 "expected X,Y,W,H with no spaces, e.g. 100,100,400,300 (or in quotes: \"100, "
 "100, 400, 300\")"
@@ -533,31 +533,36 @@ msgstr ""
 "se esperaba X,Y,A,H sin espacios, p. ej. 100,100,400,300 (o entre comillas: "
 "\"100, 100, 400, 300\")"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:63
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:67
 msgid "expected X,Y,W,H, e.g. 100,100,400,300"
 msgstr "se esperaba X,Y,A,H, p. ej. 100,100,400,300"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:65
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:69
 msgid "the width and height must be more than 0"
 msgstr "el ancho y el alto deben ser mayores que 0"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:81
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:85
 msgid "expected a window id, e.g. 0x3a00007"
 msgstr "se esperaba un id de ventana, p. ej. 0x3a00007"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:90
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:94
 msgid "expected a number from 1 to 100"
 msgstr "se esperaba un número del 1 al 100"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:100
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:104
+#, fuzzy
+msgid "expected frames per second, from 1 to 60"
+msgstr "se esperaba un número del 1 al 100"
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:114
 msgid "expected a number of seconds"
 msgstr "se esperaba un número de segundos"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:107
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:121
 msgid "xl-screenshot [WHAT TO CAPTURE] [OPTIONS] [FILE]"
 msgstr "xl-screenshot [QUÉ CAPTURAR] [OPCIONES] [ARCHIVO]"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:108
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:122
 msgid ""
 "Without options, xl-Screenshot opens its window. With any of the options "
 "below (except --selection, --tray and --version on their own), it captures, "
@@ -567,7 +572,7 @@ msgstr ""
 "de abajo (salvo --selection, --tray y --version solas), captura, guarda y "
 "termina, sin ventana."
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:111
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:125
 msgid ""
 "Positions and sizes are in real pixels. Screens are numbered as --list-"
 "screens shows. Without a file name, captures go to Pictures/xl-Screenshot. "
@@ -577,43 +582,43 @@ msgstr ""
 "como las muestra --list-screens. Sin nombre de archivo, las capturas van a "
 "Imágenes/xl-Screenshot. Se muestra la ruta del archivo guardado."
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:114
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:128
 msgid "What to capture (one of)"
 msgstr "Qué capturar (una de)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:116
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:130
 msgid "every screen (the default)"
 msgstr "todas las pantallas (por defecto)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:118
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:132
 msgid "screen N, or without N the one the pointer is on (X11)"
 msgstr "la pantalla N, o sin N la que tiene el puntero (X11)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:120
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:134
 msgid "a rectangle, e.g. 100,100,400,300"
 msgstr "un rectángulo, p. ej. 100,100,400,300"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:122
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:136
 msgid "draw the area, as with the Selection button"
 msgstr "dibujar el área, como con el botón Selección"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:124
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:138
 msgid "pick a window, as with the Window button"
 msgstr "elegir una ventana, como con el botón Ventana"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:126
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:140
 msgid "the window that has the focus"
 msgstr "la ventana que tiene el foco"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:128
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:142
 msgid "a window by its X11 id (see xwininfo); X11 only"
 msgstr "una ventana por su id de X11 (ver xwininfo); solo X11"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:130
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:144
 msgid "Where it goes"
 msgstr "Adónde va"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:133
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:147
 #, python-format
 msgid ""
 "save here; - writes the image to standard output. Takes %%Y, %%m, %%d, %%H, "
@@ -624,43 +629,46 @@ msgstr ""
 "%%d, %%H, %%M, %%S (ver strftime), $w y $h (el ancho y el alto de la imagen) "
 "y $$ (un $)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:137
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:151
 msgid "replace a file that is already there (otherwise a number is added)"
 msgstr "reemplazar un archivo que ya existe (si no, se añade un número)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:139
-msgid "png, jpeg or webp (otherwise from the file name, or png)"
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:153
+#, fuzzy
+msgid ""
+"png, jpeg or webp; for videos webm or mp4 (otherwise from the file name, or "
+"png and webm)"
 msgstr "png, jpeg o webp (si no, según el nombre del archivo, o png)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:141
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:156
 msgid "JPEG and WebP quality (default 90)"
 msgstr "calidad de JPEG y WebP (90 por defecto)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:143
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:158
 msgid "copy the image (saved too only if a file is given)"
 msgstr "copiar la imagen (también se guarda solo si se da un archivo)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:145
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:160
 msgid "open the capture in xl-Annotate"
 msgstr "abrir la captura en xl-Annotate"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:147
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:162
 msgid "Options"
 msgstr "Opciones"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:149
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:164
 msgid "wait this many seconds first (on X11, Esc cancels)"
 msgstr "esperar antes estos segundos (en X11, Esc cancela)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:150
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:165
 msgid "include the pointer"
 msgstr "incluir el puntero"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:151
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:166
 msgid "windows: include the shadow"
 msgstr "ventanas: incluir la sombra"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:153
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:168
 msgid ""
 "list the screens, with their numbers, and exit; in a terminal, each screen "
 "also shows its number for a few seconds"
@@ -668,79 +676,149 @@ msgstr ""
 "listar las pantallas, con sus números, y terminar; en una terminal, cada "
 "pantalla además muestra su número unos segundos"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:156
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:171
 msgid "list the screens and show their numbers, even from a script"
 msgstr "listar las pantallas y mostrar sus números, incluso desde un script"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:158
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:173
 msgid "with --list-screens: never show the numbers on the screens"
 msgstr "con --list-screens: no mostrar nunca los números en las pantallas"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:160
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:175
+msgid "Recording video (X11)"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:177
+msgid ""
+"record a video of what's chosen above, instead of a picture; stop it with "
+"Ctrl+C or xl-screenshot --stop"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:180
+msgid "stop recording after this many seconds"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:182
+#, python-brace-format
+msgid "frames per second (default {fps})"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:184
+msgid "stop the recording that's running, and wait until its file is ready"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:186
 msgid "The app"
 msgstr "La aplicación"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:162
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:188
 msgid "start with just the tray icon (used when logging in)"
 msgstr "empezar solo con el icono de la bandeja (se usa al iniciar sesión)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:163
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:189
 msgid "show the version and exit"
 msgstr "mostrar la versión y salir"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:164
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:190
 msgid "show this help and exit"
 msgstr "mostrar esta ayuda y salir"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:374
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:352
+msgid "that area is off the screen"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:358
+#, fuzzy, python-brace-format
+msgid "could not save the video: {error}"
+msgstr "no se pudo guardar la imagen: {error}"
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:370
+msgid "Recording… press Ctrl+C here, or run xl-screenshot --stop, to stop."
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:381
+#, python-brace-format
+msgid "the recording failed: {error}"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:456
 msgid "no window has the focus"
 msgstr "ninguna ventana tiene el foco"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:389
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:471
 msgid "expected a screen number after --screen, not {text!r}"
 msgstr "se esperaba un número de pantalla después de --screen, no {text!r}"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:392
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:474
 msgid "give the file once: as --file FILE or as FILE"
 msgstr "indique el archivo una sola vez: como --file ARCHIVO o como ARCHIVO"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:395
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:477
 msgid "--annotate needs a file, not standard output (-)"
 msgstr "--annotate necesita un archivo, no la salida estándar (-)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:397
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:479
 msgid "--tray can't be used with capture options"
 msgstr "--tray no se puede usar con opciones de captura"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:399
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:485
+#, python-brace-format
+msgid "{option} is for recording: add --record"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:487
+#, python-brace-format
+msgid "{fmt} is a video format: add --record"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:492
+#, fuzzy, python-brace-format
+msgid "{option} can't be used with --record"
+msgstr "--tray no se puede usar con opciones de captura"
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:494
+#, python-brace-format
+msgid "videos are recorded as webm or mp4, not {fmt}"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:496
 msgid "screens are numbered from 1 (see --list-screens)"
 msgstr "las pantallas se numeran desde 1 (ver --list-screens)"
 
 #. Translators: the start of a saved screenshot's file name (the date and time follow)
 #. Translators: shown as the xl-Annotate window title while it edits a capture
 #. Translators: the start of a saved screenshot's file name (the date and time follow)
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:424
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:816
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:861
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:521
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:843
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:888
 msgid "Screenshot"
 msgstr "Captura de pantalla"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:441
+#. Translators: the start of a recorded video's file name (the date and time follow)
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:550
+msgid "Recording"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:610
+msgid "nothing is being recorded"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:624
 msgid "(primary)"
 msgstr "(principal)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:462
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:647
 msgid "no desktop to capture (is DISPLAY or WAYLAND_DISPLAY set?)"
 msgstr ""
 "no hay escritorio que capturar (¿está definido DISPLAY o WAYLAND_DISPLAY?)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:482
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:667
 #, python-brace-format
 msgid "there is no screen {n}; this desktop has {count} (see --list-screens)"
 msgstr ""
 "no hay pantalla {n}; este escritorio tiene {count} (ver --list-screens)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:488
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:673
 msgid ""
 "on Wayland, apps aren't told where the pointer is: give the screen's number, "
 "--screen N (see --list-screens)"
@@ -748,15 +826,35 @@ msgstr ""
 "en Wayland, las aplicaciones no saben dónde está el puntero: indique el "
 "número de la pantalla, --screen N (ver --list-screens)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:492
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:677
 msgid "--window-id works on X11 only; on Wayland, use --window or --focused"
 msgstr "--window-id solo funciona en X11; en Wayland, use --window o --focused"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:499
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:681
+msgid ""
+"recording video isn't possible on Cinnamon Wayland yet (Linux Mint plans it "
+"for Mint 28); it works on X11"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:687
+#, python-brace-format
+msgid "recording needs more of GStreamer: {command}"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:691
+msgid "a recording is already running (stop it with xl-screenshot --stop)"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:701
+#, fuzzy
+msgid "nothing was recorded (canceled)"
+msgstr "no se capturó nada (cancelado, o la captura falló)"
+
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:707
 msgid "nothing was captured (canceled, or the capture failed)"
 msgstr "no se capturó nada (cancelado, o la captura falló)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:509
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:717
 msgid ""
 "the program the image was piped to stopped before reading it (see its own "
 "message above)"
@@ -764,12 +862,12 @@ msgstr ""
 "el programa al que se pasó la imagen terminó antes de leerla (vea su propio "
 "mensaje arriba)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:513
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:721
 #, python-brace-format
 msgid "could not save the image: {error}"
 msgstr "no se pudo guardar la imagen: {error}"
 
-#: usr/lib/xl-screenshot/xlscreenshot/cli.py:517
+#: usr/lib/xl-screenshot/xlscreenshot/cli.py:725
 msgid "could not copy to the clipboard"
 msgstr "no se pudo copiar al portapapeles"
 
@@ -788,22 +886,22 @@ msgid "Show {name}"
 msgstr "Mostrar {name}"
 
 #: usr/lib/xl-screenshot/xlscreenshot/tray.py:99
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:201
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:202
 msgid "Screens"
 msgstr "Pantallas"
 
 #: usr/lib/xl-screenshot/xlscreenshot/tray.py:100
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:209
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:210
 msgid "Screen"
 msgstr "Pantalla"
 
 #: usr/lib/xl-screenshot/xlscreenshot/tray.py:101
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:214
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:215
 msgid "Window"
 msgstr "Ventana"
 
 #: usr/lib/xl-screenshot/xlscreenshot/tray.py:102
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:218
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:219
 msgid "Selection"
 msgstr "Selección"
 
@@ -815,27 +913,27 @@ msgstr "Salir"
 msgid "Keep xl-Screenshot in the system tray"
 msgstr "Mantener xl-Screenshot en la bandeja del sistema"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:88
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:89
 msgid "Save As…"
 msgstr "Guardar como…"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:95
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:96
 msgid "Copy to Clipboard"
 msgstr "Copiar al portapapeles"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:101
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:102
 msgid "Include Pointer"
 msgstr "Incluir el puntero"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:106
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:107
 msgid "Include Window Shadow"
 msgstr "Incluir la sombra de la ventana"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:114
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:115
 msgid "Show in System Tray"
 msgstr "Mostrar en la bandeja del sistema"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:117
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:118
 msgid ""
 "Keep xl-Screenshot in the tray: click the icon for a Selection capture. "
 "Closing the window hides it, and it starts when you log in."
@@ -843,54 +941,54 @@ msgstr ""
 "Mantener xl-Screenshot en la bandeja: haga clic en el icono para capturar "
 "una selección. Cerrar la ventana la oculta, y se inicia al iniciar sesión."
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:121
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:122
 msgid "Needs Mint's tray support: sudo apt install gir1.2-xapp-1.0"
 msgstr ""
 "Necesita la compatibilidad con la bandeja de Mint: sudo apt install gir1.2-"
 "xapp-1.0"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:129
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:130
 msgid "Accurate Selection"
 msgstr "Selección precisa"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:130
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:131
 msgid "Fast Selection"
 msgstr "Selección rápida"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:138
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:139
 msgid "PNG (Lossless)"
 msgstr "PNG (sin pérdida)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:139
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:140
 msgid "JPEG (Compressed)"
 msgstr "JPEG (comprimido)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:140
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:141
 msgid "WebP (Compressed)"
 msgstr "WebP (comprimido)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:144
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:145
 msgid "WebP support not installed. Install 'webp-pixbuf-loader'."
 msgstr ""
 "La compatibilidad con WebP no está instalada. Instale «webp-pixbuf-loader»."
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:228
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:229
 msgid "Annotate"
 msgstr "Anotar"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:232
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:233
 msgid "Add arrows, boxes and text (or double-click the thumbnail)"
 msgstr "Añadir flechas, cuadros y texto (o haga doble clic en la miniatura)"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:239
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:240
 msgid "Delay in Seconds:"
 msgstr "Retardo en segundos:"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:398
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:399
 msgid "Keep xl-Screenshot in the system tray?"
 msgstr "¿Mantener xl-Screenshot en la bandeja del sistema?"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:400
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:401
 msgid ""
 "Click the tray icon for a quick Selection capture. xl-Screenshot will also "
 "start when you log in. You can change this any time with Show in System Tray "
@@ -900,27 +998,27 @@ msgstr ""
 "xl-Screenshot también se iniciará al iniciar sesión. Puede cambiarlo en "
 "cualquier momento con «Mostrar en la bandeja del sistema» en el menú."
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:403
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:404
 msgid "_Not Now"
 msgstr "_Ahora no"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:404
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:405
 msgid "_Show in Tray"
 msgstr "_Mostrar en la bandeja"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:684
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:710
 msgid "Window capture needs xwininfo"
 msgstr "La captura de ventana necesita xwininfo"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:685
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:711
 msgid "Install it with: sudo apt install x11-utils"
 msgstr "Instálelo con: sudo apt install x11-utils"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:753
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:780
 msgid "xl-Screenshot can't capture on this desktop yet"
 msgstr "xl-Screenshot aún no puede capturar en este escritorio"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:754
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:781
 msgid ""
 "In a Wayland session, xl-Screenshot captures through Cinnamon's screenshot "
 "service, which this desktop doesn't have. Log in to an X11 session to use it "
@@ -930,27 +1028,27 @@ msgstr ""
 "capturas de Cinnamon, que este escritorio no tiene. Inicie una sesión X11 "
 "para usarlo aquí."
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:848
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:875
 msgid "Save Screenshot As"
 msgstr "Guardar captura de pantalla como"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:866
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:893
 msgid "JPEG Images"
 msgstr "Imágenes JPEG"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:869
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:896
 msgid "WebP Images"
 msgstr "Imágenes WebP"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:872
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:899
 msgid "PNG Images"
 msgstr "Imágenes PNG"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:877
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:904
 msgid "All Images"
 msgstr "Todas las imágenes"
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:917
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:944
 msgid ""
 "A screenshot tool for Linux Mint and the Cinnamon desktop, with Screen, "
 "Window, and Selection capture modes."

@@ -3,8 +3,8 @@
 About 800 checks in 41 suites, covering both apps: captures and the Selection
 overlay (including on HiDPI screens and across several monitors), the Screens
 button, window picking and X11 window pictures, Wayland through a stand-in
-for Cinnamon's screenshot service (on Weston), command-line captures, the
-clipboard, the tray icon, Esc to cancel, every xl-Annotate tool and style
+for Cinnamon's screenshot service (on Weston), command-line captures, video
+recording, the clipboard, the tray icon, Esc to cancel, every xl-Annotate tool and style
 option, freehand tidying, undo, crop, zoom, saving, the settings, the
 translations, `install-local.sh`, and starting the programs.
 
@@ -15,7 +15,8 @@ touched.
 ## Running them
 
 ```bash
-sudo apt install xvfb openbox dbus xdotool x11-utils python3-xlib gettext weston
+sudo apt install xvfb openbox dbus xdotool x11-utils python3-xlib gettext weston \
+    gir1.2-gst-plugins-base-1.0 gstreamer1.0-plugins-good gstreamer1.0-plugins-ugly gstreamer1.0-libav
 make check
 ```
 

@@ -604,6 +604,11 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
         self._begin_capture()
         self.start_delay(self.perform_full_screen_capture)
 
+    # When recording (X11): called with the rectangle, in real pixels, instead
+    # of taking a picture of it. Every capture comes down to one: Screens,
+    # Screen, Selection and Window, after the delay.
+    record_rect = None
+
     def perform_full_screen_capture(self):
         if self._capture_one_screen:
             return self._capture_monitor(self._monitor_for_screen())
@@ -614,6 +619,9 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
             return self._cannot_capture()
         root = Gdk.get_default_root_window()
         scale = root.get_scale_factor()
+        if self.record_rect is not None:
+            self.record_rect((0, 0, root.get_width() * scale, root.get_height() * scale))
+            return False
         pixbuf = capture_region(0, 0, root.get_width() * scale, root.get_height() * scale,
                                 self.include_pointer)
         if pixbuf:
@@ -648,6 +656,9 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
         if self.wayland:
             return self._cannot_capture()
         scale = screen_scale()
+        if self.record_rect is not None:
+            self.record_rect((x * scale, y * scale, w * scale, h * scale))
+            return False
         pixbuf = capture_region(x * scale, y * scale, w * scale, h * scale, self.include_pointer)
         self._capture_done(pixbuf)
         return False
@@ -680,6 +691,10 @@ class ScreenshotWindow(Gtk.ApplicationWindow):
         transparent = False
         try:
             x, y, w, h = window_capture_rect(window_id)
+            if self.record_rect is not None:
+                # The window's rectangle as it is now (moving it later doesn't move the recording)
+                self.record_rect((x, y, w, h))
+                return False
             if w > 10 and h > 10:
                 # The window's own picture from the compositor: its real
                 # corners, and all of it even if something covers it. Failing

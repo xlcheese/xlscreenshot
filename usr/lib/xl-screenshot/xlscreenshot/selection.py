@@ -476,6 +476,11 @@ class SelectionOverlay(Gtk.Window):
                                                     self.rect_w, self.rect_h))
 
             def do_capture():
+                if self.parent_tool.record_rect is not None:
+                    self.captured = True
+                    self.destroy()
+                    self.parent_tool.record_rect(rect)
+                    return False
                 pixbuf = capture_region(*rect, self.parent_tool.include_pointer)
                 if pixbuf:
                     self.captured = True

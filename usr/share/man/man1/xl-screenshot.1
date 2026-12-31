@@ -122,6 +122,26 @@ List the screens and show their numbers, even when the output goes to a script.
 .TP
 .B \-\-no\-identify
 With \fB\-\-list\-screens\fR: never show the numbers on the screens.
+.SS Recording video (X11)
+.TP
+.BR \-\-record ", " \-r
+Record a video of the screens, screen, area, selection or window chosen as above, instead
+of taking a picture. It stops after \fB\-\-duration\fR, on Ctrl+C, or when
+\fBxl-screenshot \-\-stop\fR is run. The video is silent. Without a file name it goes to
+Videos/xl-Screenshot. A window is recorded where it is when recording starts. Not yet
+possible on Cinnamon Wayland.
+.TP
+.BR \-\-format " webm|mp4"
+WebM (VP8) by default, or from the file name. MP4 (H.264) needs gstreamer1.0-plugins-ugly.
+.TP
+.BR \-\-duration " \fISEC\fR"
+Stop recording after this many seconds.
+.TP
+.BR \-\-fps " \fIN\fR"
+Frames per second, 1 to 60 (default 30).
+.TP
+.B \-\-stop
+Stop the recording that's running, and wait until its file is complete.
 .SH EXAMPLES
 .TP
 .B xl-screenshot \-\-area 100,100,400,300 \-\-file ~/area.png
@@ -135,6 +155,14 @@ Screen 2 after three seconds, as a JPEG named with the time.
 .TP
 .B xl-screenshot \-a 0,0,800,600 \- | convert \- \-resize 50% small.png
 Straight into ImageMagick.
+.TP
+.B xl-screenshot \-\-record \-\-selection \-\-pointer
+Draw an area and record it, with the pointer, until
+.B xl-screenshot \-\-stop
+(two keyboard shortcuts make a simple recorder).
+.TP
+.B xl-screenshot \-\-record \-\-screen 1 \-\-duration 10 demo.mp4
+Ten seconds of screen 1, as MP4.
 .SH FILES
 .TP
 .I ~/.config/xl-screenshot/config.json

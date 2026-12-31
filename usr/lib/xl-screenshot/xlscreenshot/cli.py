@@ -3,7 +3,9 @@
     xl-screenshot --area 100,100,400,300 --file ~/area.png
 
 takes the picture, saves it (or copies it, or opens it in xl-Annotate) and
-exits, with no window and no tray icon. Many options follow scrot's, and
+exits, with no window and no tray icon. With --record it records a video of
+the same choices instead (X11), until --duration runs out, Ctrl+C, or
+xl-screenshot --stop. Many options follow scrot's, and
 scrot's spellings are accepted too. Positions and sizes are in real pixels.
 
 The captures are the app's own: a hidden xl-Screenshot window does the work,
@@ -15,6 +17,7 @@ import argparse
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -25,6 +28,7 @@ from gi.repository import Gdk, GdkPixbuf, GLib, Gtk
 from xlshared.i18n import _
 from xlshared.ui import EXT_TO_FORMAT, FORMAT_TO_EXT, add_icon_search_path, save_pixbuf
 from .config import APP_NAME, APP_VERSION
+from . import recorder
 
 # Options the app itself handles (anything else means a command-line capture)
 APP_OPTIONS = {"-s", "--selection", "-t", "--tray", "-v", "--version"}
@@ -91,6 +95,16 @@ def _quality(text):
     return q
 
 
+def _fps(text):
+    try:
+        n = int(text)
+    except ValueError:
+        n = 0
+    if not 1 <= n <= 60:
+        raise argparse.ArgumentTypeError(_("expected frames per second, from 1 to 60"))
+    return n
+
+
 def _seconds(text):
     try:
         s = float(text)
@@ -135,8 +149,9 @@ def build_parser():
                             "(the image's width and height) and $$ (a $)"))
     out.add_argument("--overwrite", "-o", action="store_true",
                      help=_("replace a file that is already there (otherwise a number is added)"))
-    out.add_argument("--format", choices=FORMATS + ("jpg",), type=str.lower, metavar="FMT",
-                     help=_("png, jpeg or webp (otherwise from the file name, or png)"))
+    out.add_argument("--format", choices=FORMATS + ("jpg",) + recorder.FORMATS, type=str.lower, metavar="FMT",
+                     help=_("png, jpeg or webp; for videos webm or mp4 (otherwise from the "
+                            "file name, or png and webm)"))
     out.add_argument("--quality", "-q", type=_quality, default=90, metavar="1-100",
                      help=_("JPEG and WebP quality (default 90)"))
     out.add_argument("--clipboard", action="store_true",
@@ -156,6 +171,17 @@ def build_parser():
                      help=_("list the screens and show their numbers, even from a script"))
     opt.add_argument("--no-identify", action="store_true",
                      help=_("with --list-screens: never show the numbers on the screens"))
+
+    rec = p.add_argument_group(_("Recording video (X11)"))
+    rec.add_argument("--record", "-r", action="store_true",
+                     help=_("record a video of what's chosen above, instead of a picture; "
+                            "stop it with Ctrl+C or xl-screenshot --stop"))
+    rec.add_argument("--duration", type=_seconds, metavar="SEC",
+                     help=_("stop recording after this many seconds"))
+    rec.add_argument("--fps", type=_fps, default=recorder.DEFAULT_FPS, metavar="N",
+                     help=_("frames per second (default {fps})").format(fps=recorder.DEFAULT_FPS))
+    rec.add_argument("--stop", action="store_true",
+                     help=_("stop the recording that's running, and wait until its file is ready"))
 
     app = p.add_argument_group(_("The app"))
     app.add_argument("--tray", "-t", action="store_true",
@@ -189,18 +215,19 @@ def desktop_scale():
 
 # ---- File names ----
 
-def expand_name(pattern, pixbuf):
-    """strftime's % codes, then $w, $h and $$."""
+def expand_name(pattern, size):
+    """strftime's % codes, then $w, $h and $$. size is (width, height)."""
     name = time.strftime(pattern)
-    return re.sub(r"\$([wh$])", lambda m: {"w": str(pixbuf.get_width()),
-                                             "h": str(pixbuf.get_height()),
+    return re.sub(r"\$([wh$])", lambda m: {"w": str(size[0]),
+                                             "h": str(size[1]),
                                              "$": "$"}.get(m.group(1), m.group(0)), name)
 
 
-def default_folder():
-    pictures = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES) or \
-        os.path.join(os.path.expanduser("~"), "Pictures")
-    return os.path.join(pictures, FOLDER_NAME)
+def default_folder(videos=False):
+    kind, fallback = ((GLib.UserDirectory.DIRECTORY_VIDEOS, "Videos") if videos
+                      else (GLib.UserDirectory.DIRECTORY_PICTURES, "Pictures"))
+    folder = GLib.get_user_special_dir(kind) or os.path.join(os.path.expanduser("~"), fallback)
+    return os.path.join(folder, FOLDER_NAME)
 
 
 def unused_name(path):
@@ -310,6 +337,59 @@ class Capture:
         e.delay_sec = args.delay        # seconds; the app's spin box stops at 11, scripts needn't
         if e.cinnamon is not None and args.clipboard:
             e.cinnamon.copy_captures = True
+        self.recorder = None
+        self.video = None          # the finished video's path
+        if args.record:
+            e.record_rect = self.start_recording
+
+    # ---- Recording ----
+
+    def start_recording(self, rect):
+        root = Gdk.get_default_root_window()
+        scale = root.get_scale_factor()
+        rect = recorder.even_rect(rect, (root.get_width() * scale, root.get_height() * scale))
+        if rect is None:
+            _error(_("that area is off the screen"))
+            self.finish(None)
+            return
+        try:
+            path = video_path(self.args, rect[2], rect[3])
+        except OSError as e:
+            _error(_("could not save the video: {error}").format(error=e))
+            self.finish(None)
+            return
+        self.recorder = recorder.Recorder(rect, path, video_format(self.args, path), fps=self.args.fps,
+                                          pointer=self.args.pointer, on_finished=self._recorded)
+        self.recorder.start()
+        if not self.recorder.recording:
+            return
+        write_pid_file()
+        if self.args.duration is not None:
+            GLib.timeout_add(max(1, int(self.args.duration * 1000)), self.stop_recording)
+        if sys.stdin.isatty() and sys.stderr.isatty():
+            print(_("Recording… press Ctrl+C here, or run xl-screenshot --stop, to stop."),
+                  file=sys.stderr)
+
+    def stop_recording(self):
+        if self.recorder is not None:
+            self.recorder.stop()
+        return False
+
+    def _recorded(self, path, error):
+        remove_pid_file()
+        if error:
+            _error(_("the recording failed: {error}").format(error=error))
+        self.video = path
+        self.finish(None)
+
+    def interrupted(self):
+        """Ctrl+C, or xl-screenshot --stop: finish the video, or before it
+        started (during the delay or Selection) give up."""
+        if self.recorder is not None and self.recorder.recording:
+            self.recorder.stop()
+        elif self.recorder is None:
+            self.finish(None)
+        return True
 
     def finish(self, pixbuf):
         if self.done:
@@ -347,6 +427,8 @@ class Capture:
                                        max(1, round(h / k)), e.include_pointer, e._capture_done)
         elif e.wayland:
             e._cannot_capture()
+        elif e.record_rect is not None:
+            e.record_rect(rect)
         else:
             from .capture import capture_region
             e._capture_done(capture_region(x, y, w, h, e.include_pointer))
@@ -395,6 +477,21 @@ def check(args):
         return _("--annotate needs a file, not standard output (-)")
     if args.tray:
         return _("--tray can't be used with capture options")
+    if args.stop:
+        return None
+    video_only = [o for o, on in (("--duration", args.duration is not None),) if on]
+    if not args.record:
+        if video_only:
+            return _("{option} is for recording: add --record").format(option=video_only[0])
+        if args.format in recorder.FORMATS:
+            return _("{fmt} is a video format: add --record").format(fmt=args.format)
+    else:
+        for option, on in (("--clipboard", args.clipboard), ("--annotate", args.annotate),
+                           ("--shadow", args.shadow), ("-", target == "-")):
+            if on:
+                return _("{option} can't be used with --record").format(option=option)
+        if args.format and args.format not in recorder.FORMATS:
+            return _("videos are recorded as webm or mp4, not {fmt}").format(fmt=args.format)
     if args.screen is not None and args.screen != POINTER and args.screen < 1:
         return _("screens are numbered from 1 (see --list-screens)")
     return None
@@ -424,7 +521,8 @@ def save(pixbuf, args):
         path = os.path.join(folder, _("Screenshot") + time.strftime("-%Y-%m-%d_%H-%M-%S")
                             + "." + FORMAT_TO_EXT[fmt])
     else:
-        path = os.path.abspath(os.path.expanduser(expand_name(target, pixbuf)))
+        path = os.path.abspath(os.path.expanduser(
+            expand_name(target, (pixbuf.get_width(), pixbuf.get_height()))))
         fmt = choose_format(path, args.format)
         if os.path.splitext(path)[1].lower() not in EXT_TO_FORMAT:
             path += "." + FORMAT_TO_EXT[fmt]
@@ -433,6 +531,91 @@ def save(pixbuf, args):
         path = unused_name(path)
     save_pixbuf(pixbuf, path, fmt, args.quality)
     return path
+
+
+# ---- Videos ----
+
+def video_format(args, path):
+    if args.format:
+        return args.format
+    return recorder.EXT_TO_VIDEO.get(os.path.splitext(path)[1].lower(), "webm")
+
+
+def video_path(args, w, h):
+    """Where the video goes (the folder is made if need be)."""
+    target = args.file_opt or args.file
+    if target is None:
+        fmt = args.format or "webm"
+        # Translators: the start of a recorded video's file name (the date and time follow)
+        path = os.path.join(default_folder(videos=True), _("Recording")
+                            + time.strftime("-%Y-%m-%d_%H-%M-%S") + recorder.VIDEO_EXT[fmt])
+    else:
+        path = os.path.abspath(os.path.expanduser(expand_name(target, (w, h))))
+        if os.path.splitext(path)[1].lower() not in recorder.EXT_TO_VIDEO:
+            path += recorder.VIDEO_EXT[args.format or "webm"]
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    if not args.overwrite:
+        path = unused_name(path)
+    return path
+
+
+def pid_file():
+    return os.path.join(GLib.get_user_runtime_dir() or GLib.get_tmp_dir(), "xl-screenshot-recording.pid")
+
+
+def write_pid_file():
+    try:
+        with open(pid_file(), "w") as f:
+            f.write(str(os.getpid()))
+    except OSError:
+        pass
+
+
+def remove_pid_file():
+    try:
+        with open(pid_file()) as f:
+            if f.read().strip() == str(os.getpid()):
+                os.unlink(pid_file())
+    except OSError:
+        pass
+
+
+def _running(pid):
+    """True while the process is alive (a finished one waiting to be
+    collected by its parent, a zombie, counts as gone)."""
+    try:
+        with open(f"/proc/{pid}/stat") as f:
+            return f.read().rsplit(")", 1)[1].split()[0] != "Z"
+    except (OSError, IndexError):
+        return False
+
+
+def _recording_pid():
+    """The process that's recording, if there is one."""
+    try:
+        with open(pid_file()) as f:
+            pid = int(f.read().strip())
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            if b"xl-screenshot" not in f.read():
+                return None
+        return pid if _running(pid) else None
+    except (OSError, ValueError):
+        return None
+
+
+def stop_recording():
+    """--stop: ask the recording to finish, and wait until its file is ready."""
+    pid = _recording_pid()
+    if pid is None:
+        _error(_("nothing is being recorded"))
+        return EXIT_FAILED
+    os.kill(pid, signal.SIGINT)
+    # The recording removes its note once the video is complete
+    for _i in range(600):
+        if _recording_pid() != pid:
+            break
+        time.sleep(0.05)
+    return EXIT_OK
 
 
 def list_screens():
@@ -458,6 +641,8 @@ def run(argv):
         parser.print_usage(sys.stderr)
         _error(problem)
         return EXIT_USAGE
+    if args.stop:
+        return stop_recording()
     if Gdk.Display.get_default() is None:
         _error(_("no desktop to capture (is DISPLAY or WAYLAND_DISPLAY set?)"))
         return EXIT_FAILED
@@ -491,9 +676,32 @@ def run(argv):
     if args.window_id is not None and capture.engine.wayland:
         _error(_("--window-id works on X11 only; on Wayland, use --window or --focused"))
         return EXIT_USAGE
+    if args.record:
+        if capture.engine.wayland:
+            _error(_("recording video isn't possible on Cinnamon Wayland yet "
+                     "(Linux Mint plans it for Mint 28); it works on X11"))
+            return EXIT_FAILED
+        wanted = args.format or recorder.EXT_TO_VIDEO.get(
+            os.path.splitext(args.file_opt or args.file or "")[1].lower())
+        if not recorder.can_record_x11() or (wanted and wanted not in recorder.available_formats()):
+            _error(_("recording needs more of GStreamer: {command}").format(
+                command=recorder.missing_help(wanted)))
+            return EXIT_FAILED
+        if _recording_pid() is not None:
+            _error(_("a recording is already running (stop it with xl-screenshot --stop)"))
+            return EXIT_FAILED
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig, capture.interrupted)
 
     GLib.idle_add(lambda: capture.start() and False)
     Gtk.main()
+    if args.record:
+        if capture.video is None:
+            if capture.recorder is None:
+                _error(_("nothing was recorded (canceled)"))
+            return EXIT_FAILED
+        print(capture.video)
+        return EXIT_OK
     pixbuf = capture.result
     if pixbuf is None:
         _error(_("nothing was captured (canceled, or the capture failed)"))
