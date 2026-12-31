@@ -230,8 +230,9 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         btn_cluster.pack_start(selection_btn, True, True, 0)
         self._watch_monitors()
 
-        # Row under the buttons: Annotate on the left (once there's a
-        # capture), Delay on the right, lined up with the buttons' right edge
+        # Row under the buttons: Delay on the left, the Shot/Video switch in
+        # the middle, and on the right Annotate (or Open With after a
+        # recording), lined up with the buttons' right edge
         option_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         option_row.set_margin_top(5)
 
@@ -242,7 +243,7 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         self.annotate_btn.set_tooltip_text(_("Add arrows, boxes and text (or double-click the thumbnail)"))
         self.annotate_btn.connect("clicked", lambda b: self.open_annotate())
         self.annotate_btn.set_no_show_all(True)     # appears after the first capture
-        option_row.pack_start(self.annotate_btn, False, False, 0)
+        option_row.pack_end(self.annotate_btn, False, False, 0)
 
         # In its place after a recording: the apps that play or edit it
         self.open_with_btn = Gtk.MenuButton()
@@ -259,7 +260,7 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         self.open_with_menu.connect("show", self._build_open_with_menu)
         self.open_with_btn.set_popup(self.open_with_menu)
         self.open_with_btn.set_no_show_all(True)
-        option_row.pack_start(self.open_with_btn, False, False, 0)
+        option_row.pack_end(self.open_with_btn, False, False, 0)
 
         # Shot or Video, in the middle
         option_row.set_center_widget(self._build_mode_switch())
@@ -280,7 +281,7 @@ class ScreenshotWindow(VideoMixin, Gtk.ApplicationWindow):
         delay_box.pack_start(delay_lbl, False, False, 0)
         delay_box.pack_start(self.delay_spin, False, False, 0)
 
-        option_row.pack_end(delay_box, False, False, 0)
+        option_row.pack_start(delay_box, False, False, 0)
         self.main_box.pack_start(option_row, False, False, 0)
 
         # Under the thumbnail after a recording: its length, size and name

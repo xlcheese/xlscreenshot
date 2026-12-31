@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Camera: rounded body with a bump on top, outlined lens, a small dot -->
+  <path fill="#000000" fill-rule="evenodd"
+        d="M2 4H4.6L5.55 2.3Q5.85 1.75 6.45 1.75H9.55Q10.15 1.75 10.45 2.3L11.4 4H14A2 2 0 0 1 16 6V12.5A2 2 0 0 1 14 14.5H2A2 2 0 0 1 0 12.5V6A2 2 0 0 1 2 4Z
+           M2.1 5.4A0.7 0.7 0 0 0 1.4 6.1V12.4A0.7 0.7 0 0 0 2.1 13.1H13.9A0.7 0.7 0 0 0 14.6 12.4V6.1A0.7 0.7 0 0 0 13.9 5.4H10.6L9.5 3.15H6.5L5.4 5.4Z"/>
+  <path fill="#000000" fill-rule="evenodd"
+        d="M8 5.6A3.6 3.6 0 1 1 8 12.8A3.6 3.6 0 1 1 8 5.6Z M8 7A2.2 2.2 0 1 0 8 11.4A2.2 2.2 0 1 0 8 7Z"/>
+  <circle fill="#000000" cx="3.3" cy="7.1" r="0.85"/>
+</svg>

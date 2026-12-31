@@ -247,8 +247,8 @@ The saved file's path is printed. Exit status: 0 saved, 1 nothing captured
 **Recording video in the window (X11):** flip the switch under the buttons
 from the camera to the video camera, then use Screens, Screen, Window or
 Selection as usual: after the delay, recording starts instead of a picture. A
-red record icon takes the tray icon's place (or appears, if the tray is off):
-click it to stop, or right-click for *Stop and Discard*. Running
+blinking red light takes the tray icon's place (or appears, if the tray is
+off), with the time so far in its tooltip: click it to stop, or right-click for *Stop and Discard*. Running
 `xl-screenshot --stop`, or starting xl-Screenshot again, stops it too, so a
 keyboard shortcut works. The video is saved in Videos/xl-Screenshot, and the
 window shows its first frame: double-click it, or use *Open With*, to play it;

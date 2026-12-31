@@ -17,14 +17,20 @@ from xlshared.i18n import _
 from xlshared.ui import themed_icon_name, confirm_overwrite
 from . import recorder
 from .config import save_config
-from .tray import HAS_XAPP
+from .tray import HAS_XAPP, tray_icon_name
 
 if HAS_XAPP:
     from gi.repository import XApp
 
-SHOT_ICON = ("camera-photo-symbolic", "image-x-generic-symbolic")
-VIDEO_ICON = ("camera-video-symbolic", "media-record-symbolic")
-RECORDING_ICON = ("media-record-symbolic", "media-record")
+SHOT_ICON = ("xl-screenshot-shot-symbolic", "camera-photo-symbolic")
+VIDEO_ICON = ("xl-screenshot-video-symbolic", "camera-video-symbolic")
+# The tray while recording: a red LED (full color: the panel leaves it red),
+# blinking between bright and dim
+RECORDING_ICONS = ("xl-screenshot-recording", "xl-screenshot-recording-dim")
+RECORDING_FALLBACK = "media-record"
+BLINK_MS = 700
+# Our own apps: xl-Annotate opens a GIF or a video's still, but can't play it
+OUR_APP_IDS = ("io.github.xlcheese.",)
 FOLDER_NAME = "xl-Screenshot"
 
 
@@ -68,6 +74,8 @@ class VideoMixin:
         self.video_seconds = 0.0
         self._recording_icon = None
         self._recording_tick = None
+        self._blink = None
+        self._blink_on = True
         self._tray_was_visible = False
         self._clip_widget = None
         self._video_why_not = self._why_no_video()
@@ -191,6 +199,7 @@ class VideoMixin:
         self.recorder.stop()
         if self._recording_icon is not None:
             self._recording_icon.set_tooltip_text(_("Finishing the video…"))
+            self._recording_icon.set_icon_name(self._led_names[0])     # steady while it finishes
         if self.recorder.finishing and self.recorder.fmt != "webm":
             # Making the MP4 or GIF takes a moment: show the window meanwhile
             self._show_finishing()
@@ -243,7 +252,8 @@ class VideoMixin:
                 tray.icon.set_visible(False)        # one icon at a time
             icon = XApp.StatusIcon()
             icon.set_name("xl-screenshot-recording")
-            icon.set_icon_name(themed_icon_name(*RECORDING_ICON))
+            self._led_names = tuple(tray_icon_name(n, RECORDING_FALLBACK) for n in RECORDING_ICONS)
+            icon.set_icon_name(self._led_names[0])
             icon.connect("activate", lambda *a: self.stop_recording())
             menu = Gtk.Menu()
             stop = Gtk.MenuItem(label=_("Stop Recording"))
@@ -257,8 +267,19 @@ class VideoMixin:
             icon.set_visible(True)
             self._recording_icon = icon
             self._recording_menu = menu
+            if self._led_names[1] != RECORDING_FALLBACK:
+                self._blink_on = True
+                self._blink = GLib.timeout_add(BLINK_MS, self._blink_led)
         self._update_recording_icon()
         self._recording_tick = GLib.timeout_add(1000, self._update_recording_icon)
+
+    def _blink_led(self):
+        if self._recording_icon is None or not self.is_recording():
+            self._blink = None
+            return False
+        self._blink_on = not self._blink_on
+        self._recording_icon.set_icon_name(self._led_names[0 if self._blink_on else 1])
+        return True
 
     def _update_recording_icon(self):
         if not self.is_recording():
@@ -266,14 +287,17 @@ class VideoMixin:
             return False
         text = _("Recording {time}. Click to stop.").format(time=format_duration(self.recorder.elapsed()))
         if self._recording_icon is not None:
+            # In the tooltip only: a label beside the icon would widen the tray
             self._recording_icon.set_tooltip_text(text)
-            self._recording_icon.set_label(format_duration(self.recorder.elapsed()))
         return True
 
     def _hide_recording_icon(self):
         if self._recording_tick is not None:
             GLib.source_remove(self._recording_tick)
             self._recording_tick = None
+        if self._blink is not None:
+            GLib.source_remove(self._blink)
+            self._blink = None
         if self._recording_icon is not None:
             self._recording_icon.set_visible(False)
             self._recording_icon = None
@@ -338,16 +362,13 @@ class VideoMixin:
             menu.remove(child)
         if not self.video_path:
             return
-        mime = self.video_mime()
-        default = Gio.AppInfo.get_default_for_type(mime, False)
-        apps = Gio.AppInfo.get_all_for_type(mime)
-        if default is not None:
-            apps = [default] + [a for a in apps if not a.equal(default)]
+        apps = self.video_apps()
         for app in apps:
             item = Gtk.MenuItem()
             box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
             icon = app.get_icon()
             image = Gtk.Image.new_from_gicon(icon, Gtk.IconSize.MENU) if icon else Gtk.Image()
+            image.set_pixel_size(16)        # some apps' icons are big pictures, not themed icons
             box.pack_start(image, False, False, 0)
             box.pack_start(Gtk.Label(label=app.get_display_name(), xalign=0), True, True, 0)
             item.add(box)
@@ -362,6 +383,24 @@ class VideoMixin:
         folder.connect("activate", lambda _i: self.show_in_folder())
         menu.append(folder)
         menu.show_all()
+
+    def video_apps(self):
+        """The apps to offer in Open With: the default first, then those that
+        name this type themselves (not ones that take any image or any file),
+        each once (a Flatpak and a system copy of the same app look alike),
+        never apps hidden from the menu, nor our own."""
+        mime = self.video_mime()
+        default = Gio.AppInfo.get_default_for_type(mime, False)
+        candidates = ([default] if default is not None else []) + Gio.AppInfo.get_recommended_for_type(mime)
+        apps, names = [], set()
+        for app in candidates:
+            name = app.get_display_name()
+            if (not app.should_show() or name in names
+                    or (app.get_id() or "").startswith(OUR_APP_IDS)):
+                continue
+            names.add(name)
+            apps.append(app)
+        return apps
 
     def show_in_folder(self):
         """The file manager, with the video selected (or just its folder)."""

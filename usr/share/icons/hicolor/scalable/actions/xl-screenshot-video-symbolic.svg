@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Video camera: outlined rounded body, solid lens hood on the right -->
+  <path fill="#000000" fill-rule="evenodd"
+        d="M2 3.5H9A2 2 0 0 1 11 5.5V11.5A2 2 0 0 1 9 13.5H2A2 2 0 0 1 0 11.5V5.5A2 2 0 0 1 2 3.5Z
+           M2.1 4.9A0.7 0.7 0 0 0 1.4 5.6V11.4A0.7 0.7 0 0 0 2.1 12.1H8.9A0.7 0.7 0 0 0 9.6 11.4V5.6A0.7 0.7 0 0 0 8.9 4.9Z"/>
+  <path fill="#000000" d="M12 7.1L14.8 5.3Q16 4.6 16 6V11Q16 12.4 14.8 11.7L12 9.9Z"/>
+</svg>

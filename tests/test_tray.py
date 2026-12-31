@@ -38,13 +38,20 @@ labels = [mi.get_label() for mi in app.tray.menu.get_children()
           if not isinstance(mi, Gtk.SeparatorMenuItem) and mi.get_visible()]
 check("right-click menu items (one monitor: no Screens)", labels == ["Show xl-Screenshot", "Screen", "Window", "Selection", "Quit"])
 user_icon = os.path.expanduser("~/.local/share/icons/hicolor/scalable/actions/xl-screenshot-tray-symbolic.svg")
-check("tray icon given by name (so Cinnamon recolors it)", tray._tray_icon_name() == "xl-screenshot-tray-symbolic")
+our_icon = os.path.join(helpers.ROOT, "usr/share/icons/hicolor/scalable/actions/xl-screenshot-tray-symbolic.svg")
+check("tray icon given by name (so Cinnamon recolors it)", tray.tray_icon_name() == "xl-screenshot-tray-symbolic")
 check("…and copied where Cinnamon finds it by name", os.path.isfile(user_icon)
-      and open(user_icon, "rb").read() == open(tray._OUR_ICON, "rb").read())
-mtime = os.path.getmtime(user_icon); time.sleep(1.1); tray._tray_icon_name()
+      and open(user_icon, "rb").read() == open(our_icon, "rb").read())
+mtime = os.path.getmtime(user_icon); time.sleep(1.1); tray.tray_icon_name()
 check("…not copied again when already up to date", os.path.getmtime(user_icon) == mtime)
-open(user_icon, "w").write("<svg/>"); tray._tray_icon_name()
-check("…refreshed if the copy is out of date", open(user_icon, "rb").read() == open(tray._OUR_ICON, "rb").read())
+open(user_icon, "w").write("<svg/>"); tray.tray_icon_name()
+check("…refreshed if the copy is out of date", open(user_icon, "rb").read() == open(our_icon, "rb").read())
+# The recording LEDs: in full color (not -symbolic, so the panel leaves them red)
+for name in ("xl-screenshot-recording", "xl-screenshot-recording-dim"):
+    check(f"{name}: given by name, and copied where Cinnamon finds it",
+          tray.tray_icon_name(name, "media-record") == name and
+          os.path.isfile(os.path.expanduser(f"~/.local/share/icons/hicolor/scalable/actions/{name}.svg")))
+check("a missing icon gives the fallback", tray.tray_icon_name("xl-no-such-icon", "media-record") == "media-record")
 
 # Close the window: only hides
 w.close(); settle()

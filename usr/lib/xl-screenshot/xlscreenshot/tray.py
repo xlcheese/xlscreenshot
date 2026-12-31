@@ -33,10 +33,7 @@ TRAY_FALLBACK_ICON = "applets-screenshooter-symbolic"
 AUTOSTART_DIR = os.path.join(GLib.get_user_config_dir(), "autostart")
 AUTOSTART_PATH = os.path.join(AUTOSTART_DIR, f"{APP_ID}.desktop")
 
-_SYSTEM_ICON = f"/usr/share/icons/hicolor/scalable/actions/{TRAY_ICON}.svg"
 _USER_HICOLOR = os.path.join(GLib.get_user_data_dir(), "icons", "hicolor")
-_USER_ICON = os.path.join(_USER_HICOLOR, "scalable", "actions", f"{TRAY_ICON}.svg")
-_OUR_ICON = os.path.join(ICONS_DIR, "hicolor", "scalable", "actions", f"{TRAY_ICON}.svg")
 
 
 def _same_file_contents(a, b):
@@ -47,26 +44,29 @@ def _same_file_contents(a, b):
         return False
 
 
-def _tray_icon_name():
-    """Make sure Cinnamon can find our tray icon by name, and return the name.
+def tray_icon_name(name=TRAY_ICON, fallback=TRAY_FALLBACK_ICON):
+    """Make sure Cinnamon can find one of our tray icons by name, and return
+    the name (or fallback).
 
     Once installed (the .deb) the icon is in /usr/share/icons already. When
     running from the unpacked folder, it's copied into ~/.local/share/icons,
     where Cinnamon also looks."""
-    if os.path.isfile(_SYSTEM_ICON):
-        return TRAY_ICON
-    if not os.path.isfile(_OUR_ICON):
-        return TRAY_FALLBACK_ICON
-    if not _same_file_contents(_OUR_ICON, _USER_ICON):
+    if os.path.isfile(f"/usr/share/icons/hicolor/scalable/actions/{name}.svg"):
+        return name
+    ours = os.path.join(ICONS_DIR, "hicolor", "scalable", "actions", f"{name}.svg")
+    user = os.path.join(_USER_HICOLOR, "scalable", "actions", f"{name}.svg")
+    if not os.path.isfile(ours):
+        return fallback
+    if not _same_file_contents(ours, user):
         try:
-            os.makedirs(os.path.dirname(_USER_ICON), exist_ok=True)
-            shutil.copyfile(_OUR_ICON, _USER_ICON)
+            os.makedirs(os.path.dirname(user), exist_ok=True)
+            shutil.copyfile(ours, user)
             # Touch the theme folder so Cinnamon notices the new icon
             os.utime(_USER_HICOLOR, None)
         except OSError as e:
             print(f"Could not install the tray icon: {e}")
-            return TRAY_FALLBACK_ICON
-    return TRAY_ICON
+            return fallback
+    return name
 
 
 class TrayIcon:
@@ -77,7 +77,7 @@ class TrayIcon:
         self.on_quit = on_quit
         self.icon = XApp.StatusIcon()
         self.icon.set_name(APP_ID)
-        self.icon.set_icon_name(_tray_icon_name())
+        self.icon.set_icon_name(tray_icon_name())
         self.icon.set_tooltip_text(APP_NAME + "\n" + _("Click for a Selection capture"))
         self.menu = self._build_menu()
         self.icon.set_secondary_menu(self.menu)      # right-click

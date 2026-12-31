@@ -118,11 +118,26 @@ check(f"a play badge in the middle of the thumbnail (white there: {tuple(px)})",
 # Open With: the apps for the type, then Show in Folder
 desk = os.path.join(os.environ["HOME"], ".local/share/applications")
 os.makedirs(desk, exist_ok=True)
-with open(os.path.join(desk, "xl-test-player.desktop"), "w") as f:
-    f.write("[Desktop Entry]\nType=Application\nName=Test Player\nExec=true %f\nMimeType=video/mp4;\n")
+from gi.repository import GdkPixbuf
+big = os.path.join(os.environ["HOME"], "big.png")
+GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 256, 256).savev(big, "png", [], [])
+fake_apps = {
+    "xl-test-player": ("Test Player", "video/mp4;", ""),
+    "org.example.TestPlayer": ("Test Player", "video/mp4;", ""),       # a Flatpak copy
+    "xl-test-editor": ("Big Icon Editor", "video/mp4;", f"Icon={big}\n"),
+    "xl-test-hidden": ("Hidden Helper", "video/mp4;", "NoDisplay=true\n"),
+    "xl-test-anyfile": ("Any File Tool", "application/octet-stream;", ""),
+    "io.github.xlcheese.XlAnnotate": ("xl-Annotate", "video/mp4;", ""),
+}
+cache = "[MIME Cache]\n"
+by_type = {}
+for app_id, (name, mime, extra) in fake_apps.items():
+    with open(os.path.join(desk, app_id + ".desktop"), "w") as f:
+        f.write(f"[Desktop Entry]\nType=Application\nName={name}\nExec=true %f\nMimeType={mime}\n{extra}")
+    by_type.setdefault(mime.rstrip(";"), []).append(app_id + ".desktop")
 # What update-desktop-database writes (not every computer has it)
 with open(os.path.join(desk, "mimeinfo.cache"), "w") as f:
-    f.write("[MIME Cache]\nvideo/mp4=xl-test-player.desktop;\n")
+    f.write("[MIME Cache]\n" + "".join(f"{t}={';'.join(ids)};\n" for t, ids in by_type.items()))
 settle(0.5)
 w._build_open_with_menu()
 labels = []
@@ -137,6 +152,18 @@ for item in w.open_with_menu.get_children():
 print("   Open With:", labels)
 check("Open With lists an installed video app", "Test Player" in labels)
 check("…and Show in Folder last", labels[-1] == "Show in Folder")
+check("…each app once (a Flatpak and a system copy look alike)", labels.count("Test Player") == 1)
+check("…not apps hidden from menus", "Hidden Helper" not in labels)
+check("…not apps that take any file", "Any File Tool" not in labels)
+check("…not xl-Annotate (it can't play videos)", "xl-Annotate" not in labels)
+sizes = []
+for item in w.open_with_menu.get_children():
+    child = item.get_child()
+    if isinstance(child, Gtk.Box):
+        img = child.get_children()[0]
+        sizes.append(img.get_pixel_size())
+check(f"…with menu-sized icons, even an app whose icon is a big picture ({sizes})",
+      "Big Icon Editor" in labels and sizes and all(sz == 16 for sz in sizes))
 
 # Copy puts the file on the clipboard, for pasting in Nemo or a chat
 w.copy_video(); settle()
