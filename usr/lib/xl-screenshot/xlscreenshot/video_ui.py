@@ -164,6 +164,7 @@ class VideoMixin:
             self.video_toggle.set_tooltip_text(self._video_why_not)
         (self.video_toggle if self.capture_mode == "video" else self.shot_toggle).set_active(True)
         self.video_toggle.connect("toggled", self.on_mode_toggled)
+        self._update_title()
         box.set_valign(Gtk.Align.CENTER)
         return box
 
@@ -171,6 +172,12 @@ class VideoMixin:
         self.capture_mode = "video" if self.video_toggle.get_active() else "shot"
         self.config["capture_mode"] = self.capture_mode
         save_config(self.config)
+        self._update_title()
+
+    def _update_title(self):
+        """In the panel's window list: xl-Screenshot, or xl-Screen Recorder in Video mode."""
+        from .config import APP_NAME, RECORDER_NAME
+        self.set_title(RECORDER_NAME if self.video_mode() else APP_NAME)
 
     def current_preset(self):
         key = self.config["video_preset"] or recorder.default_preset()

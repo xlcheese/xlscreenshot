@@ -11,6 +11,8 @@ import shutil
 
 APP_ID = "io.github.xlcheese.XlScreenshot"   # also the name of the .desktop and icon files
 APP_NAME = "xl-Screenshot"
+# The window's title in Video mode (the panel's window list shows it); a name, left as it is
+RECORDER_NAME = "xl-Screen Recorder"
 APP_COMMAND = "xl-screenshot"                 # the command that starts it
 APP_VERSION = "1.0.1"
 APP_FALLBACK_ICON = "applets-screenshooter"   # used until xl-Screenshot has its own icon
