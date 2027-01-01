@@ -205,11 +205,11 @@ class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
 
         for part in (menu, shot_menu, video_menu, sound_menu, help_menu):
             part.show_all()
-        # Two to a row, stacked up: Options over Screenshot on the left, Video over Sound on the right, and
-        # Help, on its own in the last row, under them on the right
-        menu_button = self._build_buffet_menu([(_("Options"), menu), (_("Video"), video_menu),
-                                               (_("Screenshot"), shot_menu), (_("Sound"), sound_menu),
-                                               (_("Help"), help_menu)])
+        # Two to a row, stacked up: Options over Help on the left; Screenshot, Video and Sound on the right
+        # (Sound, on its own in the last row, lines up on the right)
+        menu_button = self._build_buffet_menu([(_("Options"), menu), (_("Screenshot"), shot_menu),
+                                               (_("Help"), help_menu), (_("Video"), video_menu),
+                                               (_("Sound"), sound_menu)])
         # On the left, before Save and Copy
         self.hb.pack_start(menu_button)
         self.hb.child_set_property(menu_button, "position", 0)

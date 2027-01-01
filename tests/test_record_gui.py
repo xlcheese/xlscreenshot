@@ -86,9 +86,9 @@ w.video_preset_items["mp4-60"].set_active(True); settle()
 w.menu_button.set_active(True); settle(0.5)
 check("the menu button opens the Buffet menu", w.buffet is not None and w.buffet.is_open)
 places = {c.title: p for c, p in w.buffet.places.items()}
-check("Options and Screenshot on the left; Video, Sound and Help on the right",
-      [t for t, p in sorted(places.items(), key=lambda kv: kv[1]) if p[1] == 0] == ["Options", "Screenshot"]
-      and [t for t, p in sorted(places.items(), key=lambda kv: kv[1]) if p[1] == 1] == ["Video", "Sound", "Help"])
+check("Options and Help on the left; Screenshot, Video and Sound on the right",
+      [t for t, p in sorted(places.items(), key=lambda kv: kv[1]) if p[1] == 0] == ["Options", "Help"]
+      and [t for t, p in sorted(places.items(), key=lambda kv: kv[1]) if p[1] == 1] == ["Screenshot", "Video", "Sound"])
 labels = {" → ".join(i.path) for c in w.buffet.columns for i in c.items}
 check("…with all the items", {"Options → Include Pointer", "Options → Fast Selection", "Screenshot → PNG (Lossless)",
                                "Video → GIF, 15 fps (For Sharing)", "Sound → Record Computer Sound",
