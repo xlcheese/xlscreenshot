@@ -320,6 +320,7 @@ class Capture:
 
         class Engine(ScreenshotWindow):
             # The app's capture code, minus the window: results come to us
+            keeps_captures = False
             def update_screenshot_buffer(self, pixbuf):
                 self._capturing = False
                 cli.finish(pixbuf)

@@ -83,6 +83,19 @@ class TrayIcon:
         self.icon.set_secondary_menu(self.menu)      # right-click
         self.icon.connect("activate", self.on_activate)
         self.icon.set_visible(True)
+        self.on_stop = None         # while recording: what a click does (stop)
+
+    def begin_recording(self, menu, on_stop):
+        """While recording, this same icon is the recording light (see video_ui): its picture, tooltip,
+        menu and click change, so the panel never has a gap where one icon went and the next came."""
+        self.on_stop = on_stop
+        self.icon.set_secondary_menu(menu)
+
+    def end_recording(self):
+        self.on_stop = None
+        self.icon.set_icon_name(tray_icon_name())
+        self.icon.set_tooltip_text(APP_NAME + "\n" + _("Click for a Selection capture"))
+        self.icon.set_secondary_menu(self.menu)
 
     def _build_menu(self):
         menu = Gtk.Menu()
@@ -111,9 +124,12 @@ class TrayIcon:
         self.screens_item.set_visible(multi)
 
     def on_activate(self, icon, button, time):
-        # Left click: straight into a Selection capture
+        # Left click: straight into a Selection capture (or, while recording, stop)
         if button == 1:
-            self.window.tray_capture("selection")
+            if self.on_stop is not None:
+                self.on_stop()
+            else:
+                self.window.tray_capture("selection")
 
     def destroy(self):
         if self.icon is not None:

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Recording, between blinks: the light off, in the theme's error color (red), dimmed -->
+  <circle class="error" cx="8" cy="8" r="6.25" fill="#fc4138" opacity="0.6"/>
+</svg>

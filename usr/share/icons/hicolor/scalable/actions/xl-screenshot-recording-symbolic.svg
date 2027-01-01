@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Recording, lit. Symbolic, so the panel draws it at the same size as the
+       tray icon (it takes that icon's place): the theme's error color (red) for
+       the light and its glow, and its warning color (orange) for the hot center -->
+  <circle class="error" cx="8" cy="8" r="8" fill="#fc4138" opacity="0.35"/>
+  <circle class="error" cx="8" cy="8" r="6.25" fill="#fc4138"/>
+  <circle class="warning" cx="8" cy="8" r="3.5" fill="#f27835"/>
+</svg>

@@ -41,6 +41,8 @@ ANNOTATE_ICON = ("xl-screenshot-annotate-symbolic", "document-edit-symbolic")
 
 
 class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
+    keeps_captures = True       # Keep Unsaved Capture applies (not to the command line's hidden window)
+
     def __init__(self, application=None):
         super().__init__(application=application, title=APP_NAME)
         add_icon_search_path()      # our own icons, however the window is made
@@ -142,6 +144,14 @@ class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
         self.menu_fast.connect("toggled", self.on_selection_mode_toggled)
         menu.append(self.menu_accurate)
         menu.append(self.menu_fast)
+
+        menu.append(Gtk.SeparatorMenuItem())
+        self.menu_keep = Gtk.CheckMenuItem(label=_("Keep Unsaved Capture"))
+        self.menu_keep.set_active(self.config["keep_unsaved"])
+        self.menu_keep.set_tooltip_text(_("An unsaved screenshot or video is still here the next time "
+                                          "xl-Screenshot opens"))
+        self.menu_keep.connect("toggled", self.on_keep_toggled)
+        menu.append(self.menu_keep)
 
         shot_menu = Gtk.Menu()
         self.menu_png = Gtk.RadioMenuItem(label=_("PNG (Lossless)"))
@@ -580,13 +590,23 @@ class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
         return False
 
     def on_delete_event(self, widget, event):
-        # With the tray icon on, closing the window only hides it, and
-        # forgets the capture so it opens fresh next time
+        # With the tray icon on, closing the window only hides it; it forgets
+        # the capture so it opens fresh next time, unless an unsaved one is kept
         if self.tray_is_on():
             self.hide()
-            self.clear_capture()
+            if not (self.keeping_unsaved() and self.has_unsaved_capture()):
+                self.clear_capture()
             return True
         return False
+
+    def has_unsaved_capture(self):
+        if self.video_path:
+            return not self.video_saved
+        return self.active_pixbuf is not None and not self.shot_saved
+
+    def on_keep_toggled(self, item):
+        self.config["keep_unsaved"] = item.get_active()
+        save_config(self.config)
 
     def clear_capture(self):
         """Forget the last capture: thumbnail, original image and marks.
@@ -967,6 +987,7 @@ class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
         self.clear_video()
         self.base_pixbuf = pixbuf
         self.shapes = []
+        self.shot_saved = False
         self.annotate_btn.show()
         self._show_pixbuf(pixbuf)
         self.restore_window()
@@ -1032,6 +1053,7 @@ class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
     def on_annotate_done(self, base, shapes, flat):
         self.base_pixbuf = base
         self.shapes = shapes
+        self.shot_saved = False         # changed since it was saved
         self._show_pixbuf(flat)
 
     def on_annotate_closed(self, win):
@@ -1108,6 +1130,7 @@ class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
                 continue  # let them pick another name/location
 
             print(f"File saved to: {save_path}")
+            self.shot_saved = True
             self.last_save_dir = os.path.dirname(save_path)
             self.config["last_save_dir"] = self.last_save_dir
             save_config(self.config)

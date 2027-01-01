@@ -46,8 +46,8 @@ mtime = os.path.getmtime(user_icon); time.sleep(1.1); tray.tray_icon_name()
 check("…not copied again when already up to date", os.path.getmtime(user_icon) == mtime)
 open(user_icon, "w").write("<svg/>"); tray.tray_icon_name()
 check("…refreshed if the copy is out of date", open(user_icon, "rb").read() == open(our_icon, "rb").read())
-# The recording LEDs: in full color (not -symbolic, so the panel leaves them red)
-for name in ("xl-screenshot-recording", "xl-screenshot-recording-dim"):
+# The recording LEDs: symbolic, in the theme's red and orange, at the tray icon's size
+for name in ("xl-screenshot-recording-symbolic", "xl-screenshot-recording-dim-symbolic"):
     check(f"{name}: given by name, and copied where Cinnamon finds it",
           tray.tray_icon_name(name, "media-record") == name and
           os.path.isfile(os.path.expanduser(f"~/.local/share/icons/hicolor/scalable/actions/{name}.svg")))
@@ -72,6 +72,24 @@ overlays[0].on_cancel_clicked(None); settle()
 check("cancel: window comes back", w.get_visible() and not w.is_busy())
 app.tray.on_activate(app.tray.icon, 3, 0); settle()
 check("right-click doesn't start a capture", not w.is_busy())
+
+# While recording, the tray icon itself is the light: no second icon, so no gap in the panel
+icon = app.tray.icon
+names = []
+real_set = icon.set_icon_name
+icon.set_icon_name = lambda n: (names.append(n), real_set(n))   # (the icon can't say its name)
+stopped = []
+w.stop_recording = lambda: stopped.append(1)
+w._show_recording_icon(); settle()
+check("recording: the tray icon becomes the light (the same icon, still shown)",
+      w._recording_icon is icon and icon.get_visible() and "recording" in names[-1])
+check("…its menu is Stop / Stop and Discard", icon.get_secondary_menu() is not app.tray.menu)
+app.tray.on_activate(icon, 1, 0); settle()
+check("…and a click stops", stopped == [1] and not w.is_busy())
+w._hide_recording_icon(); settle()
+check("afterwards it's the tray icon again, in place", app.tray.icon is icon and icon.get_visible()
+      and names[-1] == tray.tray_icon_name() and icon.get_secondary_menu() is app.tray.menu)
+del w.stop_recording; del icon.set_icon_name
 
 # Tray menu Screen capture with the window hidden
 w.close(); settle()

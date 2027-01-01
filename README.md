@@ -258,9 +258,11 @@ another app. Like a screenshot, the video waits to be saved: *Save As*
 saves it (Videos/xl-Screenshot is offered first), and *Copy* copies the file,
 to paste in Nemo or a chat. It waits on disk, in `~/.cache/xl-screenshot`, so
 a crash doesn't lose it: the next start shows it again. A new capture replaces
-it, with a note offering *Save It* for a few seconds; after that, and when
-xl-Screenshot closes, an unsaved video goes to the Trash, where it can still
-be found. A copied video waits until something else is copied, so pasting it
+it, with a note offering *Save It* for a few seconds; after that it goes to
+the Trash, where it can still be found. With *Keep Unsaved Capture* (in the
+menu, on to start with), an unsaved video or screenshot is still there the
+next time xl-Screenshot opens; with it off, closing sends an unsaved video to
+the Trash and forgets a screenshot. A copied video waits until something else is copied, so pasting it
 works.
 
 The menu shows all its parts at once, in two columns (a Buffet menu, as in

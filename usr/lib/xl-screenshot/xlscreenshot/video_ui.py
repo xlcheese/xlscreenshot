@@ -12,7 +12,7 @@ import os
 import shutil
 import time
 
-from gi.repository import Gdk, Gio, GLib, Gtk
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk
 
 from xlshared.i18n import _
 from xlshared.ui import themed_icon_name, confirm_overwrite
@@ -25,9 +25,10 @@ if HAS_XAPP:
 
 SHOT_ICON = ("xl-screenshot-shot-symbolic", "camera-photo-symbolic")
 VIDEO_ICON = ("xl-screenshot-video-symbolic", "camera-video-symbolic")
-# The tray while recording: a red LED (full color: the panel leaves it red),
-# blinking between bright and dim
-RECORDING_ICONS = ("xl-screenshot-recording", "xl-screenshot-recording-dim")
+# The tray while recording: a red LED blinking between lit and dim. Symbolic, so
+# the panel draws it at the tray icon's size (a full-color icon gets the panel's
+# colored-icon size, and the icons beside it shift), in the theme's red and orange
+RECORDING_ICONS = ("xl-screenshot-recording-symbolic", "xl-screenshot-recording-dim-symbolic")
 RECORDING_FALLBACK = "media-record"
 BLINK_MS = 700
 # Our own apps: xl-Annotate opens a GIF or a video's still, but can't play it
@@ -38,6 +39,8 @@ THUMB_W, THUMB_H = 408, 300     # the default thumbnail's largest size (as in wi
 # window: on disk, so a crash doesn't lose it (the next start shows it again)
 HOLD_DIR = os.path.join(GLib.get_user_cache_dir(), "xl-screenshot", "recordings")
 VIDEO_EXTS = (".mp4", ".webm", ".gif", ".mkv")
+# An unsaved screenshot, kept here from closing to the next start (Keep Unsaved Capture)
+HELD_SHOT = os.path.join(GLib.get_user_cache_dir(), "xl-screenshot", "unsaved-screenshot.png")
 # How long "The last recording wasn't saved… Save It" stays before the
 # recording goes to the Trash
 NOTICE_SECONDS = 10
@@ -127,6 +130,7 @@ class VideoMixin:
         self._video_why_not = self._why_no_video()
         if self._video_why_not:
             self.capture_mode = "shot"
+        self.shot_saved = False         # the screenshot shown has been saved (since its last change)
         atexit.register(self._video_at_exit)
 
     def _why_no_video(self):
@@ -360,14 +364,7 @@ class VideoMixin:
         app = self.get_application()
         tray = getattr(app, "tray", None) if app is not None else None
         if HAS_XAPP:
-            if tray is not None and tray.icon is not None:
-                self._tray_was_visible = True
-                tray.icon.set_visible(False)        # one icon at a time
-            icon = XApp.StatusIcon()
-            icon.set_name("xl-screenshot-recording")
             self._led_names = tuple(tray_icon_name(n, RECORDING_FALLBACK) for n in RECORDING_ICONS)
-            icon.set_icon_name(self._led_names[0])
-            icon.connect("activate", lambda *a: self.stop_recording())
             menu = Gtk.Menu()
             stop = Gtk.MenuItem(label=_("Stop Recording"))
             stop.connect("activate", lambda *a: self.stop_recording())
@@ -376,8 +373,19 @@ class VideoMixin:
             menu.append(stop)
             menu.append(discard)
             menu.show_all()
-            icon.set_secondary_menu(menu)
-            icon.set_visible(True)
+            if tray is not None and tray.icon is not None:
+                # The tray icon itself becomes the light: no gap in the panel (see TrayIcon.begin_recording())
+                icon = tray.icon
+                tray.begin_recording(menu, self.stop_recording)
+                self._tray_was_visible = True
+                icon.set_icon_name(self._led_names[0])
+            else:
+                icon = XApp.StatusIcon()
+                icon.set_name("xl-screenshot-recording")
+                icon.set_icon_name(self._led_names[0])
+                icon.connect("activate", lambda *a: self.stop_recording())
+                icon.set_secondary_menu(menu)
+                icon.set_visible(True)
             self._recording_icon = icon
             self._recording_menu = menu
             if self._led_names[1] != RECORDING_FALLBACK:
@@ -411,19 +419,20 @@ class VideoMixin:
         if self._blink is not None:
             GLib.source_remove(self._blink)
             self._blink = None
-        if self._recording_icon is not None:
-            self._recording_icon.set_visible(False)
-            self._recording_icon = None
+        app = self.get_application()
+        tray = getattr(app, "tray", None) if app is not None else None
         if self._tray_was_visible:
+            # The tray icon was the light: back to itself, in place
             self._tray_was_visible = False
-            app = self.get_application()
-            tray = getattr(app, "tray", None) if app is not None else None
             if tray is not None and tray.icon is not None:
-                tray.icon.set_visible(True)
+                tray.end_recording()
+        elif self._recording_icon is not None:
+            self._recording_icon.set_visible(False)
+        self._recording_icon = None
 
     # ---- After recording: the window shows the video ----
 
-    def show_video(self, path, recovered=False):
+    def show_video(self, path, recovered=False, notice=True):
         """Show a recording in the window, waiting to be saved."""
         self.clear_video()
         frame, seconds = recorder.probe(path)
@@ -447,7 +456,8 @@ class VideoMixin:
         self.video_info.show()
         self._reset_player_bar()
         if recovered:
-            self.show_notice(_("Recovered from last time: this recording wasn't saved."))
+            if notice:
+                self.show_notice(_("Recovered from last time: this recording wasn't saved."))
         else:
             self.restore_window()
         for ms in (250, 800):
@@ -463,12 +473,37 @@ class VideoMixin:
                 self.resize(1, 1)
         return False
 
+    def keeping_unsaved(self):
+        """Keep Unsaved Capture: what wasn't saved is still there next time. (Not for the command line.)"""
+        return self.keeps_captures and self.config["keep_unsaved"]
+
     def recover_recording(self):
-        """At start: a recording left unsaved by a crash comes back."""
-        if self.video_path is None and self.active_pixbuf is None and self.recorder is None:
-            held = held_recordings()
-            if held:
-                self.show_video(held[0], recovered=True)
+        """At start: what was left unsaved last time comes back. With Keep Unsaved Capture, a recording
+        or a screenshot, as it was; without it, only a recording left by a crash, saying so."""
+        if self.video_path is not None or self.active_pixbuf is not None or self.recorder is not None:
+            return False
+        held = held_recordings()
+        shot = HELD_SHOT if os.path.exists(HELD_SHOT) else None
+        keep = self.keeping_unsaved()
+        if held:
+            self.show_video(held[0], recovered=True, notice=not keep)
+        elif shot and keep:
+            try:
+                pixbuf = GdkPixbuf.Pixbuf.new_from_file(shot)
+            except GLib.Error:
+                pixbuf = None
+            if pixbuf is not None:
+                # (Any marks are part of the picture now)
+                self.base_pixbuf = pixbuf
+                self.shapes = []
+                self.annotate_btn.show()
+                self.open_with_btn.hide()
+                self._show_pixbuf(pixbuf)
+        if shot:
+            try:
+                os.unlink(shot)     # it's in the window now; closing keeps it again
+            except OSError:
+                pass
         return False
 
     def _update_video_info(self):
@@ -567,8 +602,15 @@ class VideoMixin:
             self.player.stop()
             self.player = None
         self._finish_pending()
-        if self.video_path and not self.video_saved and os.path.exists(self.video_path):
+        keep = self.keeping_unsaved()
+        if self.video_path and not self.video_saved and os.path.exists(self.video_path) and not keep:
             trash(self.video_path)
+        if keep and self.video_path is None and self.active_pixbuf is not None and not self.shot_saved:
+            try:
+                os.makedirs(os.path.dirname(HELD_SHOT), exist_ok=True)
+                self.active_pixbuf.savev(HELD_SHOT, "png", [], [])
+            except (GLib.Error, OSError) as e:
+                print(f"Could not keep the screenshot: {e}")
         for path in self._let_go:
             if os.path.exists(path):
                 trash(path)

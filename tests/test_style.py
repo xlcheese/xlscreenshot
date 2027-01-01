@@ -277,9 +277,15 @@ tool(aw, "ellipse"); drag(aw.canvas, 20, 20, 120, 90)
 aw.done(); settle(0.3)
 check("ellipse comes back to xl-Screenshot as an editable mark", isinstance(sw.shapes[0], S.EllipseShape))
 
-# ---- xl-Screenshot: closing to the tray clears the capture ----
+# ---- xl-Screenshot: closing to the tray keeps an unsaved capture (Keep Unsaved Capture, on to start with) ----
 class FakeApp: tray = object()
 sw.get_application = lambda: FakeApp()
+sw.close(); settle(0.3)
+check("tray close, kept: window hidden, the capture and its marks still there",
+      not sw.get_visible() and sw.active_pixbuf is not None and len(sw.shapes) == 1)
+sw.present(); settle(0.3)
+# ---- ...and clears it with Keep Unsaved Capture off ----
+sw.menu_keep.set_active(False); settle()
 sw.close(); settle(0.3)
 check("tray close: window hidden", not sw.get_visible())
 check("tray close: capture forgotten", sw.active_pixbuf is None and sw.base_pixbuf is None and sw.shapes == [])

@@ -10,7 +10,7 @@ os.environ["XL_SCREENSHOT_MIC_SOURCE"] = "audiotestsrc is-live=true wave=sine fr
 subprocess.Popen(["openbox"], stderr=subprocess.DEVNULL); time.sleep(1)
 import gi
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, Gdk, GLib, Gio
+from gi.repository import Gtk, Gdk, GLib, Gio, GdkPixbuf
 from xlscreenshot import recorder, config
 from xlscreenshot.window import ScreenshotWindow
 from xlscreenshot import video_ui
@@ -396,7 +396,38 @@ check("a replaced recording that's on the clipboard isn't trashed", os.path.isfi
 Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text("something else", -1); settle(0.5)
 check("…until something else is copied: then to the Trash", trashed(copied) and not os.path.exists(copied))
 
-# ---- Quitting: the unsaved one goes to the Trash ----
+# ---- Quitting with Keep Unsaved Capture (on to start with): it's there next time ----
+check("Keep Unsaved Capture is on to start with", w.menu_keep.get_active() and saved().get("keep_unsaved", True))
+last = w.video_path
+w._video_at_exit()
+check("quitting keeps the unsaved recording", os.path.exists(last) and not trashed(last))
+w6 = ScreenshotWindow(); w6.show_all(); settle(1.0)
+check("…and the next start shows it, with no 'Recovered' note", w6.video_path == last and not w6.notice_box.get_visible())
+w6._video_at_exit(); w6.destroy(); settle()
+# A screenshot too, as a picture
+w.clear_video(notice=False); settle()
+pic = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 64, 48); pic.fill(0x00ff00ff)
+w.update_screenshot_buffer(pic); settle()
+w._video_at_exit()
+check("quitting keeps an unsaved screenshot", os.path.exists(video_ui.HELD_SHOT))
+w7 = ScreenshotWindow(); w7.show_all(); settle(1.0)
+check("…and the next start shows it", w7.active_pixbuf is not None and w7.video_path is None
+      and w7.active_pixbuf.get_width() == 64 and w7.annotate_btn.get_visible())
+w7.shot_saved = True; w7._video_at_exit(); w7.destroy(); settle()
+check("…but not once it's been saved", not os.path.exists(video_ui.HELD_SHOT))
+w.clear_capture(); settle()
+# Closing to the tray keeps it in the window
+w.update_screenshot_buffer(pic); settle()
+w.get_application = lambda: type("App", (), {"tray": object()})()
+w.on_delete_event(w, None); settle()
+check("closing to the tray keeps an unsaved capture", w.active_pixbuf is not None)
+del w.get_application
+w.show_all(); w.clear_capture(); settle()
+
+# ---- Without it: quitting puts the unsaved one in the Trash ----
+w.menu_keep.set_active(False); settle()
+check("turning it off saves that", saved()["keep_unsaved"] is False)
+w.show_video(held_copy("quit.mp4")); settle()
 last = w.video_path
 w._video_at_exit()
 check("quitting puts the unsaved recording in the Trash", trashed(last) and not os.path.exists(last))
