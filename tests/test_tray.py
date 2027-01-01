@@ -91,6 +91,58 @@ check("afterwards it's the tray icon again, in place", app.tray.icon is icon and
       and names[-1] == tray.tray_icon_name() and icon.get_secondary_menu() is app.tray.menu)
 del w.stop_recording; del icon.set_icon_name
 
+# ---- The recorder's tray icon: a second checkbox, independent of the first ----
+check("Show Recorder in System Tray is in the menu, off to start with",
+      w.menu_video_tray.get_label() == "Show Recorder in System Tray" and not w.menu_video_tray.get_active()
+      and app.video_tray is None)
+w.menu_video_tray.set_active(True); settle()
+check("tick it: a second icon, both shown", app.video_tray is not None and app.tray is not None
+      and app.video_tray.icon is not app.tray.icon and app.video_tray.icon.get_visible())
+check("…remembered", config.load_config()["show_video_tray"] is True)
+vlabels = [mi.get_label() for mi in app.video_tray.menu.get_children()
+           if not isinstance(mi, Gtk.SeparatorMenuItem) and mi.get_visible()]
+check("…its menu records", vlabels == ["Show xl-Screenshot", "Record", "Screen", "Window", "Selection", "Quit"])
+# Each icon does its own thing, whatever the window's switch says
+w.video_toggle.set_active(True); settle()
+w.close(); settle()
+app.tray.on_activate(app.tray.icon, 1, 0); settle(0.6)
+check("in Video mode, the screenshot icon's click still takes a screenshot", w.is_busy() and w.record_rect is None)
+sel = [t for t in Gtk.Window.list_toplevels() if t.get_title() == "xl-Screenshot Selection" and t.get_visible()]
+sel[0].on_cancel_clicked(None); settle()
+w.shot_toggle.set_active(True); settle()
+w.close(); settle()
+app.video_tray.on_activate(app.video_tray.icon, 1, 0); settle(0.6)
+check("in Shot mode, the recorder icon's click records", w.is_busy() and w.record_rect == w.start_recording)
+sel = [t for t in Gtk.Window.list_toplevels() if t.get_title() == "xl-Screenshot Selection" and t.get_visible()]
+sel[0].on_cancel_clicked(None); settle()
+w.close(); settle()
+app.tray.on_activate(app.tray.icon, 1, 0); settle(0.6)
+check("…and the one after that is a screenshot again (the recorder's choice doesn't stick)", w.record_rect is None)
+sel = [t for t in Gtk.Window.list_toplevels() if t.get_title() == "xl-Screenshot Selection" and t.get_visible()]
+sel[0].on_cancel_clicked(None); settle()
+# While recording: the recorder's icon is the light; the screenshot icon is left alone
+w.stop_recording = lambda: None
+shot_menu = app.tray.icon.get_secondary_menu()
+w._show_recording_icon(); settle()
+check("both shown: the recorder's icon becomes the light, the screenshot icon stays as it is",
+      w._recording_icon is app.video_tray.icon and app.tray.on_stop is None and app.video_tray.on_stop is not None
+      and app.tray.icon.get_secondary_menu() is shot_menu)
+w._hide_recording_icon(); settle()
+check("…and back afterwards", app.video_tray.on_stop is None and app.video_tray.icon.get_secondary_menu() is app.video_tray.menu)
+# Only the recorder's icon
+w.menu_tray.set_active(False); settle()
+check("the screenshot icon can be off while the recorder's is on", app.tray is None and app.video_tray is not None
+      and os.path.exists(tray.AUTOSTART_PATH))
+w._show_recording_icon(); settle()
+check("…then the recorder's icon is the light", w._recording_icon is app.video_tray.icon)
+w._hide_recording_icon(); settle()
+del w.stop_recording
+w.close(); settle()
+check("…and closing the window keeps running in the tray", not w.get_visible() and w.get_application() is app)
+w.present(); settle()
+w.menu_video_tray.set_active(False); w.menu_tray.set_active(True); settle()
+check("recorder's icon off again: gone", app.video_tray is None and app.tray is not None)
+
 # Tray menu Screen capture with the window hidden
 w.close(); settle()
 [mi for mi in app.tray.menu.get_children() if mi.get_label() == "Screen"][0].activate(); settle(0.8)

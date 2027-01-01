@@ -30,7 +30,8 @@ class ScreenshotApp(Gtk.Application):
         super().__init__(application_id=APP_ID,
                          flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self.window = None
-        self.tray = None
+        self.tray = None            # the screenshot tray icon
+        self.video_tray = None      # the recorder's tray icon
         self.command = launcher_command()
         self.add_main_option("selection", ord("s"), GLib.OptionFlags.NONE,
                              GLib.OptionArg.NONE,
@@ -73,10 +74,12 @@ class ScreenshotApp(Gtk.Application):
             self.window = ScreenshotWindow(application=self)
             if self.window.config["show_tray"]:
                 self.set_tray(True)
+            if self.window.config["show_video_tray"] and self.window.can_record():
+                self.set_video_tray(True)
 
         if not first_start and self.window.recorder is not None:
             self.window.stop_recording()    # starting it again stops a recording
-        elif options.get("tray") and self.tray is not None:
+        elif options.get("tray") and self.any_tray():
             if first_start:
                 return 0                  # at login: just the tray icon
             self.window.show_from_tray()
@@ -93,17 +96,27 @@ class ScreenshotApp(Gtk.Application):
 
     # ---- System tray ----
 
-    def set_tray(self, enabled):
-        """Show or remove the tray icon, and start (or not) at login."""
+    def any_tray(self):
+        return self.tray is not None or self.video_tray is not None
+
+    def set_tray(self, enabled, mode="shot"):
+        """Show or remove a tray icon (the screenshot one, or mode "video" the recorder's), and start (or
+        not) at login: while either is shown."""
+        attr = "tray" if mode == "shot" else "video_tray"
+        icon = getattr(self, attr)
         if enabled and HAS_XAPP:
-            if self.tray is None:
-                self.tray = TrayIcon(self.window, self.quit_from_tray)
-            set_autostart(True, self.command)
-        else:
-            if self.tray is not None:
-                self.tray.destroy()
-                self.tray = None
-            set_autostart(False, self.command)
+            if icon is None:
+                setattr(self, attr, TrayIcon(self.window, self.quit_from_tray, mode))
+        elif icon is not None:
+            icon.destroy()
+            setattr(self, attr, None)
+        set_autostart(self.any_tray(), self.command)
+
+    def set_video_tray(self, enabled):
+        self.set_tray(enabled, "video")
+
+    def tray_icons(self):
+        return [t for t in (self.tray, self.video_tray) if t is not None]
 
     def quit_from_tray(self):
         """Quit for real (closing the window only hides it while the tray is on)."""
@@ -118,9 +131,9 @@ class ScreenshotApp(Gtk.Application):
                 return                      # Cancel: keep everything open
             # (Keep: the annotations went to the screenshot and Annotate closed)
         w.cancel_delay()
-        if self.tray is not None:
-            self.tray.destroy()
-            self.tray = None
+        for icon in self.tray_icons():
+            icon.destroy()
+        self.tray = self.video_tray = None
         self.quit()
 
 

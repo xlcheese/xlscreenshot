@@ -145,6 +145,9 @@ class VideoMixin:
     def video_mode(self):
         return self.capture_mode == "video" and not self._video_why_not
 
+    def can_record(self):
+        return not self._video_why_not
+
     def _build_mode_switch(self):
         """Two flat buttons, a camera for pictures and a video camera for video: the chosen one shows
         pressed in, as header bar toggle buttons do in Mint-Y. (Not a linked pair: in Mint-Y's header bar
@@ -369,7 +372,12 @@ class VideoMixin:
 
     def _show_recording_icon(self):
         app = self.get_application()
-        tray = getattr(app, "tray", None) if app is not None else None
+        # The recorder's tray icon becomes the light if it's shown (the screenshot one is left alone), or
+        # else the screenshot one
+        tray = None
+        if app is not None:
+            tray = getattr(app, "video_tray", None) or getattr(app, "tray", None)
+        self._led_tray = tray
         if HAS_XAPP:
             self._led_names = tuple(tray_icon_name(n, RECORDING_FALLBACK) for n in RECORDING_ICONS)
             menu = Gtk.Menu()
@@ -426,8 +434,8 @@ class VideoMixin:
         if self._blink is not None:
             GLib.source_remove(self._blink)
             self._blink = None
-        app = self.get_application()
-        tray = getattr(app, "tray", None) if app is not None else None
+        tray = getattr(self, "_led_tray", None)
+        self._led_tray = None
         if self._tray_was_visible:
             # The tray icon was the light: back to itself, in place
             self._tray_was_visible = False

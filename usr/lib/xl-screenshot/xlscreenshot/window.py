@@ -134,6 +134,20 @@ class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
         self.menu_tray.connect("toggled", self.on_tray_toggled)
         menu.append(self.menu_tray)
 
+        self.menu_video_tray = Gtk.CheckMenuItem(label=_("Show Recorder in System Tray"))
+        self.menu_video_tray.set_active(self.config["show_video_tray"] and HAS_XAPP and self.can_record())
+        self.menu_video_tray.set_tooltip_text(
+            _("A second tray icon, for recording: click it to record a Selection. While recording, it's "
+              "the blinking light that stops it."))
+        if not HAS_XAPP:
+            self.menu_video_tray.set_sensitive(False)
+            self.menu_video_tray.set_tooltip_text(_("Needs Mint's tray support: sudo apt install gir1.2-xapp-1.0"))
+        elif not self.can_record():
+            self.menu_video_tray.set_sensitive(False)
+            self.menu_video_tray.set_tooltip_text(self._video_why_not)
+        self.menu_video_tray.connect("toggled", self.on_video_tray_toggled)
+        menu.append(self.menu_video_tray)
+
         menu.append(Gtk.SeparatorMenuItem())
 
         # Accurate: adjust the box with its handles, then Capture. Fast: the
@@ -372,13 +386,17 @@ class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
     def _begin_capture(self):
         self.stop_player()
         self._capturing = True
-        self.record_rect = self._recording_target()
+        mode, self._forced_mode = self._forced_mode, None
+        self.record_rect = self._recording_target(mode)
         self.hide()
 
-    def _recording_target(self):
+    _forced_mode = None     # "shot" or "video" for the next capture, from a tray icon
+
+    def _recording_target(self, mode=None):
         """What takes the rectangle when recording (see record_rect), or None
-        to take a picture."""
-        return self.start_recording if self.video_mode() else None
+        to take a picture. mode: "shot" or "video" (a tray icon's), else the switch's."""
+        video = (mode == "video" and self.can_record()) if mode else self.video_mode()
+        return self.start_recording if video else None
 
     def _service(self):
         """Cinnamon's screenshot service, unless recording: it only takes
@@ -540,8 +558,18 @@ class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
     # ---- System tray ----
 
     def tray_is_on(self):
+        """Whether a tray icon (either) keeps xl-Screenshot running with the window closed."""
         app = self.get_application()
-        return bool(app is not None and getattr(app, "tray", None) is not None)
+        return bool(app is not None and (getattr(app, "tray", None) is not None
+                                         or getattr(app, "video_tray", None) is not None))
+
+    def on_video_tray_toggled(self, menu_item):
+        enabled = menu_item.get_active()
+        self.config["show_video_tray"] = enabled
+        save_config(self.config)
+        app = self.get_application()
+        if app is not None and hasattr(app, "set_video_tray"):
+            app.set_video_tray(enabled)
 
     def on_tray_toggled(self, menu_item):
         enabled = menu_item.get_active()
@@ -631,11 +659,14 @@ class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
         else:
             self.present()
 
-    def tray_capture(self, kind):
-        """Start a capture from the tray icon (works with the window hidden)."""
+    def tray_capture(self, kind, mode=None):
+        """Start a capture from a tray icon (works with the window hidden). mode: "shot" or "video", what
+        that icon does, whichever mode the window's switch is in; None for the switch's."""
         if self.is_busy():
             self.present_current()
-        elif kind == "screens":
+            return
+        self._forced_mode = mode
+        if kind == "screens":
             self.on_screens_capture_clicked(None)
         elif kind == "screen":
             self.on_screen_capture_clicked(None)
@@ -761,8 +792,7 @@ class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
                 self.screens_btn.get_child().get_children()[0].set_from_surface(icon)
         self.screens_btn.set_visible(self.multi_monitor)
         app = self.get_application()
-        tray = getattr(app, "tray", None) if app is not None else None
-        if tray is not None:
+        for tray in (app.tray_icons() if app is not None and hasattr(app, "tray_icons") else []):
             tray.show_screens(self.multi_monitor)
 
     def _monitor_for_screen(self):

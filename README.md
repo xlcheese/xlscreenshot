@@ -247,8 +247,8 @@ The saved file's path is printed. Exit status: 0 saved, 1 nothing captured
 **Recording video in the window (X11):** flip the switch in the middle of
 the header bar from the camera to the video camera, then use Screens, Screen,
 Window or Selection as usual: after the delay, recording starts instead of a
-picture. A blinking red light takes the tray icon's place (or appears, if the
-tray is off), with the time so far in its tooltip: click it to stop, or
+picture. A blinking red light takes the place of the recorder's tray icon
+(or the screenshot one, if only that is shown; or appears, if neither is), with the time so far in its tooltip: click it to stop, or
 right-click for *Stop and Discard*. Running `xl-screenshot --stop`, or starting
 xl-Screenshot again, stops it too, so a keyboard shortcut works.
 
@@ -306,11 +306,14 @@ possible on Cinnamon Wayland yet: Linux Mint plans to make it possible in Mint
 28.
 
 **System tray (optional):** turn on *Show in System Tray* in xl-Screenshot's
-menu. Clicking the tray icon starts a Selection capture; right-clicking it
-offers Show, Screen, Window, Selection and Quit. While it's on, closing the
+menu. Clicking the tray icon starts a Selection screenshot; right-clicking it
+offers Show, Screen, Window, Selection and Quit. *Show Recorder in System Tray*
+adds a second icon (a record button in the selection frame) that records
+instead; either can be on without the other, and each does its own thing
+whichever mode the window's switch is in. While either is on, closing the
 window only hides it, and xl-Screenshot starts at login
-(`~/.config/autostart/io.github.xlcheese.XlScreenshot.desktop`). Turning it
-off removes the icon and the login entry. Needs `gir1.2-xapp-1.0` (part of Mint).
+(`~/.config/autostart/io.github.xlcheese.XlScreenshot.desktop`). Turning both
+off removes the icons and the login entry. Needs `gir1.2-xapp-1.0` (part of Mint).
 
 Only one copy runs at a time; starting it again brings up the window that is
 already open.

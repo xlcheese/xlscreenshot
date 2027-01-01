@@ -14,7 +14,7 @@ from gi.repository import GLib, Gtk
 
 from xlshared.ui import ICONS_DIR
 from xlshared.i18n import _
-from .config import APP_ID, APP_NAME, APP_FALLBACK_ICON
+from .config import APP_ID, APP_NAME, APP_FALLBACK_ICON, RECORDER_NAME
 
 try:
     gi.require_version("XApp", "1.0")
@@ -29,6 +29,9 @@ except (ValueError, ImportError):
 # given as a file, an icon shows up black, or not at all.
 TRAY_ICON = "xl-screenshot-tray-symbolic"
 TRAY_FALLBACK_ICON = "applets-screenshooter-symbolic"
+# The recorder's icon: the same frame, with a record button inside
+VIDEO_TRAY_ICON = "xl-screenshot-tray-video-symbolic"
+VIDEO_TRAY_FALLBACK_ICON = "media-record-symbolic"
 
 AUTOSTART_DIR = os.path.join(GLib.get_user_config_dir(), "autostart")
 AUTOSTART_PATH = os.path.join(AUTOSTART_DIR, f"{APP_ID}.desktop")
@@ -70,20 +73,35 @@ def tray_icon_name(name=TRAY_ICON, fallback=TRAY_FALLBACK_ICON):
 
 
 class TrayIcon:
-    """The icon in the panel's tray. `window` is the ScreenshotWindow."""
+    """An icon in the panel's tray. `window` is the ScreenshotWindow. mode: "shot", the screenshot icon
+    (a click takes a Selection screenshot), or "video", the recorder's (a click records a Selection),
+    whichever mode the window's switch is in. Each can be shown on its own, or both."""
 
-    def __init__(self, window, on_quit):
+    mode = "shot"
+
+    def __init__(self, window, on_quit, mode="shot"):
         self.window = window
         self.on_quit = on_quit
+        self.mode = mode
         self.icon = XApp.StatusIcon()
-        self.icon.set_name(APP_ID)
-        self.icon.set_icon_name(tray_icon_name())
-        self.icon.set_tooltip_text(APP_NAME + "\n" + _("Click for a Selection capture"))
+        self.icon.set_name(APP_ID if mode == "shot" else APP_ID + ".Recorder")
+        self.icon.set_icon_name(self.icon_name())
+        self.icon.set_tooltip_text(self.tooltip())
         self.menu = self._build_menu()
         self.icon.set_secondary_menu(self.menu)      # right-click
         self.icon.connect("activate", self.on_activate)
         self.icon.set_visible(True)
         self.on_stop = None         # while recording: what a click does (stop)
+
+    def icon_name(self):
+        if self.mode == "video":
+            return tray_icon_name(VIDEO_TRAY_ICON, VIDEO_TRAY_FALLBACK_ICON)
+        return tray_icon_name()
+
+    def tooltip(self):
+        if self.mode == "video":
+            return RECORDER_NAME + "\n" + _("Click to record a Selection")
+        return APP_NAME + "\n" + _("Click for a Selection capture")
 
     def begin_recording(self, menu, on_stop):
         """While recording, this same icon is the recording light (see video_ui): its picture, tooltip,
@@ -93,8 +111,8 @@ class TrayIcon:
 
     def end_recording(self):
         self.on_stop = None
-        self.icon.set_icon_name(tray_icon_name())
-        self.icon.set_tooltip_text(APP_NAME + "\n" + _("Click for a Selection capture"))
+        self.icon.set_icon_name(self.icon_name())
+        self.icon.set_tooltip_text(self.tooltip())
         self.icon.set_secondary_menu(self.menu)
 
     def _build_menu(self):
@@ -109,10 +127,15 @@ class TrayIcon:
         # Translators: {name} is the program name, xl-Screenshot
         item(_("Show {name}").format(name=APP_NAME), self.window.show_from_tray)
         menu.append(Gtk.SeparatorMenuItem())
-        self.screens_item = item(_("Screens"), lambda: self.window.tray_capture("screens"))
-        item(_("Screen"), lambda: self.window.tray_capture("screen"))
-        item(_("Window"), lambda: self.window.tray_capture("window"))
-        item(_("Selection"), lambda: self.window.tray_capture("selection"))
+        if self.mode == "video":
+            heading = Gtk.MenuItem(label=_("Record"))
+            heading.set_sensitive(False)
+            menu.append(heading)
+        mode = self.mode
+        self.screens_item = item(_("Screens"), lambda: self.window.tray_capture("screens", mode))
+        item(_("Screen"), lambda: self.window.tray_capture("screen", mode))
+        item(_("Window"), lambda: self.window.tray_capture("window", mode))
+        item(_("Selection"), lambda: self.window.tray_capture("selection", mode))
         menu.append(Gtk.SeparatorMenuItem())
         item(_("Quit"), self.on_quit)
         menu.show_all()
@@ -129,7 +152,7 @@ class TrayIcon:
             if self.on_stop is not None:
                 self.on_stop()
             else:
-                self.window.tray_capture("selection")
+                self.window.tray_capture("selection", self.mode)
 
     def destroy(self):
         if self.icon is not None:

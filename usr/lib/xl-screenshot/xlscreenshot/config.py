@@ -38,7 +38,8 @@ DEFAULT_CONFIG = {
     "last_save_dir": "",
     "delay_sec": 0,
     "include_pointer": False,
-    "show_tray": False,
+    "show_tray": False,        # the screenshot tray icon (click: a Selection screenshot)
+    "show_video_tray": False,  # the recorder's tray icon (click: record a Selection)
     "include_shadow": False,   # Window captures with the window's shadow (Cinnamon's service)
     "fast_selection": False,   # Selection captures as soon as you let go (no handles or buttons)
     "tray_offered": False,     # the one-time "keep it in the tray?" question was asked

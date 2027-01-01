@@ -335,7 +335,7 @@ class Capture:
             def _show_error(self, text, secondary):
                 _error(f"{text}. {secondary}")
 
-            def _recording_target(self):
+            def _recording_target(self, mode=None):
                 return cli.start_recording if args.record else None
 
             def recover_recording(self):
