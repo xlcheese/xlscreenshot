@@ -93,6 +93,25 @@ was = w.menu_pointer.get_active()
 w.buffet.close(); w._on_menu_chosen("Options → Include Pointer", None); settle(0.3)
 check("choosing an item does what the item does", w.menu_pointer.get_active() != was)
 w.menu_pointer.set_active(was); settle()
+# Ticks and choices leave it open, so several can be changed in one go
+w.menu_button.set_active(True); settle(0.4)
+def bitem(path): return next(i for c in w.buffet.columns for i in c.items if " → ".join(i.path) == path)
+was = w.menu_pointer.get_active()
+w.buffet.activate(bitem("Options → Include Pointer")); settle(0.3)
+check("ticking Include Pointer in the menu changes it, and the menu stays open",
+      w.menu_pointer.get_active() != was and w.buffet.is_open and bitem("Options → Include Pointer").toggle.active != was)
+w.buffet.activate(bitem("Options → Include Pointer")); settle(0.3)
+w.buffet.activate(bitem("Video → GIF, 15 fps (For Sharing)")); settle(0.3)
+check("choosing GIF: still open, GIF ticked, MP4 unticked",
+      w.buffet.is_open and w.current_preset() == "gif" and bitem("Video → GIF, 15 fps (For Sharing)").toggle.active
+      and not bitem("Video → MP4, 60 fps (Smoothest)").toggle.active)
+check("…and Sound greys out right away, saying why", not bitem("Sound → Record Microphone").enabled
+      and "GIF" in (bitem("Sound → Record Microphone").get_tooltip_text() or ""))
+w.buffet.activate(bitem("Video → MP4, 60 fps (Smoothest)")); settle(0.3)
+check("back to MP4: Sound can be chosen again", bitem("Sound → Record Microphone").enabled)
+esc = Gdk.Event.new(Gdk.EventType.KEY_PRESS); esc.keyval = Gdk.KEY_Escape; esc.state = 0
+w.buffet.on_key_press(w.buffet.popup, esc); settle()
+check("Escape closes it", not w.buffet.is_open and not w.menu_button.get_active())
 ev = Gdk.Event.new(Gdk.EventType.KEY_PRESS); ev.keyval = Gdk.KEY_F10; ev.state = 0
 w.on_key_press(w, ev); settle(0.3)
 check("F10 opens it", w.buffet.is_open)

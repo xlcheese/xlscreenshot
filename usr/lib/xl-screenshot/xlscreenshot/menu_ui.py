@@ -78,6 +78,7 @@ class BuffetMenuMixin:
             self.buffet.set_rows(buffet.ROWS_STACKED)
             self.buffet.set_shortcuts(buffet.SHORTCUTS_SHOW)
             self.buffet.set_disabled(disabled)
+            self.buffet.set_toggles_stay_open(True)     # it's mostly settings: tick several in one go
             self.buffet_shape = shape
         self.buffet_items = items
         self.buffet.set_tooltips(tooltips)
@@ -100,8 +101,27 @@ class BuffetMenuMixin:
 
     def _on_menu_chosen(self, path, _accel):
         item = self.buffet_items.get(path)
-        if item is not None:
+        if item is None:
+            return
+        if self.buffet is not None and self.buffet.is_open:
+            # A setting, with the menu still open: change it now, then show what that changed (choosing GIF
+            # greys out Sound)
+            item.activate()
+            self._sync_open_menu()
+        else:
             GLib.idle_add(lambda: item.activate() and False)    # once the menu has closed
+
+    def _sync_open_menu(self):
+        """The open menu's ticks, greyed-out items and tooltips, from the Gtk items."""
+        active, disabled, tooltips = {}, set(), {}
+        for title, menu in self.menu_parts:
+            for entry in self._menu_entries(menu, [buffet.plain(title)], {}, disabled, tooltips):
+                if entry[0] in ("check", "file"):
+                    label = entry[1] if entry[0] == "file" else buffet.plain(entry[1])
+                    active[" → ".join([buffet.plain(title), label])] = entry[3]
+        self.buffet.set_active(active)
+        self.buffet.set_disabled(disabled)
+        self.buffet.set_tooltips(tooltips)
 
     def menu_key(self, event):
         """F10 opens the menu, as it would a menu bar."""

@@ -2,7 +2,8 @@
 # (release 0.1.1, with the Buffet button's side, the packed rows from 0.1.4, and xl-Calculator's Wayland
 # mode), by the same author and under the same license (GPL-3.0-or-later). Changes there are copied here.
 # Left out here: the settings dialog (xl-Screenshot's menu has a set layout). Added here: tooltips on items
-# (BuffetMenu.set_tooltips()).
+# (BuffetMenu.set_tooltips()), and check boxes and radio buttons that leave the menu open, for a menu of
+# settings (BuffetMenu.set_toggles_stay_open(), BuffetMenu.set_active()).
 """Buffet menu: every menu of a GTK 3 application at once, in rows of columns, in a pop-up under its header bar.
 
 The library that Buffet Menu (buffet_menu.py) uses: the buffet menu itself (BuffetMenu), with its settings and
@@ -430,6 +431,8 @@ class BuffetMenu:
         self.header = header
         self.on_chosen = on_chosen
         self.on_opened = on_opened
+        # Whether choosing a check box or radio button item leaves the menu open (see set_toggles_stay_open())
+        self.toggles_stay_open = False
         self.layout = layout
         self.fixed_per_row = fixed_per_row
         self.width = WIDTH_WINDOW
@@ -650,6 +653,21 @@ class BuffetMenu:
         self.disabled = set(paths)
         for item in self.main_items() + [item for level in self.levels for item in level.column.items]:
             item.set_enabled(" → ".join(item.path) not in self.disabled)
+
+    def set_toggles_stay_open(self, stay_open):
+        """For a menu of settings: choosing a check box or radio button item ticks it and leaves the menu open,
+        so several can be changed in one go; on_chosen is called at once. The menu closes as usual when an
+        ordinary item is chosen, on a click outside it, on Escape, or on the Buffet button. The application
+        can then show what the change did to other items with set_active(), set_disabled() and set_tooltips()."""
+        self.toggles_stay_open = stay_open
+
+    def set_active(self, active):
+        """Ticks and unticks check box and radio button items, by their paths ("Sound → Record Microphone"):
+        {path: True or False}. Items not named are left as they are."""
+        for item in self.main_items() + [item for level in self.levels for item in level.column.items]:
+            state = active.get(" → ".join(item.path))
+            if item.toggle is not None and state is not None and item.toggle.active != state:
+                item.toggle.set_active(state)
 
     def set_tooltips(self, tooltips):
         """Tooltips for items, by their paths ("Video → GIF"), such as why one is greyed out."""
@@ -1075,6 +1093,10 @@ class BuffetMenu:
                     other.toggle.set_active(other is item)
         elif item.toggle:
             item.toggle.set_active(not item.toggle.active)
+        if item.toggle is not None and self.toggles_stay_open:
+            # A setting: ticked in place, and the menu stays open for the next one
+            self.on_chosen(" → ".join(item.path), item.accel)
+            return
         self.close()
         self.on_chosen(" → ".join(item.path), item.accel)
 
