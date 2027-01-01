@@ -160,6 +160,7 @@ need = w.preview_area.get_size_request()
 check("…and the thumbnail has all the room it needs (not cut off at the bottom)",
       w.preview_area.get_allocated_height() >= need.height and w.preview_area.get_allocated_width() >= need.width)
 path = w.video_path
+
 check("the video waits, not saved yet, as an MP4", path and os.path.dirname(path) == HOLD_DIR
       and path.endswith(".mp4") and not w.video_saved)
 check("…and the line under it says so", "Not saved yet" in w.video_info.get_text())
@@ -480,5 +481,33 @@ check("…saying what to install", "gstreamer1.0-plugins-ugly" in (w3.video_pres
 check("…and WebM is used instead", w3.current_preset() == "webm-30")
 recorder.available_formats = real
 w3.destroy()
+
+# ---- A wide screenshot, then a tall recording: the thumbnail's new size was set while it was hidden
+# (behind the spinner), and the window kept the screenshot's height, cutting the video's thumbnail off ----
+w7 = ScreenshotWindow(); w7.present(); settle()
+w7.video_toggle.set_active(True); settle()
+w7.update_screenshot_buffer(GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 1200, 600)); settle(0.5)
+w7._begin_capture(); settle(0.5)
+w7.start_recording((100, 50, 500, 720)); settle(1.5)
+w7.stop_recording()
+check("a tall recording after a wide screenshot: shown", wait(lambda: w7.video_path is not None, 30))
+settle(1.0)
+check("…with its thumbnail's full height, not the screenshot's", w7.preview_area.get_size_request().height == 302
+      and w7.preview_area.get_preferred_height()[0] == 302 and w7.preview_area.get_allocated_height() >= 302)
+# Cinnamon can leave it behind the window that was recorded: a moment "always on top" brings it in front
+other = Gtk.Window(title="in front"); other.set_default_size(700, 800); other.show_all(); settle(0.5)
+def stacking():
+    out = subprocess.run(["xprop", "-root", "_NET_CLIENT_LIST_STACKING"], capture_output=True, text=True).stdout
+    return [int(x, 16) for x in out.split("#")[-1].replace(",", " ").split()] if "#" in out else []
+def in_front():
+    ids = stacking(); a, b = w7.get_window().get_xid(), other.get_window().get_xid()
+    return a in ids and b in ids and ids.index(a) > ids.index(b)
+w7.get_window().lower(); other.present(); settle(0.5)
+behind = not in_front()
+w7._make_sure_in_front(); settle(0.6)
+check("left behind another window, it's brought in front", behind and in_front())
+check("…and isn't left always on top", not (w7.get_window().get_state() & Gdk.WindowState.ABOVE))
+other.destroy()
+w7.clear_video(notice=False); w7.destroy(); settle()
 
 print("FAILURES:", fails or "none")

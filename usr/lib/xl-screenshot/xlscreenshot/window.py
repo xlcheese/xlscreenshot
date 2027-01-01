@@ -29,6 +29,7 @@ from .menu_ui import BuffetMenuMixin
 # Largest default thumbnail. The width also sets the window's minimum width.
 THUMB_DEFAULT_MAX_W = 408
 THUMB_DEFAULT_MAX_H = 300
+FRONT_CHECK_MS = 350    # after coming back, how long before checking it really came to the front
 
 # Capture button icons (our own symbolic SVGs, so they follow the theme's
 # text color), with a stock icon in case ours can't be found
@@ -422,6 +423,7 @@ class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
             def again(*_args):
                 self.disconnect(handler)
                 GLib.idle_add(lambda: (self.bring_to_front(), False)[1])
+                GLib.timeout_add(FRONT_CHECK_MS, self._make_sure_in_front)
                 return False
             handler = self.connect("map-event", again)
         gdk_window = self.get_window()
@@ -435,6 +437,16 @@ class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
             except (ImportError, ValueError):
                 pass
         self.present()
+
+    def _make_sure_in_front(self):
+        """Shortly after coming back: Cinnamon sometimes still keeps it behind the window you were using
+        (after a recording), even with the focus. Being "always on top" for a moment, which it doesn't
+        refuse, brings it in front; then it's an ordinary window again."""
+        if self.get_visible():
+            self.set_keep_above(True)
+            self.bring_to_front()
+            GLib.timeout_add(150, lambda: (self.set_keep_above(False), False)[1])
+        return False
 
     # ---- Thumbnail ----
 
@@ -1038,14 +1050,17 @@ class ScreenshotWindow(VideoMixin, BuffetMenuMixin, Gtk.ApplicationWindow):
         self.thumb_scale = min(1.0, max_w / img_w, THUMB_DEFAULT_MAX_H / img_h)
         thumb_w = max(1, round(img_w * self.thumb_scale))
         thumb_h = max(1, round(img_h * self.thumb_scale))
+        # Shown first: a size set while it's hidden (after a recording's spinner) can be missed, so the
+        # window kept the last capture's height and cut this one off at the bottom
+        self.preview_area.show()
         self.preview_area.set_size_request(thumb_w + 2, thumb_h + 2)
+        self.preview_area.queue_resize()
 
         # Clear the old 1:1 limit and snap back to the default size
         self._max_size_hint = None
         self.set_geometry_hints(None, None, 0)
         self.resize(1, 1)  # shrink to the minimum, which fits the default thumbnail
 
-        self.preview_area.show()
         self.preview_area.queue_draw()
 
     # ---- Annotate ----
