@@ -335,10 +335,14 @@ class VideoMixin:
         self.copy_btn.set_sensitive(False)
         self.finishing_label.set_text(_("Making the GIF…") if self.recorder.fmt == "gif"
                                       else _("Finishing the video…"))
-        # About the size the thumbnail will be, so the window doesn't jump much
+        # About the size the thumbnail, its player bar and its info line will be, so the window
+        # hardly needs to change size when the video shows (a window that has just come back can miss
+        # being asked to grow, which cut off the bottom of the thumbnail)
         _x, _y, w, h = self.recorder.rect
         scale = min(1.0, THUMB_W / max(w, 1), THUMB_H / max(h, 1))
-        self.finishing_box.set_size_request(max(160, round(w * scale)), max(120, round(h * scale)))
+        below = (self.player_bar.get_preferred_height()[1] + self.video_info.get_preferred_height()[1]
+                 + 2 * self.main_box.get_spacing())
+        self.finishing_box.set_size_request(max(160, round(w * scale)), max(120, round(h * scale)) + below)
         self._max_size_hint = None
         self.set_geometry_hints(None, None, 0)
         self.resize(1, 1)
@@ -446,6 +450,18 @@ class VideoMixin:
             self.show_notice(_("Recovered from last time: this recording wasn't saved."))
         else:
             self.restore_window()
+        for ms in (250, 800):
+            GLib.timeout_add(ms, self._fit_window)
+
+    def _fit_window(self):
+        """If the window missed being asked to grow (it's smaller than what it holds), ask again."""
+        if self.get_visible() and self.active_pixbuf is not None:
+            needed = self.get_preferred_size()[0]
+            if (self.get_allocated_height() < needed.height or self.get_allocated_width() < needed.width):
+                self._max_size_hint = None
+                self.set_geometry_hints(None, None, 0)
+                self.resize(1, 1)
+        return False
 
     def recover_recording(self):
         """At start: a recording left unsaved by a crash comes back."""

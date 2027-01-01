@@ -132,6 +132,10 @@ Gdk.pixbuf_get_from_window(win, 0, 0, win.get_width(), win.get_height()).savev(
     os.path.join(helpers.PICTURES, "record-finishing.png"), "png", [], [])
 check("stopping brings the window back with the video", wait(lambda: w.video_path is not None, 30) and w.get_visible())
 check("…and the spinner goes", not w.finishing_box.get_visible() and w.player_bar.get_visible())
+settle(1.0)
+need = w.preview_area.get_size_request()
+check("…and the thumbnail has all the room it needs (not cut off at the bottom)",
+      w.preview_area.get_allocated_height() >= need.height and w.preview_area.get_allocated_width() >= need.width)
 path = w.video_path
 check("the video waits, not saved yet, as an MP4", path and os.path.dirname(path) == HOLD_DIR
       and path.endswith(".mp4") and not w.video_saved)
