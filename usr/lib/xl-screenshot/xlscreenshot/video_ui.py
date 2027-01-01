@@ -97,34 +97,6 @@ def format_size(nbytes):
     return _("{n} KB").format(n=max(1, nbytes // 1024))
 
 
-# Header bar buttons are flat in Mint-Y (no outline until pointed at), so the switch's two buttons
-# looked like two loose icons: an outline around both, with a line between them, makes them one
-# switch. The theme's own colors, so it suits light and dark themes.
-MODE_SWITCH_CSS = b"""
-.xl-mode-switch button {
-    border: 1px solid @borders;
-    border-radius: 0;
-    box-shadow: none;
-}
-.xl-mode-switch button:first-child { border-radius: 4px 0 0 4px; border-right-width: 0; }
-.xl-mode-switch button:last-child { border-radius: 0 4px 4px 0; }
-.xl-mode-switch button:checked { background-image: none; background-color: alpha(currentColor, 0.15); }
-.xl-mode-switch button:checked:hover { background-color: alpha(currentColor, 0.2); }
-"""
-_mode_switch_styled = False
-
-
-def _style_mode_switch():
-    global _mode_switch_styled
-    if _mode_switch_styled:
-        return
-    _mode_switch_styled = True
-    provider = Gtk.CssProvider()
-    provider.load_from_data(MODE_SWITCH_CSS)
-    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), provider,
-                                             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-
-
 class VideoMixin:
     """Video for ScreenshotWindow. Needs: config, include_pointer, wayland,
     _capturing, restore_window(), _show_error(), _show_pixbuf(), and the
@@ -170,16 +142,16 @@ class VideoMixin:
         return self.capture_mode == "video" and not self._video_why_not
 
     def _build_mode_switch(self):
-        """Two joined buttons: a camera for pictures, a video camera for video."""
-        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-        box.get_style_context().add_class("linked")
-        box.get_style_context().add_class("xl-mode-switch")
-        _style_mode_switch()
+        """Two flat buttons, a camera for pictures and a video camera for video: the chosen one shows
+        pressed in, as header bar toggle buttons do in Mint-Y. (Not a linked pair: in Mint-Y's header bar
+        those don't join up.)"""
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=2)
         self.shot_toggle = Gtk.RadioButton()
         self.video_toggle = Gtk.RadioButton.new_from_widget(self.shot_toggle)
         for button, icon, tip in ((self.shot_toggle, SHOT_ICON, _("Screenshot")),
                                   (self.video_toggle, VIDEO_ICON, _("Video"))):
             button.set_mode(False)          # a button, not a radio circle
+            button.set_relief(Gtk.ReliefStyle.NONE)     # flat, in every theme
             button.set_image(Gtk.Image.new_from_icon_name(themed_icon_name(*icon), Gtk.IconSize.BUTTON))
             button.set_tooltip_text(tip)
             box.pack_start(button, False, False, 0)
