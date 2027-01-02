@@ -265,6 +265,7 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         menu_button.set_image(Gtk.Image.new_from_icon_name("open-menu-symbolic", Gtk.IconSize.MENU))
         menu_button.set_popup(menu)
         hb.pack_end(menu_button)
+        self.menu_button = menu_button
 
         # ---- Tool bar ----
         toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -883,18 +884,22 @@ class AnnotateWindow(Gtk.ApplicationWindow):
                                             "JPEG, which has no transparency; Current Color is the fill "
                                             "color, or the line color when there's no fill."))
         grid.attach(fill_label, 0, 8, 1, 1)
-        grid.attach(self.resize_fill, 1, 8, 2, 1)
+        grid.attach(self.resize_fill, 1, 8, 1, 1)     # as wide as Center, and the boxes above
         self.resize_size_widgets += [self.resize_center, fill_label, self.resize_fill]
 
-        buttons = Gtk.Box(spacing=6, halign=Gtk.Align.END)
+        buttons = Gtk.Box(spacing=6)
+        self.resize_reset = Gtk.Button(label=_("Reset"))
+        self.resize_reset.set_tooltip_text(_("Back to the picture's own size"))
+        self.resize_reset.connect("clicked", lambda b: self._reset_resize())
+        buttons.pack_start(self.resize_reset, False, False, 0)
         cancel = Gtk.Button(label=_("Cancel"))
         cancel.connect("clicked", lambda b: pop.popdown())
         self.resize_apply = Gtk.Button(label=_("Resize"))
         self.resize_apply.get_style_context().add_class("suggested-action")
         self.resize_apply.set_can_default(True)
         self.resize_apply.connect("clicked", lambda b: self.apply_resize())
-        buttons.pack_start(cancel, False, False, 0)
-        buttons.pack_start(self.resize_apply, False, False, 0)
+        buttons.pack_end(self.resize_apply, False, False, 0)
+        buttons.pack_end(cancel, False, False, 0)
         grid.attach(buttons, 0, 9, 3, 1)
         grid.show_all()
         pop.add(grid)
@@ -908,7 +913,8 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         self.resize_pct.connect("value-changed", self._on_resize_changed, "percent")
         self.resize_x.connect("value-changed", self._on_offset_changed)
         self.resize_y.connect("value-changed", self._on_offset_changed)
-        self.resize_size_mode.connect("toggled", lambda b: (self._show_resize_mode(), self._queue_preview()))
+        # Each mode starts from the picture's own size: 60% means something else in each
+        self.resize_size_mode.connect("toggled", lambda b: self._reset_resize())
         pop.connect("show", lambda p: self._reset_resize())
         # What it would do, on the image, while the popover is open; put back if it's closed without Resize
         self._preview_timer = None
@@ -927,7 +933,8 @@ class AnnotateWindow(Gtk.ApplicationWindow):
             widget.set_visible(self.resizing_canvas())
 
     def _reset_resize(self):
-        """Opening the popover: start from the image's own size (the mode stays as it was last time)."""
+        """Start from the image's own size: opening the popover, switching Scale / Size, or Reset (the mode
+        stays as it was last time)."""
         if not self.canvas.has_image():
             return
         self._resize_syncing = True
@@ -946,6 +953,7 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         # ...and the labels' column too, so the boxes stay where they are
         self.resize_labels[0].set_size_request(max(l.get_preferred_width()[1] for l in self.resize_labels), -1)
         self._show_resize_mode()
+        self._queue_preview()       # (at its own size: nothing to preview)
         self.resize_apply.grab_default()
 
     def _center_resize_offsets(self, from_now_on=False):
@@ -1160,6 +1168,24 @@ class AnnotateWindow(Gtk.ApplicationWindow):
             self.done_btn.set_sensitive(has_image)
         else:
             self.empty_label.set_visible(not has_image)
+        if cropping:
+            # While cropping, only Crop itself (its button, and its popover's Crop and Cancel) and the
+            # zoom: another popover, a tool or a save in the middle of a crop only confuses
+            for child in self.toolbar.get_children():
+                child.set_sensitive(child is self.image_tools)
+            for child in self.image_tools.get_children():
+                child.set_sensitive(child is self.tool_buttons["crop"])
+            self.sidebar.set_sensitive(False)
+            for btn in self.file_buttons + [self.menu_button] + ([self.done_btn] if self.embedded else []):
+                btn.set_sensitive(False)
+            if not self.embedded:
+                self.file_group.get_children()[0].set_sensitive(False)      # Open
+        else:
+            for child in self.image_tools.get_children():
+                child.set_sensitive(True)
+            self.menu_button.set_sensitive(True)
+            if not self.embedded:
+                self.file_group.get_children()[0].set_sensitive(True)
         star = "*" if self.modified else ""
         # Just the image name (the app name only while there's no image)
         self.set_title(f"{star}{self.doc_name}" if has_image else APP_NAME)
@@ -1391,6 +1417,13 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         ctrl = bool(event.state & Gdk.ModifierType.CONTROL_MASK)
         shift = bool(event.state & Gdk.ModifierType.SHIFT_MASK)
         key = Gdk.keyval_to_lower(event.keyval)
+
+        if self.canvas.tool == "crop" and self.canvas.has_image():
+            # Cropping: only its own keys (Enter, Esc) and zooming
+            zoom_keys = (Gdk.KEY_plus, Gdk.KEY_equal, Gdk.KEY_KP_Add, Gdk.KEY_minus, Gdk.KEY_KP_Subtract,
+                         Gdk.KEY_0, Gdk.KEY_KP_0, Gdk.KEY_1, Gdk.KEY_KP_1)
+            if not (key in (Gdk.KEY_Escape, Gdk.KEY_Return, Gdk.KEY_KP_Enter) or (ctrl and key in zoom_keys)):
+                return True
 
         if ctrl and key == Gdk.KEY_z:
             self.canvas.redo() if shift else self.canvas.undo()

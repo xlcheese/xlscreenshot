@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xl-Screenshot 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/xlcheese/xlscreenshot/issues\n"
-"POT-Creation-Date: 2027-01-02 01:07+0000\n"
+"POT-Creation-Date: 2027-01-02 03:44+0000\n"
 "PO-Revision-Date: 2026-11-06 14:48+0000\n"
 "Last-Translator: Draft by Claude (needs native review)\n"
 "Language-Team: French\n"
@@ -37,11 +37,11 @@ msgstr "Transformé en ellipse"
 msgid "Tidied into a rectangle"
 msgstr "Transformé en rectangle"
 
-#: usr/lib/xl-screenshot/xlannotate/canvas.py:973
+#: usr/lib/xl-screenshot/xlannotate/canvas.py:1030
 msgid "Keep My Drawing"
 msgstr "Garder mon dessin"
 
-#: usr/lib/xl-screenshot/xlannotate/canvas.py:1021
+#: usr/lib/xl-screenshot/xlannotate/canvas.py:1078
 msgid "Enter to finish · Shift+Enter for a new line · Esc to cancel"
 msgstr ""
 "Entrée pour terminer · Maj+Entrée pour une nouvelle ligne · Échap pour "
@@ -81,20 +81,20 @@ msgid "Pink"
 msgstr "Rose"
 
 #: usr/lib/xl-screenshot/xlannotate/shapes.py:39
-#: usr/lib/xl-screenshot/xlannotate/window.py:876
+#: usr/lib/xl-screenshot/xlannotate/window.py:879
 msgid "Black"
 msgstr "Noir"
 
 #: usr/lib/xl-screenshot/xlannotate/shapes.py:40
-#: usr/lib/xl-screenshot/xlannotate/window.py:876
+#: usr/lib/xl-screenshot/xlannotate/window.py:879
 msgid "White"
 msgstr "Blanc"
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:33
 msgid ""
-"Select: click a mark to move it (Shift: straight across or down), reshape it "
-"with its handles, change its colors and style, or press Delete. Double-click "
-"text to edit it."
+"Select: click a mark to move it (Shift: straight across or down), reshape it"
+" with its handles, change its colors and style, or press Delete. Double-"
+"click text to edit it."
 msgstr ""
 "Sélection : cliquez sur une marque pour la déplacer (Maj : uniquement à "
 "l’horizontale ou à la verticale), modifiez sa forme avec ses poignées, "
@@ -112,8 +112,8 @@ msgstr "Ligne (maintenez Maj pour des angles de 45°)"
 #: usr/lib/xl-screenshot/xlannotate/window.py:40
 msgid ""
 "Freehand: draw with the mouse. Rough lines, arrows, circles and boxes are "
-"tidied into clean shapes (you can keep your drawing, or turn this off in the "
-"menu)."
+"tidied into clean shapes (you can keep your drawing, or turn this off in the"
+" menu)."
 msgstr ""
 "Main levée : dessinez à la souris. Les lignes, flèches, cercles et cadres "
 "approximatifs sont transformés en formes nettes (vous pouvez garder votre "
@@ -124,8 +124,8 @@ msgid ""
 "Ink pen: the line is thicker where you draw slowly and thinner where you "
 "draw quickly (with a drawing tablet, it follows the pen's pressure)"
 msgstr ""
-"Plume : le trait est plus épais là où vous dessinez lentement et plus fin là "
-"où vous dessinez vite (avec une tablette graphique, il suit la pression du "
+"Plume : le trait est plus épais là où vous dessinez lentement et plus fin là"
+" où vous dessinez vite (avec une tablette graphique, il suit la pression du "
 "stylet)"
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:46
@@ -143,8 +143,8 @@ msgstr "Surligneur : tracez un cadre sur du texte pour le marquer"
 #: usr/lib/xl-screenshot/xlannotate/window.py:52
 msgid "Text: click where it goes. A fill color puts a box behind it."
 msgstr ""
-"Texte : cliquez à l’endroit voulu. Une couleur de remplissage place un cadre "
-"derrière."
+"Texte : cliquez à l’endroit voulu. Une couleur de remplissage place un cadre"
+" derrière."
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:54
 msgid "Numbered steps: each click adds the next number"
@@ -153,13 +153,13 @@ msgstr "Étapes numérotées : chaque clic ajoute le numéro suivant"
 #: usr/lib/xl-screenshot/xlannotate/window.py:56
 msgid "Pixelate: drag a box over anything private (passwords, emails, names)"
 msgstr ""
-"Pixelliser : tracez un cadre sur tout ce qui est privé (mots de passe, e-"
-"mails, noms)"
+"Pixelliser : tracez un cadre sur tout ce qui est privé (mots de passe, "
+"e-mails, noms)"
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:58
 msgid ""
-"Loupe: click to magnify a spot. Drag the green handle round the ring to zoom "
-"more or less, and the white one to change its size."
+"Loupe: click to magnify a spot. Drag the green handle round the ring to zoom"
+" more or less, and the white one to change its size."
 msgstr ""
 "Loupe : cliquez pour agrandir un endroit. Faites glisser la poignée verte "
 "autour de l’anneau pour zoomer plus ou moins, et la blanche pour changer sa "
@@ -169,55 +169,55 @@ msgstr ""
 msgid "Crop: drag the area to keep"
 msgstr "Rogner : tracez la zone à conserver"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:67
+#: usr/lib/xl-screenshot/xlannotate/window.py:69
 msgid "Rotate Left"
 msgstr "Pivoter à gauche"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:68
+#: usr/lib/xl-screenshot/xlannotate/window.py:70
 msgid "Rotate Right"
 msgstr "Pivoter à droite"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:69
+#: usr/lib/xl-screenshot/xlannotate/window.py:71
 msgid "Flip Horizontally"
 msgstr "Retourner horizontalement"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:70
+#: usr/lib/xl-screenshot/xlannotate/window.py:72
 msgid "Flip Vertically"
 msgstr "Retourner verticalement"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:77
+#: usr/lib/xl-screenshot/xlannotate/window.py:79
 msgid "Line thickness"
 msgstr "Épaisseur du trait"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:78
+#: usr/lib/xl-screenshot/xlannotate/window.py:80
 msgid "Text size"
 msgstr "Taille du texte"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:79
+#: usr/lib/xl-screenshot/xlannotate/window.py:81
 msgid "Size of the numbered circles"
 msgstr "Taille des cercles numérotés"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:80
+#: usr/lib/xl-screenshot/xlannotate/window.py:82
 msgid "Block size (use bigger blocks to hide text)"
 msgstr "Taille des blocs (de plus gros blocs cachent mieux le texte)"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:81
+#: usr/lib/xl-screenshot/xlannotate/window.py:83
 msgid "Size of the lens"
 msgstr "Taille de la lentille"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:84
+#: usr/lib/xl-screenshot/xlannotate/window.py:86
 msgid "Solid line"
 msgstr "Trait plein"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:84
+#: usr/lib/xl-screenshot/xlannotate/window.py:86
 msgid "Dashed line"
 msgstr "Trait tireté"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:84
+#: usr/lib/xl-screenshot/xlannotate/window.py:86
 msgid "Dotted line"
 msgstr "Trait pointillé"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:182
+#: usr/lib/xl-screenshot/xlannotate/window.py:184
 msgid ""
 "Line color (front) and fill color (back).\n"
 "Click one, then pick a color below."
@@ -225,255 +225,256 @@ msgstr ""
 "Couleur du trait (devant) et couleur de remplissage (derrière).\n"
 "Cliquez sur l’une, puis choisissez une couleur en dessous."
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:225
-#: usr/lib/xl-screenshot/xlannotate/window.py:1132
+#: usr/lib/xl-screenshot/xlannotate/window.py:227
+#: usr/lib/xl-screenshot/xlannotate/window.py:1200
 msgid "Untitled"
 msgstr "Sans titre"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:244
+#: usr/lib/xl-screenshot/xlannotate/window.py:246
 msgid "Done"
 msgstr "Terminé"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:246
+#: usr/lib/xl-screenshot/xlannotate/window.py:248
 msgid "Use the annotated image in xl-Screenshot"
 msgstr "Utiliser l’image annotée dans xl-Screenshot"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:250
+#: usr/lib/xl-screenshot/xlannotate/window.py:252
 msgid "Tidy Up Freehand Drawings"
 msgstr "Rectifier les dessins à main levée"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:251
+#: usr/lib/xl-screenshot/xlannotate/window.py:253
 msgid "Turn rough freehand lines, arrows, circles and boxes into clean shapes"
 msgstr ""
 "Transformer les lignes, flèches, cercles et cadres approximatifs en formes "
 "nettes"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:258
+#: usr/lib/xl-screenshot/xlannotate/window.py:260
 #: usr/lib/xl-screenshot/xlscreenshot/window.py:202
 msgid "About"
 msgstr "À propos"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:290
+#: usr/lib/xl-screenshot/xlannotate/window.py:293
 msgid "Open an Image (Ctrl+O)"
 msgstr "Ouvrir une image (Ctrl+O)"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:292
+#: usr/lib/xl-screenshot/xlannotate/window.py:295
 msgid "Save (Ctrl+S)"
 msgstr "Enregistrer (Ctrl+S)"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:294
+#: usr/lib/xl-screenshot/xlannotate/window.py:297
 msgid "Save As… (Shift+Ctrl+S)"
 msgstr "Enregistrer sous… (Maj+Ctrl+S)"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:296
+#: usr/lib/xl-screenshot/xlannotate/window.py:299
 msgid "Copy to Clipboard (Ctrl+C)"
 msgstr "Copier dans le presse-papiers (Ctrl+C)"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:300
+#: usr/lib/xl-screenshot/xlannotate/window.py:303
 msgid "Undo (Ctrl+Z)"
 msgstr "Annuler (Ctrl+Z)"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:302
+#: usr/lib/xl-screenshot/xlannotate/window.py:305
 msgid "Redo (Shift+Ctrl+Z)"
 msgstr "Rétablir (Maj+Ctrl+Z)"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:320
+#: usr/lib/xl-screenshot/xlannotate/window.py:323
 msgid "Drop shadow"
 msgstr "Ombre portée"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:368
+#: usr/lib/xl-screenshot/xlannotate/window.py:371
 msgid "Swap the line and fill colors"
 msgstr "Échanger les couleurs du trait et du remplissage"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:384
+#: usr/lib/xl-screenshot/xlannotate/window.py:387
 msgid "No color"
 msgstr "Aucune couleur"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:395
+#: usr/lib/xl-screenshot/xlannotate/window.py:398
 msgid "Solid color"
 msgstr "Couleur opaque"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:397
+#: usr/lib/xl-screenshot/xlannotate/window.py:400
 #, no-python-format, python-brace-format
 msgid "Semi-transparent ({percent}% opacity)"
 msgstr "Semi-transparent ({percent} % d’opacité)"
 
-#. Translators: "Sheer" is a see-through color (the short label beside "Solid")
-#: usr/lib/xl-screenshot/xlannotate/window.py:400
+#. Translators: "Sheer" is a see-through color (the short label beside
+#. "Solid")
+#: usr/lib/xl-screenshot/xlannotate/window.py:403
 msgid "Solid"
 msgstr "Opaque"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:400
+#: usr/lib/xl-screenshot/xlannotate/window.py:403
 msgid "Sheer"
 msgstr "Translucide"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:406
+#: usr/lib/xl-screenshot/xlannotate/window.py:409
 msgid "Font"
 msgstr "Police"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:431
+#: usr/lib/xl-screenshot/xlannotate/window.py:434
 msgid "Open an image to annotate"
 msgstr "Ouvrez une image à annoter"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:432
+#: usr/lib/xl-screenshot/xlannotate/window.py:435
 msgid "Use the Open button (Ctrl+O), or paste an image with Ctrl+V."
 msgstr "Utilisez le bouton Ouvrir (Ctrl+O), ou collez une image avec Ctrl+V."
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:441
+#: usr/lib/xl-screenshot/xlannotate/window.py:444
 msgid "Show at actual size (Ctrl+1)"
 msgstr "Afficher à la taille réelle (Ctrl+1)"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:443
+#: usr/lib/xl-screenshot/xlannotate/window.py:446
 msgid "Zoom out (Ctrl+−, or Ctrl+scroll)"
 msgstr "Zoom arrière (Ctrl+− ou Ctrl+molette)"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:445
+#: usr/lib/xl-screenshot/xlannotate/window.py:448
 msgid "Zoom in (Ctrl++, or Ctrl+scroll)"
 msgstr "Zoom avant (Ctrl++ ou Ctrl+molette)"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:447
+#: usr/lib/xl-screenshot/xlannotate/window.py:450
 msgid "Fit the window (Ctrl+0)"
 msgstr "Adapter à la fenêtre (Ctrl+0)"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:469
+#: usr/lib/xl-screenshot/xlannotate/window.py:472
 msgid ""
 "Drag the area to keep. Adjust it with the handles, or drag it to move it."
 msgstr ""
 "Tracez la zone à conserver. Ajustez-la avec les poignées, ou faites-la "
 "glisser pour la déplacer."
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:479
+#: usr/lib/xl-screenshot/xlannotate/window.py:482
 msgid "Left edge, in pixels from the left of the image"
 msgstr "Bord gauche, en pixels depuis la gauche de l’image"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:480
+#: usr/lib/xl-screenshot/xlannotate/window.py:483
 msgid "Top edge, in pixels from the top of the image"
 msgstr "Bord supérieur, en pixels depuis le haut de l’image"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:481
+#: usr/lib/xl-screenshot/xlannotate/window.py:484
 msgid "Width in pixels"
 msgstr "Largeur en pixels"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:482
+#: usr/lib/xl-screenshot/xlannotate/window.py:485
 msgid "Height in pixels"
 msgstr "Hauteur en pixels"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:499
-#: usr/lib/xl-screenshot/xlannotate/window.py:888
+#: usr/lib/xl-screenshot/xlannotate/window.py:502
+#: usr/lib/xl-screenshot/xlannotate/window.py:895
 #: usr/lib/xl-screenshot/xlscreenshot/selection.py:126
 msgid "Cancel"
 msgstr "Annuler"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:500
+#: usr/lib/xl-screenshot/xlannotate/window.py:503
 msgid "Leave Crop without changing the image (Esc)"
 msgstr "Quitter Rogner sans modifier l’image (Échap)"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:502
+#: usr/lib/xl-screenshot/xlannotate/window.py:505
 msgid "Crop"
 msgstr "Rogner"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:504
+#: usr/lib/xl-screenshot/xlannotate/window.py:507
 msgid "Keep only the chosen area (Enter)"
 msgstr "Ne garder que la zone choisie (Entrée)"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:524
+#: usr/lib/xl-screenshot/xlannotate/window.py:527
 msgid "X Position"
 msgstr "Position X"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:525
+#: usr/lib/xl-screenshot/xlannotate/window.py:528
 msgid "Y Position"
 msgstr "Position Y"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:526
-#: usr/lib/xl-screenshot/xlannotate/window.py:856
+#: usr/lib/xl-screenshot/xlannotate/window.py:529
+#: usr/lib/xl-screenshot/xlannotate/window.py:859
 msgid "Width"
 msgstr "Largeur"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:527
-#: usr/lib/xl-screenshot/xlannotate/window.py:857
+#: usr/lib/xl-screenshot/xlannotate/window.py:530
+#: usr/lib/xl-screenshot/xlannotate/window.py:860
 msgid "Height"
 msgstr "Hauteur"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:699
-#: usr/lib/xl-screenshot/xlannotate/window.py:828
+#: usr/lib/xl-screenshot/xlannotate/window.py:702
+#: usr/lib/xl-screenshot/xlannotate/window.py:831
 msgid "Size"
 msgstr "Taille"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:701
+#: usr/lib/xl-screenshot/xlannotate/window.py:704
 msgid "Size (not used by this tool)"
 msgstr "Taille (non utilisée par cet outil)"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:784
+#: usr/lib/xl-screenshot/xlannotate/window.py:787
 #, python-brace-format
 msgid "Font: {font}"
 msgstr "Police : {font}"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:788
+#: usr/lib/xl-screenshot/xlannotate/window.py:791
 msgid "Text Font"
 msgstr "Police du texte"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:819
+#: usr/lib/xl-screenshot/xlannotate/window.py:822
 msgid "Resize the image, or its canvas"
 msgstr "Redimensionner l'image ou son canevas"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:827
-#: usr/lib/xl-screenshot/xlannotate/window.py:858
+#: usr/lib/xl-screenshot/xlannotate/window.py:830
+#: usr/lib/xl-screenshot/xlannotate/window.py:861
 msgid "Scale"
 msgstr "Échelle"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:829
+#: usr/lib/xl-screenshot/xlannotate/window.py:832
 msgid "Stretch or shrink the picture"
 msgstr "Agrandir ou réduire l'image"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:830
+#: usr/lib/xl-screenshot/xlannotate/window.py:833
 msgid ""
-"Make the canvas bigger or smaller around the picture, leaving the picture as "
-"it is: room for notes"
+"Make the canvas bigger or smaller around the picture, leaving the picture as"
+" it is: room for notes"
 msgstr ""
-"Agrandir ou réduire le canevas autour de l'image, sans modifier l'image : de "
-"la place pour des notes"
+"Agrandir ou réduire le canevas autour de l'image, sans modifier l'image : de"
+" la place pour des notes"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:859
+#: usr/lib/xl-screenshot/xlannotate/window.py:862
 msgid "Keep proportions"
 msgstr "Conserver les proportions"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:866
+#: usr/lib/xl-screenshot/xlannotate/window.py:869
 msgid "X Offset"
 msgstr "Décalage X"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:867
+#: usr/lib/xl-screenshot/xlannotate/window.py:870
 msgid "Y Offset"
 msgstr "Décalage Y"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:868
+#: usr/lib/xl-screenshot/xlannotate/window.py:871
 msgid "How far the picture is from the canvas's left edge"
 msgstr "Distance entre l'image et le bord gauche du canevas"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:869
+#: usr/lib/xl-screenshot/xlannotate/window.py:872
 msgid "How far the picture is from the canvas's top edge"
 msgstr "Distance entre l'image et le bord supérieur du canevas"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:870
+#: usr/lib/xl-screenshot/xlannotate/window.py:873
 msgid "Center"
 msgstr "Centrer"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:871
+#: usr/lib/xl-screenshot/xlannotate/window.py:874
 msgid "Put the picture in the middle of the canvas"
 msgstr "Placer l'image au milieu du canevas"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:874
+#: usr/lib/xl-screenshot/xlannotate/window.py:877
 msgid "Fill"
 msgstr "Remplissage"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:876
+#: usr/lib/xl-screenshot/xlannotate/window.py:879
 msgid "Transparent"
 msgstr "Transparent"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:877
+#: usr/lib/xl-screenshot/xlannotate/window.py:880
 msgid "Current Color"
 msgstr "Couleur actuelle"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:880
+#: usr/lib/xl-screenshot/xlannotate/window.py:883
 msgid ""
 "What fills the new space. Transparent is saved as white in JPEG, which has "
 "no transparency; Current Color is the fill color, or the line color when "
@@ -483,108 +484,118 @@ msgstr ""
 "JPEG, qui n'a pas de transparence ; Couleur actuelle est la couleur de "
 "remplissage, ou celle du trait s'il n'y a pas de remplissage."
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:890
+#: usr/lib/xl-screenshot/xlannotate/window.py:891
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:892
+msgid "Back to the picture's own size"
+msgstr "Revenir à la taille d'origine de l'image"
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:897
 msgid "Resize"
 msgstr "Redimensionner"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1008
+#: usr/lib/xl-screenshot/xlannotate/window.py:1058
 msgid "Rotate or flip the image"
 msgstr "Faire pivoter ou retourner l’image"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1144
+#: usr/lib/xl-screenshot/xlannotate/window.py:1212
 msgid "Could not open image"
 msgstr "Impossible d’ouvrir l’image"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1171
+#: usr/lib/xl-screenshot/xlannotate/window.py:1239
 msgid "Open Image"
 msgstr "Ouvrir une image"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1173
-#: usr/lib/xl-screenshot/xlannotate/window.py:1230
-#: usr/lib/xl-screenshot/xlannotate/window.py:1302
-#: usr/lib/xl-screenshot/xlannotate/window.py:1307
+#: usr/lib/xl-screenshot/xlannotate/window.py:1241
+#: usr/lib/xl-screenshot/xlannotate/window.py:1298
+#: usr/lib/xl-screenshot/xlannotate/window.py:1370
+#: usr/lib/xl-screenshot/xlannotate/window.py:1375
 #: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:875
 #: usr/lib/xl-screenshot/xlscreenshot/window.py:1131
 #: usr/lib/xl-screenshot/xlshared/ui.py:84
 msgid "_Cancel"
 msgstr "_Annuler"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1173
+#: usr/lib/xl-screenshot/xlannotate/window.py:1241
 msgid "_Open"
 msgstr "_Ouvrir"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1176
-#: usr/lib/xl-screenshot/xlannotate/window.py:1250
+#: usr/lib/xl-screenshot/xlannotate/window.py:1244
+#: usr/lib/xl-screenshot/xlannotate/window.py:1318
 msgid "Images"
 msgstr "Images"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1195
+#: usr/lib/xl-screenshot/xlannotate/window.py:1263
 msgid "Pasted Image"
 msgstr "Image collée"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1204
+#: usr/lib/xl-screenshot/xlannotate/window.py:1272
 #: usr/lib/xl-screenshot/xlscreenshot/window.py:1174
 msgid "Could not save image"
 msgstr "Impossible d’enregistrer l’image"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1228
+#: usr/lib/xl-screenshot/xlannotate/window.py:1296
 msgid "Save Annotated Image As"
 msgstr "Enregistrer l’image annotée sous"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1230
-#: usr/lib/xl-screenshot/xlannotate/window.py:1308
+#: usr/lib/xl-screenshot/xlannotate/window.py:1298
+#: usr/lib/xl-screenshot/xlannotate/window.py:1376
 #: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:875
 #: usr/lib/xl-screenshot/xlscreenshot/window.py:1131
 msgid "_Save"
 msgstr "_Enregistrer"
 
-#. Translators: the suggested file name for a copy; {name} is the original's name
-#: usr/lib/xl-screenshot/xlannotate/window.py:1240
+#. Translators: the suggested file name for a copy; {name} is the original's
+#. name
+#: usr/lib/xl-screenshot/xlannotate/window.py:1308
 #, python-brace-format
 msgid "{name}-annotated"
 msgstr "{name}-annotée"
 
-#. Translators: the start of a new annotated image's file name (date and time follow)
-#: usr/lib/xl-screenshot/xlannotate/window.py:1244
+#. Translators: the start of a new annotated image's file name (date and time
+#. follow)
+#: usr/lib/xl-screenshot/xlannotate/window.py:1312
 msgid "Annotated"
 msgstr "Annotée"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1300
+#: usr/lib/xl-screenshot/xlannotate/window.py:1368
 msgid "Keep your annotations?"
 msgstr "Garder vos annotations ?"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1301
+#: usr/lib/xl-screenshot/xlannotate/window.py:1369
 msgid "Keep updates the screenshot. Discard throws these changes away."
 msgstr "Garder met à jour la capture. Abandonner supprime ces modifications."
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1302
+#: usr/lib/xl-screenshot/xlannotate/window.py:1370
 msgid "_Discard"
 msgstr "A_bandonner"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1303
+#: usr/lib/xl-screenshot/xlannotate/window.py:1371
 msgid "_Keep"
 msgstr "_Garder"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1305
+#: usr/lib/xl-screenshot/xlannotate/window.py:1373
 #, python-brace-format
 msgid "Save changes to “{name}”?"
 msgstr "Enregistrer les modifications de « {name} » ?"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1306
+#: usr/lib/xl-screenshot/xlannotate/window.py:1374
 msgid "If you don't save, your annotations will be lost."
 msgstr "Si vous n’enregistrez pas, vos annotations seront perdues."
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1307
+#: usr/lib/xl-screenshot/xlannotate/window.py:1375
 msgid "_Don't Save"
 msgstr "_Ne pas enregistrer"
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1394
+#: usr/lib/xl-screenshot/xlannotate/window.py:1469
 msgid ""
-"Simple, light markup for images and screenshots: arrows, boxes and text that "
-"stay editable until you save."
+"Simple, light markup for images and screenshots: arrows, boxes and text that"
+" stay editable until you save."
 msgstr ""
-"Annotation simple et légère des images et captures d’écran : flèches, cadres "
-"et texte restent modifiables jusqu’à l’enregistrement."
+"Annotation simple et légère des images et captures d’écran : flèches, cadres"
+" et texte restent modifiables jusqu’à l’enregistrement."
 
 #: usr/lib/xl-screenshot/xlscreenshot/application.py:38
 msgid "Start a Selection capture right away"
@@ -610,8 +621,8 @@ msgid ""
 "expected X,Y,W,H with no spaces, e.g. 100,100,400,300 (or in quotes: \"100, "
 "100, 400, 300\")"
 msgstr ""
-"X,Y,L,H attendu sans espaces, par ex. 100,100,400,300 (ou entre guillemets : "
-"\"100, 100, 400, 300\")"
+"X,Y,L,H attendu sans espaces, par ex. 100,100,400,300 (ou entre guillemets :"
+" \"100, 100, 400, 300\")"
 
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:67
 msgid "expected X,Y,W,H, e.g. 100,100,400,300"
@@ -657,8 +668,8 @@ msgid ""
 "screens shows. Without a file name, captures go to Pictures/xl-Screenshot. "
 "The saved file's path is printed."
 msgstr ""
-"Les positions et les tailles sont en vrais pixels. Les écrans sont numérotés "
-"comme --list-screens les affiche. Sans nom de fichier, les captures vont "
+"Les positions et les tailles sont en vrais pixels. Les écrans sont numérotés"
+" comme --list-screens les affiche. Sans nom de fichier, les captures vont "
 "dans Images/xl-Screenshot. Le chemin du fichier enregistré est affiché."
 
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:128
@@ -754,8 +765,8 @@ msgid ""
 "list the screens, with their numbers, and exit; in a terminal, each screen "
 "also shows its number for a few seconds"
 msgstr ""
-"lister les écrans, avec leurs numéros, et quitter ; dans un terminal, chaque "
-"écran affiche aussi son numéro quelques secondes"
+"lister les écrans, avec leurs numéros, et quitter ; dans un terminal, chaque"
+" écran affiche aussi son numéro quelques secondes"
 
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:171
 msgid "list the screens and show their numbers, even from a script"
@@ -783,7 +794,8 @@ msgstr "arrêter l'enregistrement après ce nombre de secondes"
 
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:182
 msgid "frames per second (default 60 for MP4, 30 for WebM, 15 for GIF)"
-msgstr "images par seconde (par défaut 60 pour MP4, 30 pour WebM, 15 pour GIF)"
+msgstr ""
+"images par seconde (par défaut 60 pour MP4, 30 pour WebM, 15 pour GIF)"
 
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:184
 msgid "record the computer's sound (MP4 and WebM)"
@@ -849,8 +861,8 @@ msgstr "enregistrement sans son : {error}"
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:400
 msgid "Recording… press Ctrl+C here, or run xl-screenshot --stop, to stop."
 msgstr ""
-"Enregistrement… appuyez sur Ctrl+C ici, ou lancez xl-screenshot --stop, pour "
-"arrêter."
+"Enregistrement… appuyez sur Ctrl+C ici, ou lancez xl-screenshot --stop, pour"
+" arrêter."
 
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:487
 msgid "no window has the focus"
@@ -896,9 +908,11 @@ msgstr "les vidéos sont enregistrées en mp4, webm ou gif, pas en {fmt}"
 msgid "screens are numbered from 1 (see --list-screens)"
 msgstr "les écrans sont numérotés à partir de 1 (voir --list-screens)"
 
-#. Translators: the start of a saved screenshot's file name (the date and time follow)
+#. Translators: the start of a saved screenshot's file name (the date and time
+#. follow)
 #. Translators: shown as the xl-Annotate window title while it edits a capture
-#. Translators: the start of a saved screenshot's file name (the date and time follow)
+#. Translators: the start of a saved screenshot's file name (the date and time
+#. follow)
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:553
 #: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:160
 #: usr/lib/xl-screenshot/xlscreenshot/window.py:210
@@ -907,7 +921,8 @@ msgstr "les écrans sont numérotés à partir de 1 (voir --list-screens)"
 msgid "Screenshot"
 msgstr "Capture d’écran"
 
-#. Translators: the start of a recorded video's file name (the date and time follow)
+#. Translators: the start of a recorded video's file name (the date and time
+#. follow)
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:582
 #: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:299
 msgid "Recording"
@@ -933,8 +948,8 @@ msgstr ""
 
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:721
 msgid ""
-"on Wayland, apps aren't told where the pointer is: give the screen's number, "
-"--screen N (see --list-screens)"
+"on Wayland, apps aren't told where the pointer is: give the screen's number,"
+" --screen N (see --list-screens)"
 msgstr ""
 "sous Wayland, les applications ne savent pas où est le pointeur : indiquez "
 "le numéro de l'écran, --screen N (voir --list-screens)"
@@ -1119,7 +1134,8 @@ msgstr "Les GIF ne peuvent pas avoir de son"
 
 #: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:258
 msgid "What the computer plays, such as a video or the apps' sounds"
-msgstr "Ce que joue l'ordinateur, comme une vidéo ou les sons des applications"
+msgstr ""
+"Ce que joue l'ordinateur, comme une vidéo ou les sons des applications"
 
 #: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:259
 msgid "Your voice, from the microphone chosen in Sound settings"
@@ -1176,11 +1192,11 @@ msgstr "Pas encore sauvegardé"
 
 #: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:565
 msgid ""
-"Use Save As to keep it. Otherwise it goes to the Trash when it's replaced or "
-"xl-Screenshot closes."
+"Use Save As to keep it. Otherwise it goes to the Trash when it's replaced or"
+" xl-Screenshot closes."
 msgstr ""
-"Utilisez Enregistrer sous pour le garder. Sinon, il ira à la corbeille quand "
-"il sera remplacé ou à la fermeture de xl-Screenshot."
+"Utilisez Enregistrer sous pour le garder. Sinon, il ira à la corbeille quand"
+" il sera remplacé ou à la fermeture de xl-Screenshot."
 
 #: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:587
 msgid "The last recording wasn't saved, so it's going to the Trash."
@@ -1258,8 +1274,8 @@ msgid ""
 "Keep xl-Screenshot in the tray: click the icon for a Selection capture. "
 "Closing the window hides it, and it starts when you log in."
 msgstr ""
-"Garder xl-Screenshot dans la zone de notification : cliquez sur l’icône pour "
-"une capture de sélection. Fermer la fenêtre la masque, et il démarre à la "
+"Garder xl-Screenshot dans la zone de notification : cliquez sur l’icône pour"
+" une capture de sélection. Fermer la fenêtre la masque, et il démarre à la "
 "connexion."
 
 #: usr/lib/xl-screenshot/xlscreenshot/window.py:134
@@ -1362,11 +1378,11 @@ msgstr "Garder xl-Screenshot dans la zone de notification ?"
 #: usr/lib/xl-screenshot/xlscreenshot/window.py:609
 msgid ""
 "Click the tray icon for a quick Selection capture. xl-Screenshot will also "
-"start when you log in. You can change this any time with Show in System Tray "
-"in the menu."
+"start when you log in. You can change this any time with Show in System Tray"
+" in the menu."
 msgstr ""
-"Cliquez sur l’icône de la zone de notification pour une capture de sélection "
-"rapide. xl-Screenshot démarrera aussi à la connexion. Vous pouvez changer "
+"Cliquez sur l’icône de la zone de notification pour une capture de sélection"
+" rapide. xl-Screenshot démarrera aussi à la connexion. Vous pouvez changer "
 "cela à tout moment avec « Afficher dans la zone de notification » dans le "
 "menu."
 
@@ -1399,11 +1415,12 @@ msgstr "xl-Screenshot ne peut pas encore faire de capture sur ce bureau"
 #: usr/lib/xl-screenshot/xlscreenshot/window.py:1019
 msgid ""
 "In a Wayland session, xl-Screenshot captures through Cinnamon's screenshot "
-"service, which this desktop doesn't have. Log in to an X11 session to use it "
-"here."
+"service, which this desktop doesn't have. Log in to an X11 session to use it"
+" here."
 msgstr ""
-"Dans une session Wayland, xl-Screenshot capture via le service de capture de "
-"Cinnamon, que ce bureau n’a pas. Ouvrez une session X11 pour l’utiliser ici."
+"Dans une session Wayland, xl-Screenshot capture via le service de capture de"
+" Cinnamon, que ce bureau n’a pas. Ouvrez une session X11 pour l’utiliser "
+"ici."
 
 #: usr/lib/xl-screenshot/xlscreenshot/window.py:1128
 msgid "Save Screenshot As"
@@ -1468,7 +1485,8 @@ msgstr "Outil de capture d’écran"
 msgid "Take a screenshot of the screen, a window or a selection"
 msgstr "Faire une capture de l’écran, d’une fenêtre ou d’une sélection"
 
-#. Translators: search words for the menu, separated by semicolons (keep the last one)
+#. Translators: search words for the menu, separated by semicolons (keep the
+#. last one)
 #: data/io.github.xlcheese.XlScreenshot.desktop.in:13
 msgid "screenshot;capture;screen;snapshot;print screen;grab;"
 msgstr "capture;capture d’écran;écran;screenshot;impression écran;cliché;"
@@ -1492,13 +1510,13 @@ msgstr ""
 "Ajouter des flèches, des cadres, du texte, du surlignage et de la "
 "pixellisation aux images"
 
-#. Translators: search words for the menu, separated by semicolons (keep the last one)
+#. Translators: search words for the menu, separated by semicolons (keep the
+#. last one)
 #: data/io.github.xlcheese.XlAnnotate.desktop.in:14
 msgid ""
 "annotate;markup;arrow;draw;highlight;pixelate;blur;crop;screenshot;edit;"
 msgstr ""
-"annoter;marquer;flèche;dessiner;surligner;pixelliser;flouter;rogner;capture;"
-"modifier;"
+"annoter;marquer;flèche;dessiner;surligner;pixelliser;flouter;rogner;capture;modifier;"
 
 #: data/xl-annotate.nemo_action.in:3
 msgid "Annotate Image…"
@@ -1521,8 +1539,7 @@ msgstr "Ajouter des flèches, des cadres, du texte et plus avec xl-Annotate"
 #~ msgstr "L’écran où se trouve le pointeur"
 
 #~ msgid "Needs Cinnamon's screenshot service (a newer Cinnamon)"
-#~ msgstr ""
-#~ "Nécessite le service de capture de Cinnamon (un Cinnamon plus récent)"
+#~ msgstr "Nécessite le service de capture de Cinnamon (un Cinnamon plus récent)"
 
 #~ msgid "Window capture needs xdotool"
 #~ msgstr "La capture de fenêtre nécessite xdotool"

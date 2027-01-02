@@ -162,6 +162,39 @@ check("the popover remembers Size mode, and starts again from the picture's size
       win.resize_size_mode.get_active() and win.resize_w.get_value_as_int() == 600 and win.resize_x.get_value_as_int() == 0)
 win.resize_popover.popdown(); settle()
 
+key = lambda kv, shift=False: win.on_key_press(win, type("K", (), {"keyval": kv, "state": Gdk.ModifierType.SHIFT_MASK if shift else 0})())
+# ---- Switching modes, and Reset ----
+win.resize_btn.set_active(True); settle(0.4)
+win.resize_scale_mode.set_active(True); win.resize_pct.set_value(60); settle(0.5)
+win.resize_size_mode.set_active(True); settle(0.5)
+check("Scale 60%, then Size: Size starts again from the picture's own size (no trimmed preview)",
+      (win.resize_w.get_value_as_int(), win.resize_pct.get_value_as_int(), win.resize_x.get_value_as_int()) == (600, 100, 0)
+      and cv.base.get_width() == 600 and not cv.is_previewing())
+win.resize_pct.set_value(150); settle(0.5)
+win.resize_reset.clicked(); settle(0.5)
+check("Reset: back to the picture's own size, and the preview goes",
+      (win.resize_w.get_value_as_int(), win.resize_h.get_value_as_int(), win.resize_pct.get_value_as_int()) == (600, 400, 100)
+      and cv.base.get_width() == 600 and not cv.is_previewing() and win.resize_popover.get_visible())
+check("Reset is at the bottom left, Cancel and Resize at the right",
+      win.resize_reset.translate_coordinates(win.resize_grid, 0, 0)[0] < win.resize_x.translate_coordinates(win.resize_grid, 0, 0)[0]
+      and win.resize_apply.translate_coordinates(win.resize_grid, 0, 0)[0] > win.resize_x.translate_coordinates(win.resize_grid, 0, 0)[0])
+check("Fill is as wide as Center", win.resize_fill.get_allocated_width() == win.resize_center.get_allocated_width())
+win.resize_popover.popdown(); settle(0.3)
+
+# ---- While cropping: only Crop (and zoom) can be used ----
+win.tool_buttons["crop"].set_active(True); settle(0.4)
+check("cropping: Resize, Rotate & Flip, the tools, colors, menu and file buttons can't be clicked",
+      not win.resize_btn.is_sensitive() and not win.rotate_btn.is_sensitive()
+      and not win.tool_buttons["arrow"].is_sensitive() and not win.sidebar.is_sensitive()
+      and not win.menu_button.is_sensitive() and not any(b.is_sensitive() for b in win.file_buttons))
+check("…but Crop itself and the zoom can", win.tool_buttons["crop"].is_sensitive() and win.zoom_box.is_sensitive()
+      and win.crop_popover.get_visible())
+key(Gdk.KEY_r); settle()
+check("…and R doesn't rotate in the middle of a crop", cv.base.get_width() == 600)
+key(Gdk.KEY_Escape); settle(0.4)
+check("leaving Crop: everything's back", win.resize_btn.is_sensitive() and win.tool_buttons["arrow"].is_sensitive()
+      and win.sidebar.is_sensitive() and win.menu_button.is_sensitive() and all(b.is_sensitive() for b in win.file_buttons))
+
 # ---- Live preview while the popover is open ----
 undos = len(cv._undo)
 win.modified = False
@@ -197,7 +230,6 @@ win.rotate_btn.set_active(True); settle(0.3)
 win.rotate_items["rotate-right"].clicked(); settle(0.3)
 check("choosing Rotate Right rotates", cv.base.get_width() == 400 and not win.rotate_btn.get_popover().get_visible())
 undo()
-key = lambda kv, shift=False: win.on_key_press(win, type("K", (), {"keyval": kv, "state": Gdk.ModifierType.SHIFT_MASK if shift else 0})())
 key(Gdk.KEY_r); check("R rotates right", cv.base.get_width() == 400 and pix(cv.base, 394, 5) == RED); undo()
 key(Gdk.KEY_R, shift=True); check("Shift+R rotates left", cv.base.get_width() == 400 and pix(cv.base, 5, 594) == RED); undo()
 key(Gdk.KEY_l); check("L flips horizontally", pix(cv.base, 594, 5) == RED); undo()
