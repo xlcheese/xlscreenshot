@@ -105,6 +105,7 @@ class AnnotateCanvas(Gtk.DrawingArea):
         self.shapes = []            # marks, bottom to top
         self.selected = None        # the selected mark (Select tool), or None
         self.crop = None            # the area to keep (Crop tool), a BoxShape, or None
+        self._preview_saved = None  # while previewing a resize: (base, shapes) as they really are
         self.tool = "arrow"
 
         # Style for new marks (and the selected one, when changed)
@@ -441,7 +442,15 @@ class AnnotateCanvas(Gtk.DrawingArea):
         w, h = self.base.get_width(), self.base.get_height()
         if (width, height, x_offset, y_offset) == (w, h, 0, 0):
             return False
-        alpha = self.base.get_has_alpha() or fill[3] < 1
+        base = self._canvas_pixbuf(self.base, width, height, x_offset, y_offset, fill)
+        self._replace_image(base, lambda x, y: (x + x_offset, y + y_offset))
+        return True
+
+    @staticmethod
+    def _canvas_pixbuf(picture, width, height, x_offset, y_offset, fill):
+        """picture on a new width x height canvas (see resize_canvas())."""
+        w, h = picture.get_width(), picture.get_height()
+        alpha = picture.get_has_alpha() or fill[3] < 1
         base = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, alpha, 8, int(width), int(height))
         r, g, b, a = (max(0, min(255, round(c * 255))) for c in fill)
         base.fill((r << 24) | (g << 16) | (b << 8) | (a if alpha else 255))
@@ -449,10 +458,58 @@ class AnnotateCanvas(Gtk.DrawingArea):
         x0, y0 = max(0, x_offset), max(0, y_offset)
         x1, y1 = min(width, x_offset + w), min(height, y_offset + h)
         if x1 > x0 and y1 > y0:
-            src = self.base if alpha == self.base.get_has_alpha() else self.base.add_alpha(False, 0, 0, 0)
+            src = picture if alpha == picture.get_has_alpha() else picture.add_alpha(False, 0, 0, 0)
             src.copy_area(x0 - x_offset, y0 - y_offset, x1 - x0, y1 - y0, base, x0, y0)
-        self._replace_image(base, lambda x, y: (x + x_offset, y + y_offset))
+        return base
+
+    # ---- Preview (the Resize popover shows what it would do, while it's open) ----
+
+    def preview_canvas(self, width, height, x_offset, y_offset, fill):
+        """Show resize_canvas()'s result, without doing it: end_preview() puts the image back."""
+        self._start_preview()
+        picture = self._preview_saved[0]
+        base = self._canvas_pixbuf(picture, width, height, x_offset, y_offset, fill)
+        self._show_preview(base, lambda x, y: (x + x_offset, y + y_offset))
+
+    def preview_scale(self, width, height):
+        """Show resize_image()'s result, without doing it (quickly: the real one is sharper)."""
+        self._start_preview()
+        picture = self._preview_saved[0]
+        w, h = picture.get_width(), picture.get_height()
+        sx, sy = width / w, height / h
+        base = picture.scale_simple(max(1, int(width)), max(1, int(height)), GdkPixbuf.InterpType.BILINEAR)
+        self._show_preview(base, lambda x, y: (x * sx, y * sy), size_scale=math.sqrt(sx * sy))
+
+    def end_preview(self):
+        """The image as it was before the preview. Returns whether there was one."""
+        if self._preview_saved is None:
+            return False
+        self.base, self.shapes = self._preview_saved
+        self._preview_saved = None
+        self._update_size_request()
+        self.queue_draw()
         return True
+
+    def real_base(self):
+        """The image as it really is (not a preview)."""
+        return self._preview_saved[0] if self._preview_saved is not None else self.base
+
+    def is_previewing(self):
+        return self._preview_saved is not None
+
+    def _start_preview(self):
+        if self._preview_saved is None:
+            self._preview_saved = (self.base, self.shapes)
+            self.selected = None
+            self.crop = None
+
+    def _show_preview(self, base, fn, size_scale=1.0):
+        shapes = [shape.copy() for shape in self._preview_saved[1]]
+        for shape in shapes:
+            shape.transform(fn, size_scale=size_scale)
+        self.base, self.shapes = base, shapes
+        self._update_size_request()
+        self.queue_draw()
 
     def _replace_image(self, base, fn, mirrored=False, size_scale=1.0):
         self._push_undo()

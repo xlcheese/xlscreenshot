@@ -160,7 +160,36 @@ undo()
 win.resize_btn.set_active(True); settle(0.4)
 check("the popover remembers Size mode, and starts again from the picture's size, centered",
       win.resize_size_mode.get_active() and win.resize_w.get_value_as_int() == 600 and win.resize_x.get_value_as_int() == 0)
-win.resize_scale_mode.set_active(True); win.resize_popover.popdown(); settle()
+win.resize_popover.popdown(); settle()
+
+# ---- Live preview while the popover is open ----
+undos = len(cv._undo)
+win.modified = False
+win.resize_btn.set_active(True); settle(0.4)
+win.resize_size_mode.set_active(True); win.resize_pct.set_value(150); settle(0.5)
+check("Size: the new canvas shows on the image while the popover is open",
+      (cv.base.get_width(), cv.base.get_height()) == (900, 600) and cv.is_previewing() and pix(cv.base, 153, 103) == RED)
+check("…the marks move with it", near(where(cv.shapes[3]), tuple(v + o for v, o in zip(marks_before[3], (150, 100) * 2))))
+check("…it isn't done yet: no Undo step, not marked as changed", len(cv._undo) == undos and not win.modified)
+win.resize_fill.set_active_id("black"); settle(0.5)
+check("…and follows the fill", pix(cv.base, 5, 5) == (0, 0, 0))
+win.resize_popover.popdown(); settle(0.3)
+check("closing it without Resize puts the image back, marks and all", (cv.base.get_width(), cv.base.get_height()) == (600, 400)
+      and not cv.is_previewing() and all(near(where(a), b, 1e-6) for a, b in zip(cv.shapes, marks_before)))
+win.resize_btn.set_active(True); settle(0.4)
+win.resize_scale_mode.set_active(True); win.resize_pct.set_value(50); settle(0.5)
+check("Scale smaller: previewed", (cv.base.get_width(), cv.base.get_height()) == (300, 200) and cv.is_previewing())
+win.resize_pct.set_value(80); settle(0.5)
+check("…growing it again follows", cv.base.get_width() == 480)
+win.resize_pct.set_value(200); settle(0.5)
+check("…and bigger than it is: the image as it is (nothing to see)", cv.base.get_width() == 600 and not cv.is_previewing())
+win.resize_pct.set_value(50); settle(0.5)
+win.resize_apply.clicked(); settle(0.4)
+check("Resize from a preview: done once, from the real image (one Undo step)",
+      (cv.base.get_width(), cv.base.get_height()) == (300, 200) and not cv.is_previewing() and len(cv._undo) == undos + 1
+      and near(where(cv.shapes[3]), tuple(v / 2 for v in marks_before[3])))
+undo()
+check("…and Undo brings it all back", cv.base.get_width() == 600 and all(near(where(a), b, 1e-6) for a, b in zip(cv.shapes, marks_before)))
 
 # ---- the Rotate & Flip popover and keys ----
 check("Rotate & Flip offers four choices with their keys", list(win.rotate_items) == ["rotate-left", "rotate-right", "flip-horizontal", "flip-vertical"])

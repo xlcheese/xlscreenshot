@@ -63,6 +63,8 @@ TOOL_BUTTONS = (
 
 # What the size slider means, per remembered size
 # Rotate & Flip: (what, icon, label, key, with Shift), as Pix does it
+PREVIEW_DELAY_MS = 150      # the Resize preview, this long after the last change
+
 ROTATE_ITEMS = (
     ("rotate-left", "object-rotate-left-symbolic", _("Rotate Left"), Gdk.KEY_r, True),
     ("rotate-right", "object-rotate-right-symbolic", _("Rotate Right"), Gdk.KEY_r, False),
@@ -906,8 +908,14 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         self.resize_pct.connect("value-changed", self._on_resize_changed, "percent")
         self.resize_x.connect("value-changed", self._on_offset_changed)
         self.resize_y.connect("value-changed", self._on_offset_changed)
-        self.resize_size_mode.connect("toggled", lambda b: self._show_resize_mode())
+        self.resize_size_mode.connect("toggled", lambda b: (self._show_resize_mode(), self._queue_preview()))
         pop.connect("show", lambda p: self._reset_resize())
+        # What it would do, on the image, while the popover is open; put back if it's closed without Resize
+        self._preview_timer = None
+        for spin in (self.resize_w, self.resize_h, self.resize_pct, self.resize_x, self.resize_y):
+            spin.connect("value-changed", lambda *_a: self._queue_preview())
+        self.resize_fill.connect("changed", lambda *_a: self._queue_preview())
+        pop.connect("closed", lambda p: self._end_resize_preview())
         self._show_resize_mode()
         return btn
 
@@ -923,8 +931,8 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         if not self.canvas.has_image():
             return
         self._resize_syncing = True
-        self.resize_w.set_value(self.canvas.base.get_width())
-        self.resize_h.set_value(self.canvas.base.get_height())
+        self.resize_w.set_value(self.canvas.real_base().get_width())
+        self.resize_h.set_value(self.canvas.real_base().get_height())
         self.resize_pct.set_value(100)
         self._resize_syncing = False
         self._center_resize_offsets(True)
@@ -948,8 +956,8 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         if not self.canvas.has_image() or not self._offsets_follow:
             return
         self._resize_syncing = True
-        self.resize_x.set_value((self.resize_w.get_value_as_int() - self.canvas.base.get_width()) // 2)
-        self.resize_y.set_value((self.resize_h.get_value_as_int() - self.canvas.base.get_height()) // 2)
+        self.resize_x.set_value((self.resize_w.get_value_as_int() - self.canvas.real_base().get_width()) // 2)
+        self.resize_y.set_value((self.resize_h.get_value_as_int() - self.canvas.real_base().get_height()) // 2)
         self._resize_syncing = False
 
     def _on_offset_changed(self, spin):
@@ -961,7 +969,7 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         the proportions are locked)."""
         if self._resize_syncing or not self.canvas.has_image():
             return
-        w0, h0 = self.canvas.base.get_width(), self.canvas.base.get_height()
+        w0, h0 = self.canvas.real_base().get_width(), self.canvas.real_base().get_height()
         locked = self.resize_lock.get_active()
         self._resize_syncing = True
         if which == "percent":
@@ -991,14 +999,48 @@ class AnnotateWindow(Gtk.ApplicationWindow):
             return tuple(self.canvas.fill or self.canvas.stroke)
         return (1, 1, 1, 1)
 
+    def _queue_preview(self):
+        """Preview a moment after the last change, so holding + down doesn't redo it for every step."""
+        if self._preview_timer is not None:
+            GLib.source_remove(self._preview_timer)
+        self._preview_timer = GLib.timeout_add(PREVIEW_DELAY_MS, self._preview_resize)
+
+    def _preview_resize(self):
+        """Size: the new canvas, as it will be. Scale: the picture made smaller (made bigger, it looks the
+        same, fitted to the window: the image as it is)."""
+        self._preview_timer = None
+        if not self.resize_popover.get_visible() or not self.canvas.has_image():
+            return False
+        picture = self.canvas.real_base()
+        w0, h0 = picture.get_width(), picture.get_height()
+        w, h = self.resize_w.get_value_as_int(), self.resize_h.get_value_as_int()
+        if self.resizing_canvas():
+            x, y = self.resize_x.get_value_as_int(), self.resize_y.get_value_as_int()
+            if (w, h, x, y) == (w0, h0, 0, 0):
+                self.canvas.end_preview()
+            else:
+                self.canvas.preview_canvas(w, h, x, y, self._resize_fill_rgba())
+        elif w < w0 or h < h0:
+            self.canvas.preview_scale(w, h)
+        else:
+            self.canvas.end_preview()
+        return False
+
+    def _end_resize_preview(self):
+        if self._preview_timer is not None:
+            GLib.source_remove(self._preview_timer)
+            self._preview_timer = None
+        self.canvas.end_preview()
+
     def apply_resize(self):
-        self.resize_popover.popdown()
+        self._end_resize_preview()      # the real thing, from the image as it really is
         w, h = self.resize_w.get_value_as_int(), self.resize_h.get_value_as_int()
         if self.resizing_canvas():
             self.canvas.resize_canvas(w, h, self.resize_x.get_value_as_int(), self.resize_y.get_value_as_int(),
                                       self._resize_fill_rgba())
         else:
             self.canvas.resize_image(w, h)
+        self.resize_popover.popdown()
 
     def _build_rotate_button(self):
         """Rotate & Flip: a popover of four choices, each with its key."""
