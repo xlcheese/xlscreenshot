@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xl-Screenshot 1.0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/xlcheese/xlscreenshot/issues\n"
-"POT-Creation-Date: 2027-01-02 03:44+0000\n"
+"POT-Creation-Date: 2027-01-02 05:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,11 +38,11 @@ msgstr ""
 msgid "Tidied into a rectangle"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/canvas.py:1030
+#: usr/lib/xl-screenshot/xlannotate/canvas.py:1036
 msgid "Keep My Drawing"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/canvas.py:1078
+#: usr/lib/xl-screenshot/xlannotate/canvas.py:1084
 msgid "Enter to finish · Shift+Enter for a new line · Esc to cancel"
 msgstr ""
 
@@ -80,12 +80,12 @@ msgid "Pink"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/shapes.py:39
-#: usr/lib/xl-screenshot/xlannotate/window.py:879
+#: usr/lib/xl-screenshot/xlannotate/window.py:893
 msgid "Black"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/shapes.py:40
-#: usr/lib/xl-screenshot/xlannotate/window.py:879
+#: usr/lib/xl-screenshot/xlannotate/window.py:893
 msgid "White"
 msgstr ""
 
@@ -206,7 +206,7 @@ msgid ""
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:227
-#: usr/lib/xl-screenshot/xlannotate/window.py:1200
+#: usr/lib/xl-screenshot/xlannotate/window.py:1274
 msgid "Untitled"
 msgstr ""
 
@@ -335,7 +335,7 @@ msgid "Height in pixels"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:502
-#: usr/lib/xl-screenshot/xlannotate/window.py:895
+#: usr/lib/xl-screenshot/xlannotate/window.py:911
 #: usr/lib/xl-screenshot/xlscreenshot/selection.py:126
 msgid "Cancel"
 msgstr ""
@@ -361,39 +361,39 @@ msgid "Y Position"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:529
-#: usr/lib/xl-screenshot/xlannotate/window.py:859
+#: usr/lib/xl-screenshot/xlannotate/window.py:858
 msgid "Width"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:530
-#: usr/lib/xl-screenshot/xlannotate/window.py:860
+#: usr/lib/xl-screenshot/xlannotate/window.py:859
 msgid "Height"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:702
+#: usr/lib/xl-screenshot/xlannotate/window.py:704
 #: usr/lib/xl-screenshot/xlannotate/window.py:831
 msgid "Size"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:704
+#: usr/lib/xl-screenshot/xlannotate/window.py:706
 msgid "Size (not used by this tool)"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:787
+#: usr/lib/xl-screenshot/xlannotate/window.py:789
 #, python-brace-format
 msgid "Font: {font}"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:791
+#: usr/lib/xl-screenshot/xlannotate/window.py:793
 msgid "Text Font"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:822
+#: usr/lib/xl-screenshot/xlannotate/window.py:825
 msgid "Resize the image, or its canvas"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:830
-#: usr/lib/xl-screenshot/xlannotate/window.py:861
+#: usr/lib/xl-screenshot/xlannotate/window.py:860
 msgid "Scale"
 msgstr ""
 
@@ -407,157 +407,177 @@ msgid ""
 "it is: room for notes"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:862
+#: usr/lib/xl-screenshot/xlannotate/window.py:861
 msgid "Keep proportions"
 msgstr ""
 
+#: usr/lib/xl-screenshot/xlannotate/window.py:867
+msgid "Place"
+msgstr ""
+
 #: usr/lib/xl-screenshot/xlannotate/window.py:869
-msgid "X Offset"
+msgid "Top Left"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:869
+msgid "Top"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:869
+msgid "Top Right"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:870
-msgid "Y Offset"
+msgid "Left"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:871
-msgid "How far the picture is from the canvas's left edge"
-msgstr ""
-
-#: usr/lib/xl-screenshot/xlannotate/window.py:872
-msgid "How far the picture is from the canvas's top edge"
-msgstr ""
-
-#: usr/lib/xl-screenshot/xlannotate/window.py:873
+#: usr/lib/xl-screenshot/xlannotate/window.py:870
 msgid "Center"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:874
-msgid "Put the picture in the middle of the canvas"
+#: usr/lib/xl-screenshot/xlannotate/window.py:870
+msgid "Right"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:877
+#: usr/lib/xl-screenshot/xlannotate/window.py:871
+msgid "Bottom Left"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:871
+msgid "Bottom"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:871
+msgid "Bottom Right"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:891
 msgid "Fill"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:879
+#: usr/lib/xl-screenshot/xlannotate/window.py:893
 msgid "Transparent"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:880
+#: usr/lib/xl-screenshot/xlannotate/window.py:894
 msgid "Current Color"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:883
+#: usr/lib/xl-screenshot/xlannotate/window.py:897
 msgid ""
 "What fills the new space. Transparent is saved as white in JPEG, which has "
 "no transparency; Current Color is the fill color, or the line color when "
 "there's no fill."
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:891
+#: usr/lib/xl-screenshot/xlannotate/window.py:907
 msgid "Reset"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:892
+#: usr/lib/xl-screenshot/xlannotate/window.py:908
 msgid "Back to the picture's own size"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:897
+#: usr/lib/xl-screenshot/xlannotate/window.py:912
+msgid "Close without changing the image (Esc)"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:914
 msgid "Resize"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1058
+#: usr/lib/xl-screenshot/xlannotate/window.py:1129
 msgid "Rotate or flip the image"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1212
+#: usr/lib/xl-screenshot/xlannotate/window.py:1286
 msgid "Could not open image"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1239
+#: usr/lib/xl-screenshot/xlannotate/window.py:1313
 msgid "Open Image"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1241
-#: usr/lib/xl-screenshot/xlannotate/window.py:1298
-#: usr/lib/xl-screenshot/xlannotate/window.py:1370
-#: usr/lib/xl-screenshot/xlannotate/window.py:1375
+#: usr/lib/xl-screenshot/xlannotate/window.py:1315
+#: usr/lib/xl-screenshot/xlannotate/window.py:1372
+#: usr/lib/xl-screenshot/xlannotate/window.py:1444
+#: usr/lib/xl-screenshot/xlannotate/window.py:1449
 #: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:875
 #: usr/lib/xl-screenshot/xlscreenshot/window.py:1131
 #: usr/lib/xl-screenshot/xlshared/ui.py:84
 msgid "_Cancel"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1241
+#: usr/lib/xl-screenshot/xlannotate/window.py:1315
 msgid "_Open"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1244
 #: usr/lib/xl-screenshot/xlannotate/window.py:1318
+#: usr/lib/xl-screenshot/xlannotate/window.py:1392
 msgid "Images"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1263
+#: usr/lib/xl-screenshot/xlannotate/window.py:1337
 msgid "Pasted Image"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1272
+#: usr/lib/xl-screenshot/xlannotate/window.py:1346
 #: usr/lib/xl-screenshot/xlscreenshot/window.py:1174
 msgid "Could not save image"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1296
+#: usr/lib/xl-screenshot/xlannotate/window.py:1370
 msgid "Save Annotated Image As"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1298
-#: usr/lib/xl-screenshot/xlannotate/window.py:1376
+#: usr/lib/xl-screenshot/xlannotate/window.py:1372
+#: usr/lib/xl-screenshot/xlannotate/window.py:1450
 #: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:875
 #: usr/lib/xl-screenshot/xlscreenshot/window.py:1131
 msgid "_Save"
 msgstr ""
 
 #. Translators: the suggested file name for a copy; {name} is the original's name
-#: usr/lib/xl-screenshot/xlannotate/window.py:1308
+#: usr/lib/xl-screenshot/xlannotate/window.py:1382
 #, python-brace-format
 msgid "{name}-annotated"
 msgstr ""
 
 #. Translators: the start of a new annotated image's file name (date and time follow)
-#: usr/lib/xl-screenshot/xlannotate/window.py:1312
+#: usr/lib/xl-screenshot/xlannotate/window.py:1386
 msgid "Annotated"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1368
+#: usr/lib/xl-screenshot/xlannotate/window.py:1442
 msgid "Keep your annotations?"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1369
+#: usr/lib/xl-screenshot/xlannotate/window.py:1443
 msgid "Keep updates the screenshot. Discard throws these changes away."
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1370
+#: usr/lib/xl-screenshot/xlannotate/window.py:1444
 msgid "_Discard"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1371
+#: usr/lib/xl-screenshot/xlannotate/window.py:1445
 msgid "_Keep"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1373
+#: usr/lib/xl-screenshot/xlannotate/window.py:1447
 #, python-brace-format
 msgid "Save changes to “{name}”?"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1374
+#: usr/lib/xl-screenshot/xlannotate/window.py:1448
 msgid "If you don't save, your annotations will be lost."
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1375
+#: usr/lib/xl-screenshot/xlannotate/window.py:1449
 msgid "_Don't Save"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1469
+#: usr/lib/xl-screenshot/xlannotate/window.py:1549
 msgid ""
 "Simple, light markup for images and screenshots: arrows, boxes and text that "
 "stay editable until you save."

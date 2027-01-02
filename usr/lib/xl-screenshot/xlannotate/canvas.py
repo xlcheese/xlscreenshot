@@ -120,6 +120,8 @@ class AnnotateCanvas(Gtk.DrawingArea):
         self.zoom = None
         self.hadj = self.vadj = None    # set by set_scroller()
         self._pending_anchor = None
+        # While the Resize sidebar is open: the picture is a preview, so no drawing on it
+        self.locked = False
 
         self._undo = []             # earlier (image, marks) pairs
         self._last_merge = None     # (what, mark) of the last change that can merge
@@ -462,7 +464,7 @@ class AnnotateCanvas(Gtk.DrawingArea):
             src.copy_area(x0 - x_offset, y0 - y_offset, x1 - x0, y1 - y0, base, x0, y0)
         return base
 
-    # ---- Preview (the Resize popover shows what it would do, while it's open) ----
+    # ---- Preview (the Resize sidebar shows what it would do, while it's open) ----
 
     def preview_canvas(self, width, height, x_offset, y_offset, fill):
         """Show resize_canvas()'s result, without doing it: end_preview() puts the image back."""
@@ -488,6 +490,7 @@ class AnnotateCanvas(Gtk.DrawingArea):
         self._preview_saved = None
         self._update_size_request()
         self.queue_draw()
+        self.emit("zoom-changed")       # (fitted, the scale follows the image's size)
         return True
 
     def real_base(self):
@@ -510,6 +513,7 @@ class AnnotateCanvas(Gtk.DrawingArea):
         self.base, self.shapes = base, shapes
         self._update_size_request()
         self.queue_draw()
+        self.emit("zoom-changed")
 
     def _replace_image(self, base, fn, mirrored=False, size_scale=1.0):
         self._push_undo()
@@ -795,6 +799,8 @@ class AnnotateCanvas(Gtk.DrawingArea):
         self._set_cursor(self._default_cursor())
 
     def on_button_press(self, widget, event):
+        if self.locked:
+            return True
         self.close_tidy_offer()
         self.grab_focus()
         if not self.base or event.button != 1:
@@ -859,7 +865,7 @@ class AnnotateCanvas(Gtk.DrawingArea):
         return True
 
     def on_motion(self, widget, event):
-        if not self.base:
+        if not self.base or self.locked:
             return False
         ix, iy = self.to_image(event.x, event.y)
         shift = _shift(event)
@@ -931,7 +937,7 @@ class AnnotateCanvas(Gtk.DrawingArea):
         return False
 
     def on_button_release(self, widget, event):
-        if event.button != 1:
+        if event.button != 1 or self.locked:
             return False
         if self._draft is not None:
             draft, self._draft = self._draft, None

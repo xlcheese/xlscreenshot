@@ -251,22 +251,26 @@ was. While cropping, the other buttons wait until you're done.
 
 <p align="center">
   <img src="screenshots/xl-annotate-resize-light.png" width="700"
-       alt="xl-Annotate's Resize panel in Size mode, making the canvas bigger with white space around the picture">
+       alt="xl-Annotate's Resize sidebar in Size mode, making the canvas bigger with white space left of the picture">
 </p>
 
-**Resize** has two modes:
+**Resize** opens a sidebar on the right (the color panel makes way for it).
+It has two modes:
 
 - **Scale** stretches or shrinks the picture itself. Type a width, a height or
   a percentage; *Keep proportions* keeps its shape.
 - **Size** changes the canvas around the picture without stretching it: make
-  it bigger for room to write notes, or smaller to trim the edges. **X Offset**
-  and **Y Offset** place the picture on the new canvas, and **Center** puts it
-  in the middle. **Fill** chooses what fills the new space: white, black,
+  it bigger for room to write notes, or smaller to trim the edges. **Place**
+  puts the picture in one of nine spots on the new canvas: a corner, an edge
+  or the middle (each button shows where). On a smaller canvas, it's the part
+  that's kept. **Fill** chooses what fills the new space: white, black,
   transparent or the current color.
 
-The picture shows the change as you type, before you press **Resize**.
-**Reset** goes back to the picture's own size; **Cancel** closes the panel
-and leaves the picture as it was.
+The picture shows the change as you type, before you press **Resize**, and
+shrinks to fit beside the sidebar, so every edge of the new canvas is in
+sight (the zoom at the bottom right shows by how much). **Reset** goes back to
+the picture's own size; **Cancel** (or Esc) closes the sidebar and leaves the
+picture as it was. While it's open, the other buttons wait.
 
 **Rotate and Flip:** turn the picture a quarter turn either way, or flip it
 across or up and down. Shortcuts: **R** and **Shift+R** rotate, **L** and

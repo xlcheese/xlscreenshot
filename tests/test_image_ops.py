@@ -96,9 +96,9 @@ check("Undo brings back the full size and the marks", cv.base.get_width() == 600
 n = len(cv._undo)
 check("resizing to the same size changes nothing", not cv.resize_image(600, 400) and len(cv._undo) == n)
 
-# ---- the Resize popover ----
+# ---- the Resize sidebar ----
 win.resize_btn.set_active(True); settle(0.4)
-check("the Resize popover starts at the image's size", (win.resize_w.get_value_as_int(), win.resize_h.get_value_as_int(), win.resize_pct.get_value_as_int()) == (600, 400, 100))
+check("the Resize sidebar starts at the image's size", (win.resize_w.get_value_as_int(), win.resize_h.get_value_as_int(), win.resize_pct.get_value_as_int()) == (600, 400, 100))
 win.resize_w.set_value(300); settle()
 check("proportions locked: width 300 makes height 200 and 50%", (win.resize_h.get_value_as_int(), win.resize_pct.get_value_as_int()) == (200, 50))
 win.resize_pct.set_value(200); settle()
@@ -106,7 +106,8 @@ check("200% makes 1200x800", (win.resize_w.get_value_as_int(), win.resize_h.get_
 win.resize_lock.set_active(False); win.resize_pct.set_value(100); win.resize_w.set_value(450); settle()
 check("unlocked: the height stays put", (win.resize_w.get_value_as_int(), win.resize_h.get_value_as_int()) == (450, 400))
 win.resize_apply.clicked(); settle(0.4)
-check("Resize applies it and closes the popover", (cv.base.get_width(), cv.base.get_height()) == (450, 400) and not win.resize_popover.get_visible())
+check("Resize applies it and closes the sidebar", (cv.base.get_width(), cv.base.get_height()) == (450, 400) and not win.resize_panel.get_visible()
+      and not win.resize_btn.get_active())
 undo(); win.resize_lock.set_active(True)
 
 # ---- Size: a bigger canvas around the picture, not scaled (xlcheese/xlscreenshot#13) ----
@@ -129,38 +130,46 @@ check("a smaller canvas trims the picture", (cv.base.get_width(), cv.base.get_he
 undo()
 
 win.resize_btn.set_active(True); settle(0.4)
-check("the popover has a Scale / Size switch, on Scale to start with", win.resize_scale_mode.get_active()
-      and not win.resize_x.get_visible() and not win.resize_fill.get_visible())
-scale_w = win.resize_popover.get_allocated_width()
-switch_x = win.resize_scale_mode.translate_coordinates(win.resize_popover, 0, 0)[0]
-box_x = win.resize_w.translate_coordinates(win.resize_popover, 0, 0)[0]
+check("the sidebar has a Scale / Size switch, on Scale to start with", win.resize_scale_mode.get_active()
+      and not win.resize_place[(0, 0)].get_parent().get_visible() and not win.resize_fill.get_visible())
+check("it opens on the right, and the color panel makes way for it", win.resize_panel.get_visible()
+      and not win.sidebar.get_visible() and win.resize_panel.translate_coordinates(win, 0, 0)[0] > cv.translate_coordinates(win, 0, 0)[0])
+scale_w = win.resize_panel.get_allocated_width()
+switch_x = win.resize_scale_mode.translate_coordinates(win.resize_panel, 0, 0)[0]
+box_x = win.resize_w.translate_coordinates(win.resize_panel, 0, 0)[0]
 win.resize_size_mode.set_active(True); settle()
-check("switching to Size keeps the popover's width, so the switch doesn't move",
-      win.resize_popover.get_allocated_width() == scale_w
-      and win.resize_scale_mode.translate_coordinates(win.resize_popover, 0, 0)[0] == switch_x)
-check("…nor the Width, Height and Scale boxes", win.resize_w.translate_coordinates(win.resize_popover, 0, 0)[0] == box_x)
-check("Center is under the offsets", win.resize_center.translate_coordinates(win.resize_grid, 0, 0)[1]
-      > win.resize_y.translate_coordinates(win.resize_grid, 0, 0)[1])
-check("Size shows X and Y Offset and Fill, and keeps Width, Height and Scale",
-      win.resize_x.get_visible() and win.resize_y.get_visible() and win.resize_fill.get_visible()
+check("switching to Size keeps the sidebar's width, so the switch doesn't move",
+      win.resize_panel.get_allocated_width() == scale_w
+      and win.resize_scale_mode.translate_coordinates(win.resize_panel, 0, 0)[0] == switch_x)
+check("…nor the Width, Height and Scale boxes", win.resize_w.translate_coordinates(win.resize_panel, 0, 0)[0] == box_x)
+check("Size shows Place (nine spots, Center chosen) and Fill, and keeps Width, Height and Scale",
+      len(win.resize_place) == 9 and all(c.get_visible() for c in win.resize_place.values())
+      and win.resize_place_chosen() == (1, 1) and win.resize_fill.get_visible()
       and win.resize_pct.get_visible() and win.resize_lock.get_visible())
+check("Place is as wide as the boxes above it", abs(win.resize_place[(0, 0)].get_parent().get_allocated_width()
+      - win.resize_w.get_allocated_width()) <= 1)
 win.resize_pct.set_value(150); settle()
 check("150%: a 900x600 canvas, with the picture in the middle",
-      (win.resize_w.get_value_as_int(), win.resize_h.get_value_as_int(), win.resize_x.get_value_as_int(),
-       win.resize_y.get_value_as_int()) == (900, 600, 150, 100))
-win.resize_x.set_value(0); win.resize_pct.set_value(200); settle()
-check("an offset changed by hand stays put as the size changes", win.resize_x.get_value_as_int() == 0)
-win.resize_center.clicked(); settle()
-check("Center puts it back in the middle", (win.resize_x.get_value_as_int(), win.resize_y.get_value_as_int()) == (300, 200))
+      (win.resize_w.get_value_as_int(), win.resize_h.get_value_as_int()) == (900, 600) and win.resize_offsets() == (150, 100))
+win.resize_place[(0, 0)].set_active(True); win.resize_pct.set_value(200); settle()
+check("Top Left: the picture in the corner, whatever the size", win.resize_offsets() == (0, 0))
+win.resize_place[(2, 1)].set_active(True); settle()
+check("Right: the room is on the left", win.resize_offsets() == (600, 200))
+win.resize_place[(1, 1)].set_active(True); settle()
 win.resize_fill.set_active_id("black")
 win.resize_apply.clicked(); settle(0.4)
 check("Resize makes the canvas, in Size mode", (cv.base.get_width(), cv.base.get_height()) == (1200, 800)
       and pix(cv.base, 10, 10) == (0, 0, 0) and pix(cv.base, 303, 203) == RED)
+check("…and the color panel is back", win.sidebar.get_visible() and not win.resize_panel.get_visible())
 undo()
 win.resize_btn.set_active(True); settle(0.4)
-check("the popover remembers Size mode, and starts again from the picture's size, centered",
-      win.resize_size_mode.get_active() and win.resize_w.get_value_as_int() == 600 and win.resize_x.get_value_as_int() == 0)
-win.resize_popover.popdown(); settle()
+win.resize_place[(2, 2)].set_active(True); win.resize_w.set_value(300); settle()
+check("a smaller canvas: Place says which part is kept (Bottom Right keeps that corner)", win.resize_offsets() == (-300, -200))
+win.close_resize(); settle(0.3)
+win.resize_btn.set_active(True); settle(0.4)
+check("the sidebar remembers Size mode, and starts again from the picture's size, centered",
+      win.resize_size_mode.get_active() and win.resize_w.get_value_as_int() == 600 and win.resize_place_chosen() == (1, 1))
+win.close_resize(); settle()
 
 key = lambda kv, shift=False: win.on_key_press(win, type("K", (), {"keyval": kv, "state": Gdk.ModifierType.SHIFT_MASK if shift else 0})())
 # ---- Switching modes, and Reset ----
@@ -168,18 +177,44 @@ win.resize_btn.set_active(True); settle(0.4)
 win.resize_scale_mode.set_active(True); win.resize_pct.set_value(60); settle(0.5)
 win.resize_size_mode.set_active(True); settle(0.5)
 check("Scale 60%, then Size: Size starts again from the picture's own size (no trimmed preview)",
-      (win.resize_w.get_value_as_int(), win.resize_pct.get_value_as_int(), win.resize_x.get_value_as_int()) == (600, 100, 0)
+      (win.resize_w.get_value_as_int(), win.resize_pct.get_value_as_int()) == (600, 100)
       and cv.base.get_width() == 600 and not cv.is_previewing())
-win.resize_pct.set_value(150); settle(0.5)
+win.resize_pct.set_value(150); win.resize_place[(0, 2)].set_active(True); settle(0.5)
 win.resize_reset.clicked(); settle(0.5)
-check("Reset: back to the picture's own size, and the preview goes",
+check("Reset: back to the picture's own size, in the middle, and the preview goes",
       (win.resize_w.get_value_as_int(), win.resize_h.get_value_as_int(), win.resize_pct.get_value_as_int()) == (600, 400, 100)
-      and cv.base.get_width() == 600 and not cv.is_previewing() and win.resize_popover.get_visible())
-check("Reset is at the bottom left, Cancel and Resize at the right",
-      win.resize_reset.translate_coordinates(win.resize_grid, 0, 0)[0] < win.resize_x.translate_coordinates(win.resize_grid, 0, 0)[0]
-      and win.resize_apply.translate_coordinates(win.resize_grid, 0, 0)[0] > win.resize_x.translate_coordinates(win.resize_grid, 0, 0)[0])
-check("Fill is as wide as Center", win.resize_fill.get_allocated_width() == win.resize_center.get_allocated_width())
-win.resize_popover.popdown(); settle(0.3)
+      and win.resize_place_chosen() == (1, 1) and cv.base.get_width() == 600 and not cv.is_previewing() and win.resize_panel.get_visible())
+y_of = lambda w: w.translate_coordinates(win.resize_panel, 0, 0)[1]
+x_of = lambda w: w.translate_coordinates(win.resize_panel, 0, 0)[0]
+check("Reset, Cancel and Resize are at the bottom, Reset on the left",
+      y_of(win.resize_apply) > y_of(win.resize_fill) and y_of(win.resize_reset) == y_of(win.resize_apply)
+      and x_of(win.resize_reset) < x_of(win.resize_w) and x_of(win.resize_apply) > x_of(win.resize_w)
+      and y_of(win.resize_apply) + win.resize_apply.get_allocated_height() > win.resize_panel.get_allocated_height() - 20)
+check("Fill is as wide as the boxes", win.resize_fill.get_allocated_width() == win.resize_w.get_allocated_width())
+# While it's open: only Resize (and zoom); the picture is a preview, so no drawing on it either
+check("resizing: the tools, Crop, Rotate & Flip, menu and file buttons can't be clicked",
+      not win.tool_buttons["crop"].is_sensitive() and not win.rotate_btn.is_sensitive()
+      and not win.tool_buttons["arrow"].is_sensitive() and not win.menu_button.is_sensitive()
+      and not any(b.is_sensitive() for b in win.file_buttons) and win.resize_btn.is_sensitive() and win.zoom_box.is_sensitive())
+check("…and the picture takes no clicks", cv.locked)
+key(Gdk.KEY_r); settle()
+check("…R doesn't rotate", cv.base.get_width() == 600)
+key(Gdk.KEY_Escape); settle(0.4)
+check("Esc closes it, and everything's back", not win.resizing() and not cv.locked and win.rotate_btn.is_sensitive()
+      and win.tool_buttons["arrow"].is_sensitive() and win.sidebar.get_visible() and win.menu_button.is_sensitive())
+
+# ---- Fitted while it's open: the whole new canvas beside the sidebar, and the zoom label says so ----
+cv.zoom_to(2.0); settle(0.5)
+win.resize_btn.set_active(True); settle(0.4)
+win.resize_size_mode.set_active(True); win.resize_pct.set_value(300); settle(0.8)
+scale, ox, oy = cv._transform()
+check("the new canvas fits beside the sidebar (every edge in sight)", cv.zoom is None
+      and ox >= 0 and oy >= 0 and ox + cv.base.get_width() * scale <= cv.get_allocated_width() + 1
+      and oy + cv.base.get_height() * scale <= cv.get_allocated_height() + 1)
+check("…and the zoom label shows that scale", win.zoom_label_btn.get_label() == f"{round(scale * 100)}%" and scale < 1)
+win.close_resize(); settle(0.5)
+check("closing it brings back the zoom it had", cv.zoom == 2.0 and win.zoom_label_btn.get_label() == "200%")
+cv.zoom_fit(); settle(0.3)
 
 # ---- While cropping: only Crop (and zoom) can be used ----
 win.tool_buttons["crop"].set_active(True); settle(0.4)
@@ -195,18 +230,20 @@ key(Gdk.KEY_Escape); settle(0.4)
 check("leaving Crop: everything's back", win.resize_btn.is_sensitive() and win.tool_buttons["arrow"].is_sensitive()
       and win.sidebar.is_sensitive() and win.menu_button.is_sensitive() and all(b.is_sensitive() for b in win.file_buttons))
 
-# ---- Live preview while the popover is open ----
+# ---- Live preview while the sidebar is open ----
 undos = len(cv._undo)
 win.modified = False
 win.resize_btn.set_active(True); settle(0.4)
 win.resize_size_mode.set_active(True); win.resize_pct.set_value(150); settle(0.5)
-check("Size: the new canvas shows on the image while the popover is open",
+check("Size: the new canvas shows on the image while the sidebar is open",
       (cv.base.get_width(), cv.base.get_height()) == (900, 600) and cv.is_previewing() and pix(cv.base, 153, 103) == RED)
 check("…the marks move with it", near(where(cv.shapes[3]), tuple(v + o for v, o in zip(marks_before[3], (150, 100) * 2))))
 check("…it isn't done yet: no Undo step, not marked as changed", len(cv._undo) == undos and not win.modified)
 win.resize_fill.set_active_id("black"); settle(0.5)
 check("…and follows the fill", pix(cv.base, 5, 5) == (0, 0, 0))
-win.resize_popover.popdown(); settle(0.3)
+win.resize_place[(0, 0)].set_active(True); settle(0.5)
+check("…and Place", pix(cv.base, 3, 3) == RED and pix(cv.base, 890, 590) == (0, 0, 0))
+win.close_resize(); settle(0.3)
 check("closing it without Resize puts the image back, marks and all", (cv.base.get_width(), cv.base.get_height()) == (600, 400)
       and not cv.is_previewing() and all(near(where(a), b, 1e-6) for a, b in zip(cv.shapes, marks_before)))
 win.resize_btn.set_active(True); settle(0.4)

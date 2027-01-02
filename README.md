@@ -77,10 +77,10 @@ whichever theme you use.
     <td align="center"><img src="docs/screenshots/xl-annotate-light.png" alt="xl-Annotate marking up a picture, Mint-Y theme"></td>
     <td align="center"><img src="docs/screenshots/xl-annotate-dark.png" alt="xl-Annotate marking up a picture, Mint-Y-Dark theme"></td>
   </tr>
-  <tr><td colspan="2" align="center"><b>Resize, Size mode</b>: room for notes around the picture, previewed as you type</td></tr>
+  <tr><td colspan="2" align="center"><b>Resize, Size mode</b>: room for notes beside the picture, previewed as you type</td></tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/xl-annotate-resize-light.png" alt="xl-Annotate's Resize panel making the canvas bigger around the picture, Mint-Y theme"></td>
-    <td align="center"><img src="docs/screenshots/xl-annotate-resize-dark.png" alt="xl-Annotate's Resize panel making the canvas bigger around the picture, Mint-Y-Dark theme"></td>
+    <td align="center"><img src="docs/screenshots/xl-annotate-resize-light.png" alt="xl-Annotate's Resize sidebar making the canvas bigger beside the picture, Mint-Y theme"></td>
+    <td align="center"><img src="docs/screenshots/xl-annotate-resize-dark.png" alt="xl-Annotate's Resize sidebar making the canvas bigger beside the picture, Mint-Y-Dark theme"></td>
   </tr>
 </table>
 
