@@ -7,8 +7,8 @@ cd "$(dirname "$0")"
 PY="${PYTHON:-python3}"
 SCREEN="-screen 0 2880x1800x24"     # drawn at 2x, so the pictures are sharp on HiDPI screens
 for theme in Mint-Y Mint-Y-Dark; do
-    # scene_annotate first: scene_screens shows its picture in xl-Screenshot's thumbnail
-    for scene in scene_annotate scene_screens scene_empty scene_layouts; do
+    # scene_annotate first: scene_screens and scene_resize use its picture
+    for scene in scene_annotate scene_screens scene_empty scene_layouts scene_video scene_resize; do
         echo "$theme: $scene"
         xvfb-run -a -s "$SCREEN" "$PY" "$scene.py" "$theme" >/dev/null 2>&1
     done
@@ -20,6 +20,8 @@ from gi.repository import GdkPixbuf
 for theme in ("light", "dark"):
     for name, out, width in (("annotate", "xl-annotate", None), ("screenshot", "xl-screenshot", None),
                              ("screenshot-empty", "xl-screenshot-empty", None),
+                             ("video", "xl-screenshot-video", None), ("menu", "xl-screenshot-menu", None),
+                             ("resize", "xl-annotate-resize", None),
                              ("selection", "xl-screenshot-selection", 1920)):     # the whole screen: 1920 wide is plenty
         p = GdkPixbuf.Pixbuf.new_from_file(f"out/{name}-{theme}.png")
         if width:

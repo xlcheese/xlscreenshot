@@ -17,6 +17,8 @@ corners and soft shadow that Cinnamon draws.
 - `scene_annotate.py`: xl-Annotate marking up the picture
 - `scene_screens.py`: xl-Screenshot with a capture, and the Selection overlay
 - `scene_empty.py`: xl-Screenshot before a capture
+- `scene_video.py`: xl-Screenshot with a recording it has just made, and its menu
+- `scene_resize.py`: xl-Annotate making room for notes (Resize, in Size mode)
 - `scene_layouts.py`: the Screens button with six monitor layouts
 - `common.py`: the theme, fonts, window shadows and other shared set-up
 

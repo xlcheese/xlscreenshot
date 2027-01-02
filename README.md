@@ -16,6 +16,9 @@ Two small apps for Linux Mint and the Cinnamon desktop, installed together:
   soon as you let go. Works on X11 and, with Cinnamon, on Wayland. It also
   captures from the command line, for scripts and keyboard shortcuts
   (`xl-screenshot --area 100,100,400,300 --file ~/area.png`).
+  Flip the switch in its header bar and it **records video** instead (on
+  X11): MP4, WebM or GIF, with the computer's sound and your microphone if
+  you like, played back right in the window.
 - **xl-Annotate**: simple, light markup for images and screenshots: arrows and
   lines (straight, or curved with their middle handle), freehand drawing, a
   speed-sensitive ink pen, rectangles, ellipses, highlighter, text, numbered
@@ -33,6 +36,9 @@ Two small apps for Linux Mint and the Cinnamon desktop, installed together:
 **Install from the PPA** (updates come through Update Manager), or
 download the latest .deb:
 see [Installing](#installing).
+
+**New to them?** The [User Guide](docs/user-guide.md) goes through everything
+both apps do.
 
 ## Screenshots
 
@@ -56,10 +62,25 @@ whichever theme you use.
     <td align="center"><img src="docs/screenshots/xl-screenshot-selection-light.png" alt="Drawing a Selection over the desktop, Mint-Y theme"></td>
     <td align="center"><img src="docs/screenshots/xl-screenshot-selection-dark.png" alt="Drawing a Selection over the desktop, Mint-Y-Dark theme"></td>
   </tr>
+  <tr><td colspan="2" align="center"><b>Recording video</b>: flip the switch to the video camera; after recording, play it back in the window</td></tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/xl-screenshot-video-light.png" width="380" alt="xl-Screenshot in Video mode with a recording ready to play, Mint-Y theme"></td>
+    <td align="center"><img src="docs/screenshots/xl-screenshot-video-dark.png" width="380" alt="xl-Screenshot in Video mode with a recording ready to play, Mint-Y-Dark theme"></td>
+  </tr>
+  <tr><td colspan="2" align="center"><b>The menu</b>: every part at once, and it stays open while you tick things</td></tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/xl-screenshot-menu-light.png" width="380" alt="xl-Screenshot's menu with Options, Help, Screenshot, Video and Sound parts, Mint-Y theme"></td>
+    <td align="center"><img src="docs/screenshots/xl-screenshot-menu-dark.png" width="380" alt="xl-Screenshot's menu with Options, Help, Screenshot, Video and Sound parts, Mint-Y-Dark theme"></td>
+  </tr>
   <tr><td colspan="2" align="center"><b>xl-Annotate</b>: arrows, steps, notes, a loupe and more, all editable until you save</td></tr>
   <tr>
     <td align="center"><img src="docs/screenshots/xl-annotate-light.png" alt="xl-Annotate marking up a picture, Mint-Y theme"></td>
     <td align="center"><img src="docs/screenshots/xl-annotate-dark.png" alt="xl-Annotate marking up a picture, Mint-Y-Dark theme"></td>
+  </tr>
+  <tr><td colspan="2" align="center"><b>Resize, Size mode</b>: room for notes around the picture, previewed as you type</td></tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/xl-annotate-resize-light.png" alt="xl-Annotate's Resize panel making the canvas bigger around the picture, Mint-Y theme"></td>
+    <td align="center"><img src="docs/screenshots/xl-annotate-resize-dark.png" alt="xl-Annotate's Resize panel making the canvas bigger around the picture, Mint-Y-Dark theme"></td>
   </tr>
 </table>
 
@@ -365,7 +386,8 @@ The folders mirror where the files go once installed:
 | `po/` | translations (one `.po` file per language) |
 | `install-local.sh` | try the menu entries and Nemo item before there's a .deb |
 | `tests/` | the automatic tests (`make check`) |
-| `docs/screenshots/` | the pictures on this page (`make/make-screenshots` re-makes them) |
+| `docs/user-guide.md` | the User Guide, for both apps |
+| `docs/screenshots/` | the pictures on this page and in the guide (`make/make-screenshots` re-makes them) |
 
 Inside `xlscreenshot/`:
 
