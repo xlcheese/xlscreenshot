@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xl-Screenshot 1.0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/xlcheese/xlscreenshot/issues\n"
-"POT-Creation-Date: 2027-01-01 18:21+0000\n"
+"POT-Creation-Date: 2027-01-02 00:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,11 +38,11 @@ msgstr ""
 msgid "Tidied into a rectangle"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/canvas.py:931
+#: usr/lib/xl-screenshot/xlannotate/canvas.py:973
 msgid "Keep My Drawing"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/canvas.py:979
+#: usr/lib/xl-screenshot/xlannotate/canvas.py:1021
 msgid "Enter to finish · Shift+Enter for a new line · Esc to cancel"
 msgstr ""
 
@@ -80,10 +80,12 @@ msgid "Pink"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/shapes.py:39
+#: usr/lib/xl-screenshot/xlannotate/window.py:874
 msgid "Black"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/shapes.py:40
+#: usr/lib/xl-screenshot/xlannotate/window.py:874
 msgid "White"
 msgstr ""
 
@@ -204,7 +206,7 @@ msgid ""
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:225
-#: usr/lib/xl-screenshot/xlannotate/window.py:1029
+#: usr/lib/xl-screenshot/xlannotate/window.py:1120
 msgid "Untitled"
 msgstr ""
 
@@ -225,7 +227,7 @@ msgid "Turn rough freehand lines, arrows, circles and boxes into clean shapes"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:258
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:201
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:202
 msgid "About"
 msgstr ""
 
@@ -333,7 +335,7 @@ msgid "Height in pixels"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:499
-#: usr/lib/xl-screenshot/xlannotate/window.py:841
+#: usr/lib/xl-screenshot/xlannotate/window.py:886
 #: usr/lib/xl-screenshot/xlscreenshot/selection.py:126
 msgid "Cancel"
 msgstr ""
@@ -359,16 +361,17 @@ msgid "Y Position"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:526
-#: usr/lib/xl-screenshot/xlannotate/window.py:826
+#: usr/lib/xl-screenshot/xlannotate/window.py:853
 msgid "Width"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:527
-#: usr/lib/xl-screenshot/xlannotate/window.py:826
+#: usr/lib/xl-screenshot/xlannotate/window.py:854
 msgid "Height"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:699
+#: usr/lib/xl-screenshot/xlannotate/window.py:828
 msgid "Size"
 msgstr ""
 
@@ -385,114 +388,168 @@ msgstr ""
 msgid "Text Font"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:816
-msgid "Resize the image"
-msgstr ""
-
-#: usr/lib/xl-screenshot/xlannotate/window.py:824
-msgid "Keep proportions"
+#: usr/lib/xl-screenshot/xlannotate/window.py:819
+msgid "Resize the image, or its canvas"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlannotate/window.py:827
+#: usr/lib/xl-screenshot/xlannotate/window.py:855
 msgid "Scale"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:843
+#: usr/lib/xl-screenshot/xlannotate/window.py:829
+msgid "Stretch or shrink the picture"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:830
+msgid ""
+"Make the canvas bigger or smaller around the picture, leaving the picture as "
+"it is: room for notes"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:856
+msgid "Keep proportions"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:863
+msgid "X Offset"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:864
+msgid "Y Offset"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:865
+msgid "How far the picture is from the canvas's left edge"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:866
+msgid "How far the picture is from the canvas's top edge"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:867
+msgid "Center"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:868
+msgid "Put the picture in the middle of the canvas"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:872
+msgid "Fill"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:874
+msgid "Transparent"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:875
+msgid "Current Color"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:878
+msgid ""
+"What fills the new space. Transparent is saved as white in JPEG, which has "
+"no transparency; Current Color is the fill color, or the line color when "
+"there's no fill."
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlannotate/window.py:888
 msgid "Resize"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:905
+#: usr/lib/xl-screenshot/xlannotate/window.py:996
 msgid "Rotate or flip the image"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1041
+#: usr/lib/xl-screenshot/xlannotate/window.py:1132
 msgid "Could not open image"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1068
+#: usr/lib/xl-screenshot/xlannotate/window.py:1159
 msgid "Open Image"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1070
-#: usr/lib/xl-screenshot/xlannotate/window.py:1127
-#: usr/lib/xl-screenshot/xlannotate/window.py:1199
-#: usr/lib/xl-screenshot/xlannotate/window.py:1204
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:848
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1116
+#: usr/lib/xl-screenshot/xlannotate/window.py:1161
+#: usr/lib/xl-screenshot/xlannotate/window.py:1218
+#: usr/lib/xl-screenshot/xlannotate/window.py:1290
+#: usr/lib/xl-screenshot/xlannotate/window.py:1295
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:875
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1131
 #: usr/lib/xl-screenshot/xlshared/ui.py:84
 msgid "_Cancel"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1070
+#: usr/lib/xl-screenshot/xlannotate/window.py:1161
 msgid "_Open"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1073
-#: usr/lib/xl-screenshot/xlannotate/window.py:1147
+#: usr/lib/xl-screenshot/xlannotate/window.py:1164
+#: usr/lib/xl-screenshot/xlannotate/window.py:1238
 msgid "Images"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1092
+#: usr/lib/xl-screenshot/xlannotate/window.py:1183
 msgid "Pasted Image"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1101
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1159
+#: usr/lib/xl-screenshot/xlannotate/window.py:1192
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1174
 msgid "Could not save image"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1125
+#: usr/lib/xl-screenshot/xlannotate/window.py:1216
 msgid "Save Annotated Image As"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1127
-#: usr/lib/xl-screenshot/xlannotate/window.py:1205
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:848
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1116
+#: usr/lib/xl-screenshot/xlannotate/window.py:1218
+#: usr/lib/xl-screenshot/xlannotate/window.py:1296
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:875
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1131
 msgid "_Save"
 msgstr ""
 
 #. Translators: the suggested file name for a copy; {name} is the original's name
-#: usr/lib/xl-screenshot/xlannotate/window.py:1137
+#: usr/lib/xl-screenshot/xlannotate/window.py:1228
 #, python-brace-format
 msgid "{name}-annotated"
 msgstr ""
 
 #. Translators: the start of a new annotated image's file name (date and time follow)
-#: usr/lib/xl-screenshot/xlannotate/window.py:1141
+#: usr/lib/xl-screenshot/xlannotate/window.py:1232
 msgid "Annotated"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1197
+#: usr/lib/xl-screenshot/xlannotate/window.py:1288
 msgid "Keep your annotations?"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1198
+#: usr/lib/xl-screenshot/xlannotate/window.py:1289
 msgid "Keep updates the screenshot. Discard throws these changes away."
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1199
+#: usr/lib/xl-screenshot/xlannotate/window.py:1290
 msgid "_Discard"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1200
+#: usr/lib/xl-screenshot/xlannotate/window.py:1291
 msgid "_Keep"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1202
+#: usr/lib/xl-screenshot/xlannotate/window.py:1293
 #, python-brace-format
 msgid "Save changes to “{name}”?"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1203
+#: usr/lib/xl-screenshot/xlannotate/window.py:1294
 msgid "If you don't save, your annotations will be lost."
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1204
+#: usr/lib/xl-screenshot/xlannotate/window.py:1295
 msgid "_Don't Save"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlannotate/window.py:1291
+#: usr/lib/xl-screenshot/xlannotate/window.py:1382
 msgid ""
 "Simple, light markup for images and screenshots: arrows, boxes and text that "
 "stay editable until you save."
@@ -630,7 +687,7 @@ msgid "open the capture in xl-Annotate"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:162
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:209
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:210
 msgid "Options"
 msgstr ""
 
@@ -788,16 +845,16 @@ msgstr ""
 #. Translators: shown as the xl-Annotate window title while it edits a capture
 #. Translators: the start of a saved screenshot's file name (the date and time follow)
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:553
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:158
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:160
 #: usr/lib/xl-screenshot/xlscreenshot/window.py:210
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1078
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1126
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1093
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1141
 msgid "Screenshot"
 msgstr ""
 
 #. Translators: the start of a recorded video's file name (the date and time follow)
 #: usr/lib/xl-screenshot/xlscreenshot/cli.py:582
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:275
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:299
 msgid "Recording"
 msgstr ""
 
@@ -874,49 +931,49 @@ msgstr ""
 msgid "Capture Selection"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/tray.py:101
+#: usr/lib/xl-screenshot/xlscreenshot/tray.py:103
 msgid "Click to record a Selection"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/tray.py:102
+#: usr/lib/xl-screenshot/xlscreenshot/tray.py:104
 msgid "Click for a Selection capture"
 msgstr ""
 
 #. Translators: {name} is the program name, xl-Screenshot
-#: usr/lib/xl-screenshot/xlscreenshot/tray.py:126
+#: usr/lib/xl-screenshot/xlscreenshot/tray.py:128
 #, python-brace-format
 msgid "Show {name}"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/tray.py:129
+#: usr/lib/xl-screenshot/xlscreenshot/tray.py:131
 msgid "Record"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/tray.py:133
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:243
+#: usr/lib/xl-screenshot/xlscreenshot/tray.py:135
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:244
 msgid "Screens"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/tray.py:134
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:251
+#: usr/lib/xl-screenshot/xlscreenshot/tray.py:136
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:252
 msgid "Screen"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/tray.py:135
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:256
+#: usr/lib/xl-screenshot/xlscreenshot/tray.py:137
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:257
 msgid "Window"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/tray.py:136
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:260
+#: usr/lib/xl-screenshot/xlscreenshot/tray.py:138
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:261
 msgid "Selection"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/tray.py:138
+#: usr/lib/xl-screenshot/xlscreenshot/tray.py:140
 msgid "Quit"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/tray.py:186
+#: usr/lib/xl-screenshot/xlscreenshot/tray.py:188
 msgid "Keep xl-Screenshot in the system tray"
 msgstr ""
 
@@ -946,325 +1003,335 @@ msgstr ""
 msgid "{n} KB"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:139
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:141
 msgid ""
 "Recording video on Cinnamon Wayland isn't possible yet: Linux Mint plans it "
 "for Mint 28. It works in an X11 session."
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:142
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:144
 #, python-brace-format
 msgid "Recording needs GStreamer: {command}"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:159
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:209
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:161
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:211
 msgid "Video"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:201
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:231
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:203
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:255
 #, python-brace-format
 msgid "Not installed: {command}"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:213
+msgid "Show Recording Frame"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:215
+msgid ""
+"While recording a Selection or a Window, a thin red line around it, just "
+"outside, so it isn't in the video"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:237
 msgid "Record Computer Sound"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:214
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:238
 msgid "Record Microphone"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:229
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:253
 msgid "GIFs can't have sound"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:234
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:258
 msgid "What the computer plays, such as a video or the apps' sounds"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:235
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:259
 msgid "Your voice, from the microphone chosen in Sound settings"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:271
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:284
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:295
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:308
 msgid "Could not record"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:302
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:351
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:328
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:378
 msgid "Finishing the video…"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:330
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:357
 msgid "The recording failed"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:336
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:363
 msgid "The recording was kept as an MKV file"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:338
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:365
 #, python-brace-format
 msgid "Recorded without sound: {error}"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:350
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:377
 msgid "Making the GIF…"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:384
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:411
 msgid "Stop Recording"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:386
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:413
 msgid "Stop and Discard"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:424
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:451
 #, python-brace-format
 msgid "Recording {time}. Click to stop."
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:475
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:502
 msgid "Recovered from last time: this recording wasn't saved."
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:535
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:562
 msgid "Not saved yet"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:538
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:565
 msgid ""
 "Use Save As to keep it. Otherwise it goes to the Trash when it's replaced or "
 "xl-Screenshot closes."
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:560
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:587
 msgid "The last recording wasn't saved, so it's going to the Trash."
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:561
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:588
 msgid "Save It"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:607
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:875
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:634
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:902
 msgid "Could not save the video"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:610
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:637
 #, python-brace-format
 msgid "Saved as {name}"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:662
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:689
 msgid "Pause (Space)"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:662
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:689
 msgid "Play (Space)"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:776
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:803
 msgid "Could not open the video"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:799
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:826
 msgid "No app for this kind of video"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:804
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:831
 msgid "Show in Folder"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:840
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:867
 msgid "Could not open the folder"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:846
+#: usr/lib/xl-screenshot/xlscreenshot/video_ui.py:873
 msgid "Save Video As"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:97
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:98
 msgid "Save As…"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:104
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:105
 msgid "Copy to Clipboard"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:112
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:113
 msgid "Include Pointer"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:117
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:118
 msgid "Include Window Shadow"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:120
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:121
 msgid "Window screenshots only"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:126
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:127
 msgid "Show in System Tray"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:129
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:130
 msgid ""
 "Keep xl-Screenshot in the tray: click the icon for a Selection capture. "
 "Closing the window hides it, and it starts when you log in."
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:133
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:144
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:134
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:145
 msgid "Needs Mint's tray support: sudo apt install gir1.2-xapp-1.0"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:137
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:138
 msgid "Show Recorder in System Tray"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:140
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:141
 msgid ""
 "A second tray icon, for recording: click it to record a Selection. While "
 "recording, it's the blinking light that stops it."
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:155
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:156
 msgid "Accurate Selection"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:156
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:157
 msgid "Fast Selection"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:163
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:164
 msgid "Keep Unsaved Capture"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:165
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:166
 msgid ""
 "An unsaved screenshot or video is still here the next time xl-Screenshot "
 "opens"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:171
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:172
 msgid "PNG (Lossless)"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:172
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:173
 msgid "JPEG (Compressed)"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:173
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:174
 msgid "WebP (Compressed)"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:177
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:178
 msgid "WebP support not installed. Install 'webp-pixbuf-loader'."
-msgstr ""
-
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:210
-msgid "Sound"
 msgstr ""
 
 #: usr/lib/xl-screenshot/xlscreenshot/window.py:211
 msgid "Help"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:270
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:212
+msgid "Sound"
+msgstr ""
+
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:271
 msgid "Annotate"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:274
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:275
 msgid "Add arrows, boxes and text (or double-click the thumbnail)"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:284
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:285
 msgid "Open With"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:289
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:290
 msgid "Play or edit the video in another app"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:299
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:300
 msgid "Delay:"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:300
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:304
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:301
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:305
 msgid "Seconds to wait before capturing or recording"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:595
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:607
 msgid "Keep xl-Screenshot in the system tray?"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:597
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:609
 msgid ""
 "Click the tray icon for a quick Selection capture. xl-Screenshot will also "
 "start when you log in. You can change this any time with Show in System Tray "
 "in the menu."
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:600
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:612
 msgid "_Not Now"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:601
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:613
 msgid "_Show in Tray"
 msgstr ""
 
 #. Translators: a delay in seconds, as shown in the Delay box ("3 s")
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:708
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:720
 #, python-brace-format
 msgid "{n} s"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:936
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:948
 msgid "Window capture needs xwininfo"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:937
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:949
 msgid "Install it with: sudo apt install x11-utils"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1006
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1018
 msgid "xl-Screenshot can't capture on this desktop yet"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1007
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1019
 msgid ""
 "In a Wayland session, xl-Screenshot captures through Cinnamon's screenshot "
 "service, which this desktop doesn't have. Log in to an X11 session to use it "
 "here."
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1113
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1128
 msgid "Save Screenshot As"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1131
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1146
 msgid "JPEG Images"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1134
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1149
 msgid "WebP Images"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1137
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1152
 msgid "PNG Images"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1142
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1157
 msgid "All Images"
 msgstr ""
 
-#: usr/lib/xl-screenshot/xlscreenshot/window.py:1185
+#: usr/lib/xl-screenshot/xlscreenshot/window.py:1200
 msgid ""
 "A screenshot tool for Linux Mint and the Cinnamon desktop, with Screen, "
 "Window, and Selection capture modes."

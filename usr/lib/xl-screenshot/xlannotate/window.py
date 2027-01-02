@@ -809,23 +809,32 @@ class AnnotateWindow(Gtk.ApplicationWindow):
     # ---- Resize, and Rotate & Flip (xlcheese/xlscreenshot#8) ----
 
     def _build_resize_button(self):
-        """Resize: a popover with Width x Height, a proportions lock and a scale."""
+        """Resize: a popover with a Scale / Size switch. Scale stretches or shrinks the picture; Size
+        changes the canvas around it, leaving the picture as it is (xlcheese/xlscreenshot#13), with where
+        the picture goes (X and Y Offset) and what fills the new space. Both have Width x Height, a scale
+        and a proportions lock, so the popover keeps its shape when switching."""
         btn = Gtk.MenuButton()
         btn.set_image(Gtk.Image.new_from_icon_name(
             themed_icon_name("xl-annotate-resize-symbolic", "zoom-fit-best-symbolic"), Gtk.IconSize.BUTTON))
-        btn.set_tooltip_text(_("Resize the image"))
+        btn.set_tooltip_text(_("Resize the image, or its canvas"))
         pop = Gtk.Popover()
         grid = Gtk.Grid(column_spacing=8, row_spacing=8)
         for side in ("start", "end", "top", "bottom"):
             getattr(grid, f"set_margin_{side}")(12)
-        self.resize_w = Gtk.SpinButton.new_with_range(1, 20000, 1)
-        self.resize_h = Gtk.SpinButton.new_with_range(1, 20000, 1)
-        self.resize_pct = Gtk.SpinButton.new_with_range(1, 1000, 1)
-        self.resize_lock = Gtk.CheckButton(label=_("Keep proportions"))
-        self.resize_lock.set_active(True)
-        rows = ((_("Width"), self.resize_w, "px"), (_("Height"), self.resize_h, "px"),
-                (_("Scale"), self.resize_pct, "%"))
-        for row, (label, spin, unit) in enumerate(rows):
+
+        switch = Gtk.Box(halign=Gtk.Align.CENTER)
+        switch.get_style_context().add_class("linked")
+        self.resize_scale_mode = Gtk.RadioButton(label=_("Scale"))
+        self.resize_size_mode = Gtk.RadioButton.new_with_label_from_widget(self.resize_scale_mode, _("Size"))
+        self.resize_scale_mode.set_tooltip_text(_("Stretch or shrink the picture"))
+        self.resize_size_mode.set_tooltip_text(_("Make the canvas bigger or smaller around the picture, "
+                                                 "leaving the picture as it is: room for notes"))
+        for mode in (self.resize_scale_mode, self.resize_size_mode):
+            mode.set_mode(False)
+            switch.pack_start(mode, False, False, 0)
+        grid.attach(switch, 0, 0, 4, 1)
+
+        def spin_row(row, label, spin, unit):
             name = Gtk.Label(label=label, xalign=1)
             spin.set_digits(0)
             spin.set_numeric(True)
@@ -836,7 +845,43 @@ class AnnotateWindow(Gtk.ApplicationWindow):
             grid.attach(name, 0, row, 1, 1)
             grid.attach(spin, 1, row, 1, 1)
             grid.attach(unit_label, 2, row, 1, 1)
-        grid.attach(self.resize_lock, 1, 3, 2, 1)
+            return [name, spin, unit_label]
+
+        self.resize_w = Gtk.SpinButton.new_with_range(1, 20000, 1)
+        self.resize_h = Gtk.SpinButton.new_with_range(1, 20000, 1)
+        self.resize_pct = Gtk.SpinButton.new_with_range(1, 1000, 1)
+        spin_row(1, _("Width"), self.resize_w, "px")
+        spin_row(2, _("Height"), self.resize_h, "px")
+        spin_row(3, _("Scale"), self.resize_pct, "%")
+        self.resize_lock = Gtk.CheckButton(label=_("Keep proportions"))
+        self.resize_lock.set_active(True)
+        grid.attach(self.resize_lock, 1, 4, 3, 1)
+
+        # Size only: where the picture goes on the new canvas, and what fills the rest
+        self.resize_x = Gtk.SpinButton.new_with_range(-20000, 20000, 1)
+        self.resize_y = Gtk.SpinButton.new_with_range(-20000, 20000, 1)
+        self.resize_size_widgets = spin_row(5, _("X Offset"), self.resize_x, "px")
+        self.resize_size_widgets += spin_row(6, _("Y Offset"), self.resize_y, "px")
+        self.resize_x.set_tooltip_text(_("How far the picture is from the canvas's left edge"))
+        self.resize_y.set_tooltip_text(_("How far the picture is from the canvas's top edge"))
+        self.resize_center = Gtk.Button(label=_("Center"))
+        self.resize_center.set_tooltip_text(_("Put the picture in the middle of the canvas"))
+        self.resize_center.set_valign(Gtk.Align.CENTER)
+        self.resize_center.connect("clicked", lambda b: self._center_resize_offsets(True))
+        grid.attach(self.resize_center, 3, 5, 1, 2)
+        fill_label = Gtk.Label(label=_("Fill"), xalign=1)
+        self.resize_fill = Gtk.ComboBoxText()
+        for key, text in (("white", _("White")), ("black", _("Black")), ("transparent", _("Transparent")),
+                          ("color", _("Current Color"))):
+            self.resize_fill.append(key, text)
+        self.resize_fill.set_active_id("white")
+        self.resize_fill.set_tooltip_text(_("What fills the new space. Transparent is saved as white in "
+                                            "JPEG, which has no transparency; Current Color is the fill "
+                                            "color, or the line color when there's no fill."))
+        grid.attach(fill_label, 0, 7, 1, 1)
+        grid.attach(self.resize_fill, 1, 7, 3, 1)
+        self.resize_size_widgets += [self.resize_center, fill_label, self.resize_fill]
+
         buttons = Gtk.Box(spacing=6, halign=Gtk.Align.END)
         cancel = Gtk.Button(label=_("Cancel"))
         cancel.connect("clicked", lambda b: pop.popdown())
@@ -846,20 +891,32 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         self.resize_apply.connect("clicked", lambda b: self.apply_resize())
         buttons.pack_start(cancel, False, False, 0)
         buttons.pack_start(self.resize_apply, False, False, 0)
-        grid.attach(buttons, 0, 4, 3, 1)
+        grid.attach(buttons, 0, 8, 4, 1)
         grid.show_all()
         pop.add(grid)
         btn.set_popover(pop)
         self.resize_popover = pop
         self._resize_syncing = False
+        self._offsets_follow = True     # the offsets keep the picture centered until changed by hand
         self.resize_w.connect("value-changed", self._on_resize_changed, "width")
         self.resize_h.connect("value-changed", self._on_resize_changed, "height")
         self.resize_pct.connect("value-changed", self._on_resize_changed, "percent")
+        self.resize_x.connect("value-changed", self._on_offset_changed)
+        self.resize_y.connect("value-changed", self._on_offset_changed)
+        self.resize_size_mode.connect("toggled", lambda b: self._show_resize_mode())
         pop.connect("show", lambda p: self._reset_resize())
+        self._show_resize_mode()
         return btn
 
+    def resizing_canvas(self):
+        return self.resize_size_mode.get_active()
+
+    def _show_resize_mode(self):
+        for widget in self.resize_size_widgets:
+            widget.set_visible(self.resizing_canvas())
+
     def _reset_resize(self):
-        """Opening the popover: start from the image's own size."""
+        """Opening the popover: start from the image's own size (the mode stays as it was last time)."""
         if not self.canvas.has_image():
             return
         self._resize_syncing = True
@@ -867,7 +924,25 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         self.resize_h.set_value(self.canvas.base.get_height())
         self.resize_pct.set_value(100)
         self._resize_syncing = False
+        self._center_resize_offsets(True)
+        self._show_resize_mode()
         self.resize_apply.grab_default()
+
+    def _center_resize_offsets(self, from_now_on=False):
+        """The offsets that put the picture in the middle of the canvas. from_now_on: and keep it there as
+        the size changes (Center, or opening the popover), until an offset is changed by hand."""
+        if from_now_on:
+            self._offsets_follow = True
+        if not self.canvas.has_image() or not self._offsets_follow:
+            return
+        self._resize_syncing = True
+        self.resize_x.set_value((self.resize_w.get_value_as_int() - self.canvas.base.get_width()) // 2)
+        self.resize_y.set_value((self.resize_h.get_value_as_int() - self.canvas.base.get_height()) // 2)
+        self._resize_syncing = False
+
+    def _on_offset_changed(self, spin):
+        if not self._resize_syncing:
+            self._offsets_follow = False
 
     def _on_resize_changed(self, spin, which):
         """Keep Width, Height and Scale in step (Width and Height only when
@@ -892,10 +967,26 @@ class AnnotateWindow(Gtk.ApplicationWindow):
                 self.resize_w.set_value(max(1, round(w0 * f)))
             self.resize_pct.set_value(round(f * 100))
         self._resize_syncing = False
+        self._center_resize_offsets()
+
+    def _resize_fill_rgba(self):
+        key = self.resize_fill.get_active_id()
+        if key == "black":
+            return (0, 0, 0, 1)
+        if key == "transparent":
+            return (0, 0, 0, 0)
+        if key == "color":
+            return tuple(self.canvas.fill or self.canvas.stroke)
+        return (1, 1, 1, 1)
 
     def apply_resize(self):
         self.resize_popover.popdown()
-        self.canvas.resize_image(self.resize_w.get_value_as_int(), self.resize_h.get_value_as_int())
+        w, h = self.resize_w.get_value_as_int(), self.resize_h.get_value_as_int()
+        if self.resizing_canvas():
+            self.canvas.resize_canvas(w, h, self.resize_x.get_value_as_int(), self.resize_y.get_value_as_int(),
+                                      self._resize_fill_rgba())
+        else:
+            self.canvas.resize_image(w, h)
 
     def _build_rotate_button(self):
         """Rotate & Flip: a popover of four choices, each with its key."""

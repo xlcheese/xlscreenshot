@@ -48,6 +48,7 @@ DEFAULT_CONFIG = {
     "last_video_dir": "",
     "record_sound": False,     # recordings have the computer's sound...
     "record_mic": False,       # ...and/or the microphone's (both: mixed)
+    "record_frame": True,      # a thin red line around a Selection or Window being recorded
     "keep_unsaved": True,      # an unsaved screenshot or video is still there next time
 }
 CAPTURE_MODES = ("shot", "video")

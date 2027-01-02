@@ -26,6 +26,8 @@ def picture(w=600, h=400):
     cr.set_source_rgb(0, 0, 1); cr.rectangle(w - 40, h - 30, 40, 30); cr.fill()
     s.flush(); return Gdk.pixbuf_get_from_surface(s, 0, 0, w, h)
 RED, BLUE = (255, 0, 0), (0, 0, 255)
+def alpha(pb, x, y):
+    return pb.get_pixels()[int(y) * pb.get_rowstride() + int(x) * pb.get_n_channels() + 3]
 
 win = AnnotateWindow(); win.load_pixbuf(picture(), name="ops.png"); win.resize(900, 650); win.show_all(); settle(0.8)
 cv = win.canvas
@@ -106,6 +108,50 @@ check("unlocked: the height stays put", (win.resize_w.get_value_as_int(), win.re
 win.resize_apply.clicked(); settle(0.4)
 check("Resize applies it and closes the popover", (cv.base.get_width(), cv.base.get_height()) == (450, 400) and not win.resize_popover.get_visible())
 undo(); win.resize_lock.set_active(True)
+
+# ---- Size: a bigger canvas around the picture, not scaled (xlcheese/xlscreenshot#13) ----
+marks_before = [where(m) for m in cv.shapes]
+check("a bigger canvas: 800x600 with the picture 100, 100 in", cv.resize_canvas(800, 600, 100, 100, (1, 1, 1, 1))
+      and (cv.base.get_width(), cv.base.get_height()) == (800, 600))
+check("…the picture isn't scaled, just moved", pix(cv.base, 103, 103) == RED and pix(cv.base, 50, 50) == (255, 255, 255))
+check("…the marks move with it", near(where(cv.shapes[3]), tuple(v + 100 for v in marks_before[3])))
+check("…and keep their sizes", abs(cv.shapes[0].size - 6) < 1e-6)
+undo()
+check("Undo brings back the size and the marks", cv.base.get_width() == 600
+      and all(near(where(a), b, 1e-6) for a, b in zip(cv.shapes, marks_before)))
+cv.resize_canvas(700, 500, 0, 0, (0, 0, 0, 0))
+check("transparent fill: the new space is see-through, the picture isn't", cv.base.get_has_alpha()
+      and alpha(cv.base, 650, 450) == 0 and alpha(cv.base, 3, 3) == 255 and pix(cv.base, 3, 3) == RED)
+undo()
+cv.resize_canvas(500, 300, -50, -50, (1, 1, 1, 1))
+check("a smaller canvas trims the picture", (cv.base.get_width(), cv.base.get_height()) == (500, 300)
+      and pix(cv.base, 0, 0) == (255, 255, 255) and pix(cv.base, 499, 299) == (255, 255, 255))
+undo()
+
+win.resize_btn.set_active(True); settle(0.4)
+check("the popover has a Scale / Size switch, on Scale to start with", win.resize_scale_mode.get_active()
+      and not win.resize_x.get_visible() and not win.resize_fill.get_visible())
+win.resize_size_mode.set_active(True); settle()
+check("Size shows X and Y Offset and Fill, and keeps Width, Height and Scale",
+      win.resize_x.get_visible() and win.resize_y.get_visible() and win.resize_fill.get_visible()
+      and win.resize_pct.get_visible() and win.resize_lock.get_visible())
+win.resize_pct.set_value(150); settle()
+check("150%: a 900x600 canvas, with the picture in the middle",
+      (win.resize_w.get_value_as_int(), win.resize_h.get_value_as_int(), win.resize_x.get_value_as_int(),
+       win.resize_y.get_value_as_int()) == (900, 600, 150, 100))
+win.resize_x.set_value(0); win.resize_pct.set_value(200); settle()
+check("an offset changed by hand stays put as the size changes", win.resize_x.get_value_as_int() == 0)
+win.resize_center.clicked(); settle()
+check("Center puts it back in the middle", (win.resize_x.get_value_as_int(), win.resize_y.get_value_as_int()) == (300, 200))
+win.resize_fill.set_active_id("black")
+win.resize_apply.clicked(); settle(0.4)
+check("Resize makes the canvas, in Size mode", (cv.base.get_width(), cv.base.get_height()) == (1200, 800)
+      and pix(cv.base, 10, 10) == (0, 0, 0) and pix(cv.base, 303, 203) == RED)
+undo()
+win.resize_btn.set_active(True); settle(0.4)
+check("the popover remembers Size mode, and starts again from the picture's size, centered",
+      win.resize_size_mode.get_active() and win.resize_w.get_value_as_int() == 600 and win.resize_x.get_value_as_int() == 0)
+win.resize_scale_mode.set_active(True); win.resize_popover.popdown(); settle()
 
 # ---- the Rotate & Flip popover and keys ----
 check("Rotate & Flip offers four choices with their keys", list(win.rotate_items) == ["rotate-left", "rotate-right", "flip-horizontal", "flip-vertical"])

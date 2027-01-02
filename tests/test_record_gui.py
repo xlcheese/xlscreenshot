@@ -141,6 +141,7 @@ w2.destroy()
 start_t = time.time()
 w.on_screen_capture_clicked(None)
 check("the window hides to record", wait(lambda: w.is_recording(), 10) and not w.get_visible())
+check("a whole-screen recording has no red frame (there's nowhere outside it)", not w.record_frame.is_shown())
 pid_file = os.path.join(GLib.get_user_runtime_dir(), "xl-screenshot-recording.pid")
 check("a PID file lets xl-screenshot --stop find the recording", os.path.isfile(pid_file))
 settle(1.0)
@@ -489,9 +490,32 @@ w7.video_toggle.set_active(True); settle()
 w7.update_screenshot_buffer(GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 1200, 600)); settle(0.5)
 w7._begin_capture(); settle(0.5)
 w7.start_recording((100, 50, 500, 720)); settle(1.5)
+edges = sorted(tuple(e.get_position()) + tuple(e.get_size()) for e in w7.record_frame.edges)
+check("recording an area: a thin red frame just outside it, on all four sides",
+      edges == sorted([(97, 47, 506, 2), (97, 771, 506, 2), (97, 47, 2, 726), (601, 47, 2, 726)]))
+root = Gdk.get_default_root_window()
+shot = Gdk.pixbuf_get_from_window(root, 95, 45, 510, 730)
+def rgb(pb, x, y):
+    o = y * pb.get_rowstride() + x * pb.get_n_channels(); return tuple(pb.get_pixels()[o:o + 3])
+check("…drawn red on the screen", rgb(shot, 3, 300)[0] > 200 and rgb(shot, 3, 300)[1] < 100)
+from Xlib import display as xdisplay
+from Xlib.ext import shape as xshape
+xd = xdisplay.Display()
+def input_rects(edge):
+    return xd.create_resource_object("window", edge.get_window().get_xid()).shape_get_rectangles(xshape.SK.Input).rectangles
+check("…and clicks go through it (no input area)", all(input_rects(e) == [] for e in w7.record_frame.edges))
+w7.menu_frame.set_active(False); settle(0.3)
+check("Show Recording Frame off: it goes at once, and that's saved", not w7.record_frame.is_shown()
+      and saved()["record_frame"] is False)
+w7.menu_frame.set_active(True); settle(0.3)
+check("…on again: back", w7.record_frame.is_shown())
 w7.stop_recording()
+check("Stop takes the frame away", not w7.record_frame.is_shown())
 check("a tall recording after a wide screenshot: shown", wait(lambda: w7.video_path is not None, 30))
 settle(1.0)
+frame0 = recorder.probe(w7.video_path)[0]
+check("the frame isn't in the video (it's outside the area)", frame0 is not None
+      and all(rgb(frame0, x, y)[0] < 200 or rgb(frame0, x, y)[1] > 100 for x, y in ((0, 0), (0, 300), (499, 300), (250, 719))))
 check("…with its thumbnail's full height, not the screenshot's", w7.preview_area.get_size_request().height == 302
       and w7.preview_area.get_preferred_height()[0] == 302 and w7.preview_area.get_allocated_height() >= 302)
 # Cinnamon can leave it behind the window that was recorded: a moment "always on top" brings it in front

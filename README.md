@@ -20,7 +20,9 @@ Two small apps for Linux Mint and the Cinnamon desktop, installed together:
   lines (straight, or curved with their middle handle), freehand drawing, a
   speed-sensitive ink pen, rectangles, ellipses, highlighter, text, numbered
   steps, pixelate and a magnifying loupe; plus crop (to exact sizes if you
-  like), resize, and rotate and flip. Rough freehand lines, arrows, circles and
+  like), resize (Scale stretches the picture; Size makes the canvas bigger or
+  smaller around it, for room to write notes, filled with white, black, the
+  current color or transparency), and rotate and flip. Rough freehand lines, arrows, circles and
   boxes are tidied into clean shapes (Keep My Drawing undoes that; the menu
   turns it off). Each mark has a line and a fill color (solid, see-through or
   none), a size, a line style and an optional shadow, and stays editable
@@ -249,7 +251,9 @@ the header bar from the camera to the video camera, then use Screens, Screen,
 Window or Selection as usual: after the delay, recording starts instead of a
 picture. A blinking red light takes the place of the recorder's tray icon
 (or the screenshot one, if only that is shown; or appears, if neither is), with the time so far in its tooltip: click it to stop, or
-right-click for *Stop and Discard*. Running `xl-screenshot --stop`, or starting
+right-click for *Stop and Discard*. Recording a Selection or a Window, a thin
+red line just outside the area shows where it is (it isn't in the video;
+*Show Recording Frame* in the menu's Video part turns it off). Running `xl-screenshot --stop`, or starting
 xl-Screenshot again, stops it too, so a keyboard shortcut works.
 
 The window then shows the video's first frame: click it (or press Space) to

@@ -432,6 +432,28 @@ class AnnotateCanvas(Gtk.DrawingArea):
         self._replace_image(base, lambda x, y: (x * sx, y * sy), size_scale=math.sqrt(sx * sy))
         return True
 
+    def resize_canvas(self, width, height, x_offset, y_offset, fill):
+        """Make the canvas width x height without scaling the picture (xlcheese/xlscreenshot#13): the
+        picture goes x_offset, y_offset from the top-left (negative: trimmed), and the new space is filled
+        with fill, (r, g, b, a) from 0 to 1 (a 0: transparent). The marks stay on the picture."""
+        if self.base is None or width < 1 or height < 1:
+            return False
+        w, h = self.base.get_width(), self.base.get_height()
+        if (width, height, x_offset, y_offset) == (w, h, 0, 0):
+            return False
+        alpha = self.base.get_has_alpha() or fill[3] < 1
+        base = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, alpha, 8, int(width), int(height))
+        r, g, b, a = (max(0, min(255, round(c * 255))) for c in fill)
+        base.fill((r << 24) | (g << 16) | (b << 8) | (a if alpha else 255))
+        # The part of the picture that lands on the new canvas
+        x0, y0 = max(0, x_offset), max(0, y_offset)
+        x1, y1 = min(width, x_offset + w), min(height, y_offset + h)
+        if x1 > x0 and y1 > y0:
+            src = self.base if alpha == self.base.get_has_alpha() else self.base.add_alpha(False, 0, 0, 0)
+            src.copy_area(x0 - x_offset, y0 - y_offset, x1 - x0, y1 - y0, base, x0, y0)
+        self._replace_image(base, lambda x, y: (x + x_offset, y + y_offset))
+        return True
+
     def _replace_image(self, base, fn, mirrored=False, size_scale=1.0):
         self._push_undo()
         self.base = base
@@ -614,6 +636,8 @@ class AnnotateCanvas(Gtk.DrawingArea):
         cr.scale(scale, scale)
         cr.rectangle(0, 0, iw, ih)
         cr.clip()
+        if self.base.get_has_alpha():
+            self._draw_checkerboard(cr, scale)
         Gdk.cairo_set_source_pixbuf(cr, self.base, 0, 0)
         cr.get_source().set_filter(cairo.Filter.GOOD if scale < 1 else cairo.Filter.NEAREST
                                    if scale >= 2 else cairo.Filter.GOOD)
@@ -638,6 +662,24 @@ class AnnotateCanvas(Gtk.DrawingArea):
             cr.set_dash([])
         self._draw_handles(cr)
         return False
+
+    def _draw_checkerboard(self, cr, scale):
+        """Light and lighter grey squares under a picture with transparent parts, to show where they are.
+        8 screen pixels a square, at any zoom."""
+        square = 8 / scale
+        pattern_surface = cairo.ImageSurface(cairo.FORMAT_RGB24, 16, 16)
+        pc = cairo.Context(pattern_surface)
+        pc.set_source_rgb(0.8, 0.8, 0.8); pc.paint()
+        pc.set_source_rgb(0.62, 0.62, 0.62)
+        pc.rectangle(0, 0, 8, 8); pc.rectangle(8, 8, 8, 8); pc.fill()
+        pattern = cairo.SurfacePattern(pattern_surface)
+        pattern.set_extend(cairo.Extend.REPEAT)
+        pattern.set_filter(cairo.Filter.NEAREST)
+        matrix = cairo.Matrix()
+        matrix.scale(8 / square, 8 / square)
+        pattern.set_matrix(matrix)
+        cr.set_source(pattern)
+        cr.paint()
 
     def _draw_crop(self, cr, ox, oy, shown_w, shown_h):
         """The crop area drawn like xl-Screenshot's Selection: the rest

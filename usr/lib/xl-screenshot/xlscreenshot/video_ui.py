@@ -108,6 +108,8 @@ class VideoMixin:
     # ---- Set up (called from ScreenshotWindow.__init__) ----
 
     def _init_video(self):
+        from .record_frame import RecordingFrame
+        self.record_frame = RecordingFrame()
         self.capture_mode = self.config["capture_mode"]
         self.recorder = None
         self.video_path = None          # the last recording, once it's finished
@@ -207,6 +209,28 @@ class VideoMixin:
         if self._video_why_not:
             for item in self.video_preset_items.values():
                 item.set_sensitive(False)
+        menu.append(Gtk.SeparatorMenuItem())
+        self.menu_frame = Gtk.CheckMenuItem(label=_("Show Recording Frame"))
+        self.menu_frame.set_active(self.config["record_frame"])
+        self.menu_frame.set_tooltip_text(_("While recording a Selection or a Window, a thin red line around "
+                                           "it, just outside, so it isn't in the video"))
+        self.menu_frame.connect("toggled", self.on_frame_toggled)
+        if self._video_why_not:
+            self.menu_frame.set_sensitive(False)
+        menu.append(self.menu_frame)
+
+    def on_frame_toggled(self, item):
+        self.config["record_frame"] = item.get_active()
+        save_config(self.config)
+        if self.is_recording():
+            if item.get_active():
+                self._show_record_frame()
+            else:
+                self.record_frame.hide()
+
+    def _show_record_frame(self):
+        if self.recorder is not None and self.config["record_frame"]:
+            self.record_frame.show(self.recorder.rect, Gdk.get_default_root_window().get_scale_factor())
 
     def _add_sound_menu(self, menu):
         """The Sound part of the menu: the computer's sound, the microphone, or both."""
@@ -289,6 +313,7 @@ class VideoMixin:
         from .cli import write_pid_file
         write_pid_file()        # so xl-screenshot --stop can stop it
         self._show_recording_icon()
+        self._show_record_frame()
 
     def is_recording(self):
         return self.recorder is not None and self.recorder.recording
@@ -298,6 +323,7 @@ class VideoMixin:
         if not self.is_recording():
             return
         self.recorder.stop()
+        self.record_frame.hide()
         if self._recording_icon is not None:
             self._recording_icon.set_tooltip_text(_("Finishing the video…"))
             self._recording_icon.set_icon_name(self._led_names[0])     # steady while it finishes
@@ -320,6 +346,7 @@ class VideoMixin:
     def _recording_done_cleanup(self):
         from .cli import remove_pid_file
         remove_pid_file()
+        self.record_frame.hide()
         self._hide_recording_icon()
 
     def _recording_finished(self, path, error):
