@@ -491,8 +491,8 @@ w7.update_screenshot_buffer(GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False
 w7._begin_capture(); settle(0.5)
 w7.start_recording((100, 50, 500, 720)); settle(1.5)
 edges = sorted(tuple(e.get_position()) + tuple(e.get_size()) for e in w7.record_frame.edges)
-check("recording an area: a thin red frame just outside it, on all four sides",
-      edges == sorted([(97, 47, 506, 2), (97, 771, 506, 2), (97, 47, 2, 726), (601, 47, 2, 726)]))
+check("recording an area: a 1px red frame just outside it, on all four sides (no compositor: no shadow)",
+      edges == sorted([(98, 48, 504, 1), (98, 771, 504, 1), (98, 48, 1, 724), (601, 48, 1, 724)]))
 root = Gdk.get_default_root_window()
 shot = Gdk.pixbuf_get_from_window(root, 95, 45, 510, 730)
 def rgb(pb, x, y):

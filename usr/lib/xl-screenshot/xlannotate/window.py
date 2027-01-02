@@ -832,7 +832,7 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         for mode in (self.resize_scale_mode, self.resize_size_mode):
             mode.set_mode(False)
             switch.pack_start(mode, False, False, 0)
-        grid.attach(switch, 0, 0, 4, 1)
+        grid.attach(switch, 0, 0, 3, 1)
 
         def spin_row(row, label, spin, unit):
             name = Gtk.Label(label=label, xalign=1)
@@ -845,17 +845,20 @@ class AnnotateWindow(Gtk.ApplicationWindow):
             grid.attach(name, 0, row, 1, 1)
             grid.attach(spin, 1, row, 1, 1)
             grid.attach(unit_label, 2, row, 1, 1)
+            self.resize_labels.append(name)
             return [name, spin, unit_label]
+
+        self.resize_labels = []
 
         self.resize_w = Gtk.SpinButton.new_with_range(1, 20000, 1)
         self.resize_h = Gtk.SpinButton.new_with_range(1, 20000, 1)
         self.resize_pct = Gtk.SpinButton.new_with_range(1, 1000, 1)
-        spin_row(1, _("Width"), self.resize_w, "px")
+        spin_row(1, _("Width"), self.resize_w, "px")[2].set_hexpand(True)     # spare width goes at the end
         spin_row(2, _("Height"), self.resize_h, "px")
         spin_row(3, _("Scale"), self.resize_pct, "%")
         self.resize_lock = Gtk.CheckButton(label=_("Keep proportions"))
         self.resize_lock.set_active(True)
-        grid.attach(self.resize_lock, 1, 4, 3, 1)
+        grid.attach(self.resize_lock, 1, 4, 2, 1)
 
         # Size only: where the picture goes on the new canvas, and what fills the rest
         self.resize_x = Gtk.SpinButton.new_with_range(-20000, 20000, 1)
@@ -866,9 +869,8 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         self.resize_y.set_tooltip_text(_("How far the picture is from the canvas's top edge"))
         self.resize_center = Gtk.Button(label=_("Center"))
         self.resize_center.set_tooltip_text(_("Put the picture in the middle of the canvas"))
-        self.resize_center.set_valign(Gtk.Align.CENTER)
         self.resize_center.connect("clicked", lambda b: self._center_resize_offsets(True))
-        grid.attach(self.resize_center, 3, 5, 1, 2)
+        grid.attach(self.resize_center, 1, 7, 1, 1)     # under the offsets, as wide as their boxes
         fill_label = Gtk.Label(label=_("Fill"), xalign=1)
         self.resize_fill = Gtk.ComboBoxText()
         for key, text in (("white", _("White")), ("black", _("Black")), ("transparent", _("Transparent")),
@@ -878,8 +880,8 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         self.resize_fill.set_tooltip_text(_("What fills the new space. Transparent is saved as white in "
                                             "JPEG, which has no transparency; Current Color is the fill "
                                             "color, or the line color when there's no fill."))
-        grid.attach(fill_label, 0, 7, 1, 1)
-        grid.attach(self.resize_fill, 1, 7, 3, 1)
+        grid.attach(fill_label, 0, 8, 1, 1)
+        grid.attach(self.resize_fill, 1, 8, 2, 1)
         self.resize_size_widgets += [self.resize_center, fill_label, self.resize_fill]
 
         buttons = Gtk.Box(spacing=6, halign=Gtk.Align.END)
@@ -891,11 +893,12 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         self.resize_apply.connect("clicked", lambda b: self.apply_resize())
         buttons.pack_start(cancel, False, False, 0)
         buttons.pack_start(self.resize_apply, False, False, 0)
-        grid.attach(buttons, 0, 8, 4, 1)
+        grid.attach(buttons, 0, 9, 3, 1)
         grid.show_all()
         pop.add(grid)
         btn.set_popover(pop)
         self.resize_popover = pop
+        self.resize_grid = grid
         self._resize_syncing = False
         self._offsets_follow = True     # the offsets keep the picture centered until changed by hand
         self.resize_w.connect("value-changed", self._on_resize_changed, "width")
@@ -925,6 +928,15 @@ class AnnotateWindow(Gtk.ApplicationWindow):
         self.resize_pct.set_value(100)
         self._resize_syncing = False
         self._center_resize_offsets(True)
+        # As wide in Scale mode as in Size mode (its labels can be wider, in any language), so switching
+        # doesn't move the switch or the buttons: measured with every row shown, now it has its theme
+        for widget in self.resize_size_widgets:
+            widget.show()
+        self.resize_grid.set_size_request(-1, -1)
+        self.resize_labels[0].set_size_request(-1, -1)
+        self.resize_grid.set_size_request(self.resize_grid.get_preferred_width()[1], -1)
+        # ...and the labels' column too, so the boxes stay where they are
+        self.resize_labels[0].set_size_request(max(l.get_preferred_width()[1] for l in self.resize_labels), -1)
         self._show_resize_mode()
         self.resize_apply.grab_default()
 

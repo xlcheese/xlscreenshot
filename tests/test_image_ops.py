@@ -131,7 +131,16 @@ undo()
 win.resize_btn.set_active(True); settle(0.4)
 check("the popover has a Scale / Size switch, on Scale to start with", win.resize_scale_mode.get_active()
       and not win.resize_x.get_visible() and not win.resize_fill.get_visible())
+scale_w = win.resize_popover.get_allocated_width()
+switch_x = win.resize_scale_mode.translate_coordinates(win.resize_popover, 0, 0)[0]
+box_x = win.resize_w.translate_coordinates(win.resize_popover, 0, 0)[0]
 win.resize_size_mode.set_active(True); settle()
+check("switching to Size keeps the popover's width, so the switch doesn't move",
+      win.resize_popover.get_allocated_width() == scale_w
+      and win.resize_scale_mode.translate_coordinates(win.resize_popover, 0, 0)[0] == switch_x)
+check("…nor the Width, Height and Scale boxes", win.resize_w.translate_coordinates(win.resize_popover, 0, 0)[0] == box_x)
+check("Center is under the offsets", win.resize_center.translate_coordinates(win.resize_grid, 0, 0)[1]
+      > win.resize_y.translate_coordinates(win.resize_grid, 0, 0)[1])
 check("Size shows X and Y Offset and Fill, and keeps Width, Height and Scale",
       win.resize_x.get_visible() and win.resize_y.get_visible() and win.resize_fill.get_visible()
       and win.resize_pct.get_visible() and win.resize_lock.get_visible())
